@@ -370,6 +370,10 @@ func save_game() -> void:
     data.set_value("player", "money", money)
     data.set_value("player", "day", day)
     data.set_value("player", "hunger", hunger)
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    if not cars.is_empty():
+        data.set_value("car", "fuel", cars[0].fuel)
+        data.set_value("car", "condition", cars[0].condition)
     data.set_value("world", "clock", world_clock)
     data.set_value("world", "weather", weather_state)
     var result := data.save("user://garage_save.cfg")
@@ -385,6 +389,10 @@ func load_game() -> void:
     money = int(data.get_value("player", "money", money))
     day = int(data.get_value("player", "day", day))
     hunger = int(data.get_value("player", "hunger", hunger))
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    if not cars.is_empty():
+        cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
+        cars[0].condition = clampf(float(data.get_value("car", "condition", cars[0].condition)), 0.0, 100.0)
     world_clock = float(data.get_value("world", "clock", world_clock))
     weather_state = int(data.get_value("world", "weather", weather_state))
     _update_daylight()
