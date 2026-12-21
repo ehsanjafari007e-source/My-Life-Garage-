@@ -16,8 +16,10 @@ A lightweight Godot 4 first-person 3D prototype for Android/desktop testing.
 - F: enter or leave the nearest car
 - Space: jump
 - Esc: release mouse
+- F5: save game / F9: load game
+- Autosave every 30 seconds and after major actions
 
 ## Open
 Open this folder in Godot 4.x and run the main scene.
 
-This is an early prototype, not a finished game or Android APK. More systems, proper assets, mobile touch controls, saving, jobs, food, sleep, traffic and vehicle repair still need to be implemented and tested.
+This is an early prototype, not a finished game or Android APK. More systems, proper assets, traffic, animal systems, deeper vehicle repair and full mobile testing still need to be implemented. Save/load, basic jobs, food, sleep and weather are prototype systems and have not yet been runtime-tested.
