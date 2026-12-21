@@ -147,6 +147,7 @@ func _make_interactables() -> void:
     _add_interactable("home", Vector3(-16, 0, 14))
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
+    _add_interactable("garage", Vector3(-19, 0, -5))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
@@ -235,7 +236,11 @@ func _make_mobile_controls() -> void:
 
 func _refresh_hud() -> void:
     if status_label:
-        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%" % [money, day, int(world_clock), hunger]
+        var fuel_text := "نامشخص"
+        var cars := get_tree().get_nodes_in_group("drivable_car")
+        if not cars.is_empty():
+            fuel_text = "%d%%" % int(cars[0].fuel)
+        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s" % [money, day, int(world_clock), hunger, fuel_text]
 
 func show_message(message: String) -> void:
     if help_label:
@@ -352,3 +357,20 @@ func _make_animals() -> void:
     chicken_b.set("wander_speed", 0.7)
     chicken_b.position = Vector3(25, 0, 17)
     add_child(chicken_b)
+
+func refuel_car() -> void:
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    if cars.is_empty():
+        show_message("ماشینی برای سوخت‌گیری پیدا نشد.")
+        return
+    var car := cars[0]
+    if car.fuel >= 100.0:
+        show_message("باک ماشین پر است.")
+    elif money < 25:
+        show_message("برای خرید بنزین ۲۵ سکه لازم داری.")
+    else:
+        money -= 25
+        car.fuel = 100.0
+        show_message("باک ماشین پر شد؛ ۲۵ سکه پرداخت کردی.")
+    _refresh_hud()
+    save_game()
