@@ -25,6 +25,7 @@ func _ready() -> void:
     _make_ground()
     _make_road()
     _make_buildings()
+    _make_mechanic()
     _make_gas_station()
     _make_interactables()
     _make_trees()
@@ -149,6 +150,7 @@ func _make_interactables() -> void:
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
+    _add_interactable("mechanic", Vector3(-19, 0, -5))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
@@ -358,6 +360,56 @@ func _make_animals() -> void:
     chicken_b.set("wander_speed", 0.7)
     chicken_b.position = Vector3(25, 0, 17)
     add_child(chicken_b)
+
+func repair_car() -> void:
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    if cars.is_empty():
+        show_message("ماشینی برای تعمیر پیدا نشد.")
+        return
+    var car := cars[0]
+    if car.condition >= 100.0:
+        show_message("ماشین سالم است و نیازی به تعمیر ندارد.")
+    elif money < 40:
+        show_message("برای تعمیر ماشین ۴۰ سکه لازم داری.")
+    else:
+        money -= 40
+        car.condition = 100.0
+        show_message("تعمیرکار ماشینت را تعمیر کرد؛ ۴۰ سکه پرداخت کردی.")
+    _refresh_hud()
+    save_game()
+
+func _make_mechanic() -> void:
+    var npc := Node3D.new()
+    npc.name = "GarageMechanic"
+    npc.position = Vector3(-19, 0, -5)
+    var body := MeshInstance3D.new()
+    var body_mesh := CapsuleMesh.new()
+    body_mesh.radius = 0.38
+    body_mesh.height = 1.15
+    body.mesh = body_mesh
+    body.position.y = 0.85
+    var body_mat := StandardMaterial3D.new()
+    body_mat.albedo_color = Color(0.16, 0.24, 0.62)
+    body.material_override = body_mat
+    npc.add_child(body)
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.27
+    head_mesh.height = 0.54
+    head.mesh = head_mesh
+    head.position = Vector3(0, 1.58, 0)
+    var head_mat := StandardMaterial3D.new()
+    head_mat.albedo_color = Color(0.78, 0.58, 0.42)
+    head.material_override = head_mat
+    npc.add_child(head)
+    var cap := MeshInstance3D.new()
+    var cap_mesh := BoxMesh.new()
+    cap_mesh.size = Vector3(0.58, 0.12, 0.58)
+    cap.mesh = cap_mesh
+    cap.position = Vector3(0, 1.88, 0)
+    cap.material_override = body_mat
+    npc.add_child(cap)
+    add_child(npc)
 
 func refuel_car() -> void:
     var cars := get_tree().get_nodes_in_group("drivable_car")
