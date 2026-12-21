@@ -248,6 +248,33 @@ func _make_village_details() -> void:
     _box(self, Vector3(0.55, 0.45, 0.55), Vector3(-29.5, 1.95, -13.15), Color(0.68, 0.58, 0.22))
     _box(self, Vector3(0.7, 0.35, 0.55), Vector3(-28.2, 1.90, -13.15), Color(0.16, 0.38, 0.22))
 
+    # Tire stack and oil drums outside the garage.
+    for tire_y in [0.28, 0.72, 1.16]:
+        var tire := MeshInstance3D.new()
+        var tire_mesh := CylinderMesh.new()
+        tire_mesh.top_radius = 0.48
+        tire_mesh.bottom_radius = 0.48
+        tire_mesh.height = 0.24
+        tire.mesh = tire_mesh
+        tire.position = Vector3(-33.5, tire_y, -10.5)
+        tire.rotation_degrees.z = 90
+        var tire_mat := StandardMaterial3D.new()
+        tire_mat.albedo_color = Color(0.08, 0.08, 0.09)
+        tire.material_override = tire_mat
+        add_child(tire)
+    for drum_x in [-31.8, -30.4]:
+        var drum := MeshInstance3D.new()
+        var drum_mesh := CylinderMesh.new()
+        drum_mesh.top_radius = 0.42
+        drum_mesh.bottom_radius = 0.42
+        drum_mesh.height = 1.0
+        drum.mesh = drum_mesh
+        drum.position = Vector3(drum_x, 0.5, -10.5)
+        var drum_mat := StandardMaterial3D.new()
+        drum_mat.albedo_color = Color(0.18, 0.32, 0.48) if drum_x < -31.0 else Color(0.48, 0.22, 0.12)
+        drum.material_override = drum_mat
+        add_child(drum)
+
 func _make_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
