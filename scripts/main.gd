@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CAR_SCRIPT = preload("res://scripts/car.gd")
 const MOBILE_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_vehicle.gd")
+const ANIMAL_SCRIPT = preload("res://scripts/animal.gd")
 
 var player: CharacterBody3D
 var status_label: Label
@@ -31,6 +32,7 @@ func _ready() -> void:
     _make_player()
     _make_car(Vector3(5, 0.8, 2))
     _make_traffic()
+    _make_animals()
     _make_ui()
     _make_mobile_controls()
     _load_game()
@@ -327,3 +329,26 @@ func _make_traffic() -> void:
         vehicle.set("travel_speed", 3.2 + float(i) * 0.7)
         vehicle.set("direction", 1.0 if i % 2 == 0 else -1.0)
         add_child(vehicle)
+
+func _make_animals() -> void:
+    var cow := Node3D.new()
+    cow.name = "Cow"
+    cow.set_script(ANIMAL_SCRIPT)
+    cow.set("animal_type", "cow")
+    cow.set("wander_speed", 0.55)
+    cow.position = Vector3(-28, 0, 22)
+    add_child(cow)
+    var chicken_a := Node3D.new()
+    chicken_a.name = "ChickenA"
+    chicken_a.set_script(ANIMAL_SCRIPT)
+    chicken_a.set("animal_type", "chicken")
+    chicken_a.set("wander_speed", 0.8)
+    chicken_a.position = Vector3(23, 0, 15)
+    add_child(chicken_a)
+    var chicken_b := Node3D.new()
+    chicken_b.name = "ChickenB"
+    chicken_b.set_script(ANIMAL_SCRIPT)
+    chicken_b.set("animal_type", "chicken")
+    chicken_b.set("wander_speed", 0.7)
+    chicken_b.position = Vector3(25, 0, 17)
+    add_child(chicken_b)
