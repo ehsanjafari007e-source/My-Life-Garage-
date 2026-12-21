@@ -169,6 +169,11 @@ func _make_buildings() -> void:
     _building(Vector3(-16, 0, 7), Vector3(12, 6, 10), Color(0.72, 0.55, 0.35), "خانه")
     _building(Vector3(17, 0, -8), Vector3(11, 5, 9), Color(0.72, 0.68, 0.48), "فروشگاه")
     _building(Vector3(-19, 0, -13), Vector3(15, 5, 12), Color(0.42, 0.44, 0.46), "گاراژ")
+    # Separate second home in the town district.
+    _building(Vector3(49, 0, 23), Vector3(13, 6, 11), Color(0.68, 0.48, 0.34), "خانه شهر")
+    _box(self, Vector3(2.0, 2.5, 0.16), Vector3(49, 1.25, 28.58), Color(0.20, 0.32, 0.48))
+    _box(self, Vector3(1.6, 1.2, 0.12), Vector3(45.2, 3.2, 28.58), Color(0.35, 0.68, 0.82))
+    _box(self, Vector3(1.6, 1.2, 0.12), Vector3(52.8, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
     _box(self, Vector3(1.7, 2.8, 0.15), Vector3(-16, 1.4, 12.08), Color(0.22, 0.14, 0.09))
 
@@ -179,6 +184,7 @@ func _building(pos: Vector3, size: Vector3, color: Color, _kind: String) -> void
 func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
     _add_interactable("home", Vector3(-16, 0, 14))
+    _add_interactable("city_home", Vector3(49, 0, 29))
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
@@ -355,6 +361,13 @@ func change_weather() -> void:
         show_message("هوا ابری شد.")
     else:
         show_message("هوا صاف شد.")
+    save_game()
+    _refresh_hud()
+
+func rest_at_city_home() -> void:
+    day += 1
+    hunger = mini(100, hunger + 35)
+    show_message("در خانه شهر استراحت کردی. روز تازه شروع شد.")
     save_game()
     _refresh_hud()
 
