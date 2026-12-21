@@ -16,6 +16,7 @@ func _ready() -> void:
     _make_wheels()
     _make_lights()
     _make_bumpers()
+    _make_exterior_details()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -118,6 +119,53 @@ func _make_bumpers() -> void:
         bumper.position = Vector3(0, 0.63, z)
         bumper.material_override = _material(Color(0.22, 0.23, 0.24), 0.65)
         add_child(bumper)
+
+func _make_exterior_details() -> void:
+    var chrome := _material(Color(0.55, 0.58, 0.6), 0.72)
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color(0.12, 0.22, 0.27, 0.72)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.roughness = 0.18
+    # Front grille and small mirrors.
+    var grille := MeshInstance3D.new()
+    var grille_mesh := BoxMesh.new()
+    grille_mesh.size = Vector3(0.82, 0.22, 0.07)
+    grille.mesh = grille_mesh
+    grille.position = Vector3(0, 0.82, -2.055)
+    grille.material_override = chrome
+    add_child(grille)
+    for x in [-1.0, 1.0]:
+        var mirror_arm := MeshInstance3D.new()
+        var arm_mesh := BoxMesh.new()
+        arm_mesh.size = Vector3(0.28, 0.07, 0.07)
+        mirror_arm.mesh = arm_mesh
+        mirror_arm.position = Vector3(x * 0.98, 1.42, -0.58)
+        mirror_arm.material_override = chrome
+        add_child(mirror_arm)
+        var mirror := MeshInstance3D.new()
+        var mirror_mesh := BoxMesh.new()
+        mirror_mesh.size = Vector3(0.18, 0.2, 0.28)
+        mirror.mesh = mirror_mesh
+        mirror.position = Vector3(x * 1.12, 1.46, -0.58)
+        mirror.material_override = chrome
+        add_child(mirror)
+        # Door handles on both sides.
+        var handle := MeshInstance3D.new()
+        var handle_mesh := BoxMesh.new()
+        handle_mesh.size = Vector3(0.06, 0.07, 0.34)
+        handle.mesh = handle_mesh
+        handle.position = Vector3(x * 1.085, 1.12, 0.35)
+        handle.material_override = chrome
+        add_child(handle)
+    # Windshield and rear glass add definition to the cabin.
+    for z in [-0.82, 1.06]:
+        var window := MeshInstance3D.new()
+        var window_mesh := BoxMesh.new()
+        window_mesh.size = Vector3(1.42, 0.5, 0.035)
+        window.mesh = window_mesh
+        window.position = Vector3(0, 1.58, z)
+        window.material_override = glass
+        add_child(window)
 
 func enter_driver(camera: Camera3D) -> void:
     driving = true
