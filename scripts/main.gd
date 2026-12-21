@@ -2,13 +2,18 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CAR_SCRIPT = preload("res://scripts/car.gd")
+const MOBILE_SCRIPT = preload("res://scripts/mobile_controls.gd")
 
-var player
+var player: CharacterBody3D
 var status_label: Label
+var help_label: Label
 var money := 120
 var day := 1
+var hunger := 100
+var message_time := 0.0
 
 func _ready() -> void:
+    _setup_input()
     _make_environment()
     _make_ground()
     _make_road()
@@ -18,7 +23,28 @@ func _ready() -> void:
     _make_player()
     _make_car(Vector3(5, 0.8, 2))
     _make_ui()
-    Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    _make_mobile_controls()
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _process(delta: float) -> void:
+    hunger = maxi(0, hunger - int(delta * 0.015))
+    if message_time > 0.0:
+        message_time -= delta
+        if message_time <= 0.0:
+            _refresh_hud()
+
+func _setup_input() -> void:
+    var bindings := {
+        "move_left": KEY_A, "move_right": KEY_D,
+        "move_forward": KEY_W, "move_back": KEY_S,
+        "jump": KEY_SPACE, "interact": KEY_E, "drive": KEY_F
+    }
+    for action in bindings:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+        var event := InputEventKey.new()
+        event.physical_keycode = bindings[action]
+        InputMap.action_add_event(action, event)
 
 func _make_environment() -> void:
     var world_env := WorldEnvironment.new()
@@ -62,26 +88,25 @@ func _make_road() -> void:
     _box(self, Vector3(12, 0.12, 100), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
     for z in range(-46, 50, 8):
         _box(self, Vector3(0.22, 0.03, 3.2), Vector3(0, 0.1, z), Color(0.92, 0.88, 0.68))
-    _box(self, Vector3(32, 0.12, 7), Vector3(25, 0.03, -24), Color(0.13, 0.14, 0.15))
 
 func _make_buildings() -> void:
-    _building(Vector3(-16, 0, 7), Vector3(12, 6, 10), Color(0.72, 0.55, 0.35), "HOME")
-    _building(Vector3(17, 0, -8), Vector3(11, 5, 9), Color(0.72, 0.68, 0.48), "SHOP")
-    _building(Vector3(-19, 0, -13), Vector3(15, 5, 12), Color(0.42, 0.44, 0.46), "GARAGE")
+    _building(Vector3(-16, 0, 7), Vector3(12, 6, 10), Color(0.72, 0.55, 0.35), "خانه")
+    _building(Vector3(17, 0, -8), Vector3(11, 5, 9), Color(0.72, 0.68, 0.48), "فروشگاه")
+    _building(Vector3(-19, 0, -13), Vector3(15, 5, 12), Color(0.42, 0.44, 0.46), "گاراژ")
+    _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
+    _box(self, Vector3(1.7, 2.8, 0.15), Vector3(-16, 1.4, 12.08), Color(0.22, 0.14, 0.09))
 
 func _building(pos: Vector3, size: Vector3, color: Color, _kind: String) -> void:
     _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
-    var roof := _box(self, Vector3(size.x + 1, 0.5, size.z + 1), pos + Vector3(0, size.y + 0.2, 0), Color(0.28, 0.16, 0.12))
-    roof.rotation_degrees.y = 0
-    _box(self, Vector3(1.7, 2.8, 0.15), pos + Vector3(0, 1.4, size.z * 0.5 + 0.08), Color(0.22, 0.14, 0.09))
+    _box(self, Vector3(size.x + 1, 0.5, size.z + 1), pos + Vector3(0, size.y + 0.2, 0), Color(0.28, 0.16, 0.12))
 
 func _make_trees() -> void:
     for i in range(24):
         var x := float((i * 17) % 70) - 35.0
         var z := float((i * 23) % 90) - 45.0
-        if abs(x) < 9 or (abs(x + 16) < 9 and abs(z - 7) < 9):
+        if abs(x) < 9:
             continue
-        var trunk := _box(self, Vector3(0.7, 3.2, 0.7), Vector3(x, 1.6, z), Color(0.28, 0.16, 0.08))
+        _box(self, Vector3(0.7, 3.2, 0.7), Vector3(x, 1.6, z), Color(0.28, 0.16, 0.08))
         var crown := MeshInstance3D.new()
         var sphere := SphereMesh.new()
         sphere.radius = 2.2
@@ -115,15 +140,48 @@ func _make_ui() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
     status_label = Label.new()
-    status_label.position = Vector2(18, 18)
-    status_label.add_theme_font_size_override("font_size", 22)
-    status_label.text = "My Life Garage  |  پول: 120  |  روز: 1\nWASD حرکت  •  موس نگاه  •  E تعامل  •  F رانندگی  •  Esc آزادکردن موس"
+    status_label.position = Vector2(18, 14)
+    status_label.add_theme_font_size_override("font_size", 21)
     layer.add_child(status_label)
-    var help := Label.new()
-    help.position = Vector2(18, 90)
-    help.text = "به گاراژ، خانه و فروشگاه سر بزن. پیست مسابقه در شرق روستا است."
-    layer.add_child(help)
+    help_label = Label.new()
+    help_label.position = Vector2(18, 72)
+    help_label.add_theme_font_size_override("font_size", 16)
+    help_label.text = "به خانه، فروشگاه و گاراژ برو. پیست مسابقه در شرق روستا است."
+    layer.add_child(help_label)
+    _refresh_hud()
+
+func _make_mobile_controls() -> void:
+    var controls := Control.new()
+    controls.set_script(MOBILE_SCRIPT)
+    controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    controls.player = player
+    controls.mouse_filter = Control.MOUSE_FILTER_STOP
+    get_child(0).add_child(controls)
+
+func _refresh_hud() -> void:
+    if status_label:
+        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   گرسنگی: %d%%" % [money, day, hunger]
+
+func show_message(message: String) -> void:
+    if help_label:
+        help_label.text = message
+        message_time = 3.5
 
 func earn_money(amount: int) -> void:
     money += amount
-    status_label.text = "My Life Garage  |  پول: %d  |  روز: %d\nWASD حرکت  •  موس نگاه  •  E تعامل  •  F رانندگی" % [money, day]
+    _refresh_hud()
+
+func buy_snack() -> void:
+    if money >= 8:
+        money -= 8
+        hunger = mini(100, hunger + 25)
+        show_message("خوراکی خریدی؛ گرسنگی کمتر شد.")
+    else:
+        show_message("پول کافی نداری.")
+    _refresh_hud()
+
+func rest_at_home() -> void:
+    day += 1
+    hunger = mini(100, hunger + 35)
+    show_message("استراحت کردی. روز تازه شروع شد.")
+    _refresh_hud()
