@@ -11,6 +11,9 @@ var money := 120
 var day := 1
 var hunger := 100
 var message_time := 0.0
+var world_clock := 8.0
+var weather_state := 0
+var sun_light: DirectionalLight3D
 
 func _ready() -> void:
     _setup_input()
@@ -29,6 +32,12 @@ func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _process(delta: float) -> void:
+    world_clock += delta * 0.025
+    if world_clock >= 24.0:
+        world_clock = 0.0
+        day += 1
+        _refresh_hud()
+    _update_daylight()
     hunger = maxi(0, hunger - int(delta * 0.015))
     if message_time > 0.0:
         message_time -= delta
@@ -62,6 +71,7 @@ func _make_environment() -> void:
     sun.rotation_degrees = Vector3(-48, -30, 0)
     sun.light_energy = 1.15
     add_child(sun)
+    sun_light = sun
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()
@@ -82,6 +92,15 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBo
     body.add_child(collision)
     parent.add_child(body)
     return body
+
+func _update_daylight() -> void:
+    var daylight := clamp((sin((world_clock - 6.0) / 24.0 * TAU) + 0.15) * 0.75 + 0.35, 0.12, 1.0)
+    if sun_light:
+        sun_light.light_energy = daylight
+        sun_light.rotation_degrees.x = -20.0 - daylight * 55.0
+    if weather_state == 1:
+        if sun_light:
+            sun_light.light_energy *= 0.55
 
 func _make_ground() -> void:
     _box(self, Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.25, 0.42, 0.20))
@@ -106,6 +125,7 @@ func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
     _add_interactable("home", Vector3(-16, 0, 14))
     _add_interactable("work", Vector3(2, 0, 18))
+    _add_interactable("weather", Vector3(7, 0, 20))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
@@ -194,7 +214,7 @@ func _make_mobile_controls() -> void:
 
 func _refresh_hud() -> void:
     if status_label:
-        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   گرسنگی: %d%%" % [money, day, hunger]
+        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%" % [money, day, int(world_clock), hunger]
 
 func show_message(message: String) -> void:
     if help_label:
@@ -203,6 +223,14 @@ func show_message(message: String) -> void:
 
 func earn_money(amount: int) -> void:
     money += amount
+    _refresh_hud()
+
+func change_weather() -> void:
+    weather_state = 1 - weather_state
+    if weather_state == 1:
+        show_message("هوا ابری شد.")
+    else:
+        show_message("هوا صاف شد.")
     _refresh_hud()
 
 func do_small_job() -> void:
