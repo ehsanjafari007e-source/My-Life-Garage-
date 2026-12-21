@@ -19,6 +19,7 @@ var sun_light: DirectionalLight3D
 var hunger_timer := 0.0
 var autosave_timer := 0.0
 var repair_timer := 0.0
+var last_repair_second := -1
 var car_under_repair: Node3D = null
 
 func _ready() -> void:
@@ -274,7 +275,10 @@ func _refresh_hud() -> void:
         if not cars.is_empty():
             fuel_text = "%d%%" % int(cars[0].fuel)
         var condition_text := "نامشخص" if cars.is_empty() else "%d%%" % int(cars[0].condition)
-        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s" % [money, day, int(world_clock), hunger, fuel_text, condition_text]
+        var repair_text := ""
+        if car_under_repair != null:
+            repair_text = "   |   تعمیرگاه: %d ثانیه" % int(ceil(maxf(0.0, repair_timer))) if repair_timer > 0.0 else "   |   تعمیر تمام شد؛ با E تحویل بگیر"
+        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, repair_text]
 
 func show_message(message: String) -> void:
     if help_label:
@@ -415,6 +419,7 @@ func repair_car() -> void:
         money -= 40
         car_under_repair = car
         repair_timer = 20.0
+        last_repair_second = 20
         show_message("ماشین را به تعمیرکار تحویل دادی. ۲۰ ثانیه صبر کن؛ تعمیر فوری نیست.")
     _refresh_hud()
     save_game()
