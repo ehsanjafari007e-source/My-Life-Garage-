@@ -116,11 +116,8 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBo
 func _update_daylight() -> void:
     var daylight := clamp((sin((world_clock - 6.0) / 24.0 * TAU) + 0.15) * 0.75 + 0.35, 0.12, 1.0)
     if sun_light:
-        sun_light.light_energy = daylight
+        sun_light.light_energy = daylight * (0.55 if weather_state == 1 else 1.0)
         sun_light.rotation_degrees.x = -20.0 - daylight * 55.0
-    if weather_state == 1:
-        if sun_light:
-            sun_light.light_energy *= 0.55
 
 func _make_ground() -> void:
     _box(self, Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.25, 0.42, 0.20))
@@ -244,7 +241,6 @@ func show_message(message: String) -> void:
 func earn_money(amount: int) -> void:
     money += amount
     save_game()
-    save_game()
     _refresh_hud()
 
 func change_weather() -> void:
@@ -276,6 +272,7 @@ func rest_at_home() -> void:
     day += 1
     hunger = mini(100, hunger + 35)
     show_message("استراحت کردی. روز تازه شروع شد.")
+    save_game()
     _refresh_hud()
 
 func save_game() -> void:
