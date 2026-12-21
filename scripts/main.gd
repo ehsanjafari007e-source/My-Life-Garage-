@@ -21,6 +21,7 @@ func _ready() -> void:
     _make_interactables()
     _make_trees()
     _make_track()
+    _make_street_details()
     _make_player()
     _make_car(Vector3(5, 0.8, 2))
     _make_ui()
@@ -136,6 +137,24 @@ func _make_track() -> void:
     _box(self, Vector3(5, 0.1, 28), Vector3(44, 0.02, -10), Color(0.22, 0.22, 0.22))
     _box(self, Vector3(38, 0.1, 5), Vector3(28, 0.02, 4), Color(0.22, 0.22, 0.22))
     _box(self, Vector3(5, 0.1, 28), Vector3(12, 0.02, -10), Color(0.22, 0.22, 0.22))
+
+func _make_street_details() -> void:
+    for z in range(-40, 45, 16):
+        _box(self, Vector3(0.18, 3.2, 0.18), Vector3(8.2, 1.6, z), Color(0.22, 0.2, 0.16))
+        var lamp := MeshInstance3D.new()
+        var bulb := SphereMesh.new()
+        bulb.radius = 0.22
+        bulb.height = 0.44
+        lamp.mesh = bulb
+        lamp.position = Vector3(8.2, 3.25, z)
+        var lamp_mat := StandardMaterial3D.new()
+        lamp_mat.albedo_color = Color(1.0, 0.82, 0.48)
+        lamp_mat.emission_enabled = true
+        lamp_mat.emission = Color(1.0, 0.65, 0.25)
+        lamp.material_override = lamp_mat
+        add_child(lamp)
+    for i in range(8):
+        _box(self, Vector3(0.7, 0.7, 0.7), Vector3(22 + i * 2.2, 0.38, -17), Color(0.48, 0.31, 0.16))
 
 func _make_player() -> void:
     player = CharacterBody3D.new()
