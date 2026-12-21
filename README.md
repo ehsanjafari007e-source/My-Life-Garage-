@@ -25,3 +25,4 @@ Open this folder in Godot 4.x and run the main scene.
 This is an early prototype, not a finished game or Android APK. More systems, proper assets, traffic, animal systems, deeper vehicle repair and full mobile testing still need to be implemented. Save/load, basic jobs, food, sleep and weather are prototype systems and have not yet been runtime-tested.
 
 - Three lightweight moving traffic cars on the village road (prototype traffic)
+- Simple roaming cow and chickens around the village (visual prototype animals)
