@@ -529,6 +529,27 @@ func _make_mechanic() -> void:
     tool_mat.albedo_color = Color(0.72, 0.12, 0.08)
     toolbox.material_override = tool_mat
     npc.add_child(toolbox)
+
+    # Overhead workshop lamp with a soft local light.
+    var lamp := MeshInstance3D.new()
+    var lamp_mesh := BoxMesh.new()
+    lamp_mesh.size = Vector3(0.9, 0.12, 0.32)
+    lamp.mesh = lamp_mesh
+    lamp.position = Vector3(1.7, 2.45, 0.0)
+    var lamp_mat := StandardMaterial3D.new()
+    lamp_mat.albedo_color = Color(0.92, 0.82, 0.54)
+    lamp_mat.emission_enabled = true
+    lamp_mat.emission = Color(0.85, 0.72, 0.42)
+    lamp_mat.emission_energy_multiplier = 0.65
+    lamp.material_override = lamp_mat
+    npc.add_child(lamp)
+
+    var work_light := OmniLight3D.new()
+    work_light.position = Vector3(1.7, 2.25, 0.0)
+    work_light.light_color = Color(1.0, 0.82, 0.58)
+    work_light.light_energy = 0.7
+    work_light.omni_range = 5.0
+    npc.add_child(work_light)
     add_child(npc)
 
 func refuel_car() -> void:
