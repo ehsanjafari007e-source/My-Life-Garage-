@@ -3,6 +3,7 @@ extends Node3D
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const CAR_SCRIPT = preload("res://scripts/car.gd")
 const MOBILE_SCRIPT = preload("res://scripts/mobile_controls.gd")
+const TRAFFIC_SCRIPT = preload("res://scripts/traffic_vehicle.gd")
 
 var player: CharacterBody3D
 var status_label: Label
@@ -29,6 +30,7 @@ func _ready() -> void:
     _make_street_details()
     _make_player()
     _make_car(Vector3(5, 0.8, 2))
+    _make_traffic()
     _make_ui()
     _make_mobile_controls()
     _load_game()
@@ -310,3 +312,18 @@ func _load_game() -> void:
     hunger = int(data.get_value("player", "hunger", hunger))
     world_clock = float(data.get_value("world", "clock", world_clock))
     weather_state = int(data.get_value("world", "weather", weather_state))
+
+func _make_traffic() -> void:
+    var traffic_positions := [
+        Vector3(-3.0, 0.0, -30.0),
+        Vector3(3.0, 0.0, 8.0),
+        Vector3(-3.0, 0.0, 35.0)
+    ]
+    for i in range(traffic_positions.size()):
+        var vehicle := Node3D.new()
+        vehicle.name = "TrafficCar%d" % i
+        vehicle.set_script(TRAFFIC_SCRIPT)
+        vehicle.position = traffic_positions[i]
+        vehicle.set("travel_speed", 3.2 + float(i) * 0.7)
+        vehicle.set("direction", 1.0 if i % 2 == 0 else -1.0)
+        add_child(vehicle)
