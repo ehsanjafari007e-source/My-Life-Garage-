@@ -55,13 +55,24 @@ func _physics_process(delta: float) -> void:
     move_and_slide()
 
 func _interact() -> void:
-    var space := get_world_3d().direct_space_state
-    var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_transform.basis.z * 4.0)
-    var hit := space.intersect_ray(query)
-    if hit:
-        var target = hit.collider
-        if target.has_method("interact"):
-            target.interact()
+    var nearest: Node3D
+    var best := 4.5
+    for point in get_tree().get_nodes_in_group("world_interactables"):
+        var distance := global_position.distance_to(point.global_position)
+        if distance < best:
+            best = distance
+            nearest = point
+    if nearest == null:
+        get_tree().current_scene.show_message("چیزی برای تعامل نزدیکت نیست.")
+        return
+    var root := get_tree().current_scene
+    match str(nearest.get_meta("kind", "")):
+        "shop":
+            root.buy_snack()
+        "home":
+            root.rest_at_home()
+        "work":
+            root.do_small_job()
 
 func _toggle_car() -> void:
     if active_car != null:
