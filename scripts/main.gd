@@ -18,6 +18,8 @@ var weather_state := 0
 var sun_light: DirectionalLight3D
 var hunger_timer := 0.0
 var autosave_timer := 0.0
+var repair_timer := 0.0
+var car_under_repair: Node3D = null
 
 func _ready() -> void:
     _setup_input()
@@ -50,6 +52,14 @@ func _unhandled_input(event: InputEvent) -> void:
         load_game()
 
 func _process(delta: float) -> void:
+    if car_under_repair != null:
+        repair_timer -= delta
+        if repair_timer <= 0.0:
+            car_under_repair.condition = 100.0
+            car_under_repair = null
+            show_message("تعمیر ماشین تمام شد! از تعمیرکار تحویلش بگیر.")
+            _refresh_hud()
+            save_game()
     world_clock += delta * 0.025
     if world_clock >= 24.0:
         world_clock = 0.0
@@ -388,14 +398,24 @@ func repair_car() -> void:
         show_message("ماشینی برای تعمیر پیدا نشد.")
         return
     var car := cars[0]
-    if car.condition >= 100.0:
+    if car_under_repair != null:
+        if repair_timer > 0.0:
+            show_message("تعمیرکار هنوز مشغول تعمیر ماشینت است.")
+        else:
+            car_under_repair.condition = 100.0
+            car_under_repair = null
+            show_message("ماشین تعمیرشده را تحویل گرفتی.")
+            _refresh_hud()
+            save_game()
+    elif car.condition >= 100.0:
         show_message("ماشین سالم است و نیازی به تعمیر ندارد.")
     elif money < 40:
         show_message("برای تعمیر ماشین ۴۰ سکه لازم داری.")
     else:
         money -= 40
-        car.condition = 100.0
-        show_message("تعمیرکار ماشینت را تعمیر کرد؛ ۴۰ سکه پرداخت کردی.")
+        car_under_repair = car
+        repair_timer = 20.0
+        show_message("ماشین را به تعمیرکار تحویل دادی. ۲۰ ثانیه صبر کن؛ تعمیر فوری نیست.")
     _refresh_hud()
     save_game()
 
