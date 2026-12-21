@@ -156,7 +156,9 @@ func _make_mobile_controls() -> void:
     controls.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     controls.player = player
     controls.mouse_filter = Control.MOUSE_FILTER_STOP
-    get_child(0).add_child(controls)
+    var overlay := CanvasLayer.new()
+    add_child(overlay)
+    overlay.add_child(controls)
 
 func _refresh_hud() -> void:
     if status_label:
