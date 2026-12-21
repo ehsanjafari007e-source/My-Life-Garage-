@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 var driving := false
 var speed := 0.0
+var fuel := 100.0
 var driver_camera: Camera3D
 var wheel_nodes: Array[Node3D] = []
 const ACCEL := 7.0
@@ -137,8 +138,11 @@ func _physics_process(delta: float) -> void:
         return
     var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
     var steer := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-    if abs(throttle) > 0.05:
+    if fuel > 0.0 and abs(throttle) > 0.05:
         speed = move_toward(speed, throttle * MAX_SPEED, ACCEL * delta)
+        fuel = maxf(0.0, fuel - abs(throttle) * delta * 0.22)
+    elif fuel <= 0.0:
+        speed = move_toward(speed, 0.0, ACCEL * delta)
     else:
         speed = move_toward(speed, 0.0, DRAG * delta)
     rotate_y(steer * delta * clamp(abs(speed) * 0.065, 0.0, 0.72))
