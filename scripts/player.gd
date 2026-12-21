@@ -75,7 +75,7 @@ func _interact() -> void:
             root.do_small_job()
         "weather":
             root.change_weather()
-        "garage":
+        "gas_station":
             root.refuel_car()
 
 func _toggle_car() -> void:
