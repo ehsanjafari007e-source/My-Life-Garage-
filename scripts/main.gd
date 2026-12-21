@@ -14,6 +14,8 @@ var message_time := 0.0
 var world_clock := 8.0
 var weather_state := 0
 var sun_light: DirectionalLight3D
+var hunger_timer := 0.0
+var autosave_timer := 0.0
 
 func _ready() -> void:
     _setup_input()
@@ -29,7 +31,16 @@ func _ready() -> void:
     _make_car(Vector3(5, 0.8, 2))
     _make_ui()
     _make_mobile_controls()
+    _load_game()
+    _refresh_hud()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("save_game"):
+        save_game()
+        show_message("بازی ذخیره شد.")
+    elif event.is_action_pressed("load_game"):
+        load_game()
 
 func _process(delta: float) -> void:
     world_clock += delta * 0.025
@@ -38,7 +49,15 @@ func _process(delta: float) -> void:
         day += 1
         _refresh_hud()
     _update_daylight()
-    hunger = maxi(0, hunger - int(delta * 0.015))
+    hunger_timer += delta
+    autosave_timer += delta
+    if hunger_timer >= 60.0:
+        hunger = maxi(0, hunger - 1)
+        hunger_timer = 0.0
+        _refresh_hud()
+    if autosave_timer >= 30.0:
+        save_game()
+        autosave_timer = 0.0
     if message_time > 0.0:
         message_time -= delta
         if message_time <= 0.0:
@@ -48,7 +67,8 @@ func _setup_input() -> void:
     var bindings := {
         "move_left": KEY_A, "move_right": KEY_D,
         "move_forward": KEY_W, "move_back": KEY_S,
-        "jump": KEY_SPACE, "interact": KEY_E, "drive": KEY_F
+        "jump": KEY_SPACE, "interact": KEY_E, "drive": KEY_F,
+        "save_game": KEY_F5, "load_game": KEY_F9
     }
     for action in bindings:
         if not InputMap.has_action(action):
@@ -125,7 +145,6 @@ func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
     _add_interactable("home", Vector3(-16, 0, 14))
     _add_interactable("work", Vector3(2, 0, 18))
-    _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("weather", Vector3(7, 0, 20))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
@@ -224,6 +243,8 @@ func show_message(message: String) -> void:
 
 func earn_money(amount: int) -> void:
     money += amount
+    save_game()
+    save_game()
     _refresh_hud()
 
 func change_weather() -> void:
@@ -232,11 +253,13 @@ func change_weather() -> void:
         show_message("هوا ابری شد.")
     else:
         show_message("هوا صاف شد.")
+    save_game()
     _refresh_hud()
 
 func do_small_job() -> void:
     money += 35
     show_message("کار روزانه را انجام دادی و ۳۵ سکه گرفتی.")
+    save_game()
     _refresh_hud()
 
 func buy_snack() -> void:
@@ -246,6 +269,7 @@ func buy_snack() -> void:
         show_message("خوراکی خریدی؛ گرسنگی کمتر شد.")
     else:
         show_message("پول کافی نداری.")
+    save_game()
     _refresh_hud()
 
 func rest_at_home() -> void:
@@ -253,3 +277,39 @@ func rest_at_home() -> void:
     hunger = mini(100, hunger + 35)
     show_message("استراحت کردی. روز تازه شروع شد.")
     _refresh_hud()
+
+func save_game() -> void:
+    var data := ConfigFile.new()
+    data.set_value("player", "money", money)
+    data.set_value("player", "day", day)
+    data.set_value("player", "hunger", hunger)
+    data.set_value("world", "clock", world_clock)
+    data.set_value("world", "weather", weather_state)
+    var result := data.save("user://garage_save.cfg")
+    if result != OK:
+        push_warning("Could not save game: %s" % error_string(result))
+
+func load_game() -> void:
+    var data := ConfigFile.new()
+    var result := data.load("user://garage_save.cfg")
+    if result != OK:
+        show_message("هنوز فایل ذخیره‌ای وجود ندارد.")
+        return
+    money = int(data.get_value("player", "money", money))
+    day = int(data.get_value("player", "day", day))
+    hunger = int(data.get_value("player", "hunger", hunger))
+    world_clock = float(data.get_value("world", "clock", world_clock))
+    weather_state = int(data.get_value("world", "weather", weather_state))
+    _update_daylight()
+    _refresh_hud()
+    show_message("ذخیره بازی بارگذاری شد.")
+
+func _load_game() -> void:
+    var data := ConfigFile.new()
+    if data.load("user://garage_save.cfg") != OK:
+        return
+    money = int(data.get_value("player", "money", money))
+    day = int(data.get_value("player", "day", day))
+    hunger = int(data.get_value("player", "hunger", hunger))
+    world_clock = float(data.get_value("world", "clock", world_clock))
+    weather_state = int(data.get_value("world", "weather", weather_state))
