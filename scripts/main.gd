@@ -126,6 +126,7 @@ func _make_interactables() -> void:
     _add_interactable("home", Vector3(-16, 0, 14))
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
+    _add_interactable("weather", Vector3(7, 0, 20))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
