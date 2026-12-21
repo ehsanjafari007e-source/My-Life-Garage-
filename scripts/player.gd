@@ -22,9 +22,7 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-        rotate_y(-event.relative.x * look_sensitivity)
-        pitch = clamp(pitch - event.relative.y * look_sensitivity, -1.35, 1.35)
-        camera.rotation.x = pitch
+        apply_touch_look(event.relative)
     if event.is_action_pressed("ui_cancel"):
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
@@ -34,15 +32,18 @@ func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("drive"):
         _toggle_car()
 
+func apply_touch_look(delta: Vector2) -> void:
+    rotate_y(-delta.x * look_sensitivity)
+    pitch = clamp(pitch - delta.y * look_sensitivity, -1.35, 1.35)
+    camera.rotation.x = pitch
+
 func _physics_process(delta: float) -> void:
     if active_car != null:
-        global_position = active_car.global_position + Vector3(0, 2.2, 0)
         return
     if not is_on_floor():
         velocity.y -= 18.0 * delta
-    else:
-        if Input.is_action_just_pressed("jump"):
-            velocity.y = JUMP_VELOCITY
+    elif Input.is_action_just_pressed("jump"):
+        velocity.y = JUMP_VELOCITY
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
     if direction:
