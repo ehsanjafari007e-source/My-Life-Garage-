@@ -73,6 +73,8 @@ func _interact() -> void:
             root.rest_at_home()
         "work":
             root.do_small_job()
+        "weather":
+            root.change_weather()
 
 func _toggle_car() -> void:
     if active_car != null:
