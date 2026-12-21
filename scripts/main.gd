@@ -459,6 +459,37 @@ func _make_mechanic() -> void:
     cap.position = Vector3(0, 1.88, 0)
     cap.material_override = body_mat
     npc.add_child(cap)
+
+    # Mechanic workbench
+    var bench := MeshInstance3D.new()
+    var bench_mesh := BoxMesh.new()
+    bench_mesh.size = Vector3(2.2, 0.16, 0.85)
+    bench.mesh = bench_mesh
+    bench.position = Vector3(1.7, 0.9, 0.0)
+    var wood_mat := StandardMaterial3D.new()
+    wood_mat.albedo_color = Color(0.34, 0.20, 0.11)
+    bench.material_override = wood_mat
+    npc.add_child(bench)
+
+    for leg_x in [0.85, 2.55]:
+        for leg_z in [-0.28, 0.28]:
+            var leg := MeshInstance3D.new()
+            var leg_mesh := BoxMesh.new()
+            leg_mesh.size = Vector3(0.12, 0.85, 0.12)
+            leg.mesh = leg_mesh
+            leg.position = Vector3(leg_x, 0.42, leg_z)
+            leg.material_override = wood_mat
+            npc.add_child(leg)
+
+    var toolbox := MeshInstance3D.new()
+    var toolbox_mesh := BoxMesh.new()
+    toolbox_mesh.size = Vector3(0.55, 0.38, 0.35)
+    toolbox.mesh = toolbox_mesh
+    toolbox.position = Vector3(1.5, 1.16, 0.0)
+    var tool_mat := StandardMaterial3D.new()
+    tool_mat.albedo_color = Color(0.72, 0.12, 0.08)
+    toolbox.material_override = tool_mat
+    npc.add_child(toolbox)
     add_child(npc)
 
 func refuel_car() -> void:
