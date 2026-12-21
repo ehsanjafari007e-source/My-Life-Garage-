@@ -3,39 +3,125 @@ extends CharacterBody3D
 var driving := false
 var speed := 0.0
 var driver_camera: Camera3D
-const ACCEL := 8.0
-const MAX_SPEED := 18.0
+var wheel_nodes: Array[Node3D] = []
+const ACCEL := 7.0
+const MAX_SPEED := 15.0
+const DRAG := 2.2
 
 func _ready() -> void:
     add_to_group("drivable_car")
+    _make_body()
+    _make_wheels()
+    _make_lights()
+    _make_bumpers()
+
+func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.metallic = metallic
+    mat.roughness = 0.42
+    return mat
+
+func _make_body() -> void:
     var body_mesh := MeshInstance3D.new()
     var mesh := BoxMesh.new()
-    mesh.size = Vector3(2.2, 0.9, 4.2)
+    mesh.size = Vector3(2.15, 0.72, 4.0)
     body_mesh.mesh = mesh
-    body_mesh.position.y = 0.8
-    var mat := StandardMaterial3D.new()
-    mat.albedo_color = Color(0.68, 0.12, 0.08)
-    body_mesh.material_override = mat
+    body_mesh.position.y = 0.85
+    body_mesh.material_override = _material(Color(0.62, 0.08, 0.055), 0.25)
     add_child(body_mesh)
+
+    var hood := MeshInstance3D.new()
+    var hood_mesh := BoxMesh.new()
+    hood_mesh.size = Vector3(2.05, 0.22, 1.15)
+    hood.mesh = hood_mesh
+    hood.position = Vector3(0, 1.27, -1.32)
+    hood.material_override = _material(Color(0.72, 0.12, 0.08), 0.2)
+    add_child(hood)
+
     var cabin := MeshInstance3D.new()
     var cabin_mesh := BoxMesh.new()
-    cabin_mesh.size = Vector3(1.7, 0.7, 1.9)
+    cabin_mesh.size = Vector3(1.65, 0.72, 1.8)
     cabin.mesh = cabin_mesh
-    cabin.position = Vector3(0, 1.55, -0.25)
-    cabin.material_override = mat
+    cabin.position = Vector3(0, 1.52, 0.12)
+    cabin.material_override = _material(Color(0.16, 0.23, 0.27), 0.1)
     add_child(cabin)
+
+    var roof := MeshInstance3D.new()
+    var roof_mesh := BoxMesh.new()
+    roof_mesh.size = Vector3(1.62, 0.12, 1.7)
+    roof.mesh = roof_mesh
+    roof.position = Vector3(0, 1.92, 0.12)
+    roof.material_override = _material(Color(0.56, 0.07, 0.05), 0.2)
+    add_child(roof)
+
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
-    shape.size = Vector3(2.2, 1.4, 4.2)
+    shape.size = Vector3(2.15, 1.35, 4.0)
     collision.shape = shape
-    collision.position.y = 0.8
+    collision.position.y = 0.95
     add_child(collision)
+
+func _make_wheels() -> void:
+    var wheel_mat := _material(Color(0.035, 0.035, 0.04))
+    var rim_mat := _material(Color(0.48, 0.5, 0.53), 0.75)
+    for x in [-1.12, 1.12]:
+        for z in [-1.28, 1.28]:
+            var wheel := Node3D.new()
+            wheel.position = Vector3(x, 0.55, z)
+            var tire := MeshInstance3D.new()
+            var cylinder := CylinderMesh.new()
+            cylinder.top_radius = 0.43
+            cylinder.bottom_radius = 0.43
+            cylinder.height = 0.24
+            tire.mesh = cylinder
+            tire.rotation_degrees.z = 90
+            tire.material_override = wheel_mat
+            wheel.add_child(tire)
+            var rim := MeshInstance3D.new()
+            var rim_mesh := CylinderMesh.new()
+            rim_mesh.top_radius = 0.22
+            rim_mesh.bottom_radius = 0.22
+            rim_mesh.height = 0.255
+            rim.mesh = rim_mesh
+            rim.rotation_degrees.z = 90
+            rim.material_override = rim_mat
+            wheel.add_child(rim)
+            add_child(wheel)
+            wheel_nodes.append(wheel)
+
+func _make_lights() -> void:
+    for x in [-0.72, 0.72]:
+        var head := MeshInstance3D.new()
+        var lens := BoxMesh.new()
+        lens.size = Vector3(0.42, 0.22, 0.08)
+        head.mesh = lens
+        head.position = Vector3(x, 1.02, -2.04)
+        head.material_override = _material(Color(1.0, 0.88, 0.58), 0.1)
+        add_child(head)
+        var tail := MeshInstance3D.new()
+        var tail_mesh := BoxMesh.new()
+        tail_mesh.size = Vector3(0.38, 0.2, 0.08)
+        tail.mesh = tail_mesh
+        tail.position = Vector3(x, 1.02, 2.04)
+        tail.material_override = _material(Color(0.7, 0.025, 0.015))
+        add_child(tail)
+
+func _make_bumpers() -> void:
+    for z in [-2.08, 2.08]:
+        var bumper := MeshInstance3D.new()
+        var mesh := BoxMesh.new()
+        mesh.size = Vector3(2.22, 0.18, 0.16)
+        bumper.mesh = mesh
+        bumper.position = Vector3(0, 0.63, z)
+        bumper.material_override = _material(Color(0.22, 0.23, 0.24), 0.65)
+        add_child(bumper)
 
 func enter_driver(camera: Camera3D) -> void:
     driving = true
     driver_camera = camera
     camera.reparent(self)
-    camera.position = Vector3(0, 1.55, -0.2)
+    camera.position = Vector3(0, 1.58, -0.05)
     camera.rotation = Vector3.ZERO
 
 func exit_driver() -> void:
@@ -51,8 +137,12 @@ func _physics_process(delta: float) -> void:
         return
     var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
     var steer := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-    speed = move_toward(speed, throttle * MAX_SPEED, ACCEL * delta)
-    rotate_y(steer * delta * clamp(abs(speed) * 0.07, 0.0, 0.8))
+    if abs(throttle) > 0.05:
+        speed = move_toward(speed, throttle * MAX_SPEED, ACCEL * delta)
+    else:
+        speed = move_toward(speed, 0.0, DRAG * delta)
+    rotate_y(steer * delta * clamp(abs(speed) * 0.065, 0.0, 0.72))
     velocity = -global_transform.basis.z * speed
     move_and_slide()
-    speed *= 0.995
+    for wheel in wheel_nodes:
+        wheel.rotate_x(speed * delta * 0.55)
