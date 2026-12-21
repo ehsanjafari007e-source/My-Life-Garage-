@@ -77,6 +77,8 @@ func _interact() -> void:
             root.change_weather()
         "gas_station":
             root.refuel_car()
+        "mechanic":
+            root.repair_car()
 
 func _toggle_car() -> void:
     if active_car != null:
