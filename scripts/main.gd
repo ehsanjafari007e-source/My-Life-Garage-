@@ -31,6 +31,7 @@ func _ready() -> void:
     _make_trees()
     _make_track()
     _make_street_details()
+    _make_village_details()
     _make_player()
     _make_car(Vector3(5, 0.8, 2))
     _make_traffic()
@@ -150,7 +151,7 @@ func _make_interactables() -> void:
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
-    _add_interactable("mechanic", Vector3(-19, 0, -5))
+    _add_interactable("mechanic", Vector3(-29, 0, -5))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
@@ -200,6 +201,25 @@ func _make_street_details() -> void:
         add_child(lamp)
     for i in range(8):
         _box(self, Vector3(0.7, 0.7, 0.7), Vector3(22 + i * 2.2, 0.38, -17), Color(0.48, 0.31, 0.16))
+
+func _make_village_details() -> void:
+    # A few lightweight props make the village feel lived-in without heavy effects.
+    _box(self, Vector3(0.18, 1.5, 0.18), Vector3(8.8, 0.75, -43), Color(0.28, 0.2, 0.12))
+    _box(self, Vector3(2.4, 0.85, 0.16), Vector3(8.8, 1.25, -43), Color(0.78, 0.68, 0.42))
+    _box(self, Vector3(1.7, 0.08, 0.08), Vector3(8.8, 1.3, -42.89), Color(0.18, 0.28, 0.16))
+    # Mailbox beside the house path.
+    _box(self, Vector3(0.16, 1.15, 0.16), Vector3(-9.5, 0.58, 12.5), Color(0.24, 0.2, 0.14))
+    _box(self, Vector3(0.7, 0.42, 0.48), Vector3(-9.5, 1.28, 12.5), Color(0.12, 0.28, 0.58))
+    # Short wooden fence near the farm edge.
+    for x in range(-34, -20, 2):
+        _box(self, Vector3(0.12, 1.0, 0.12), Vector3(float(x), 0.5, 29), Color(0.32, 0.2, 0.11))
+    _box(self, Vector3(14, 0.12, 0.12), Vector3(-27, 0.72, 29), Color(0.38, 0.25, 0.14))
+    _box(self, Vector3(14, 0.12, 0.12), Vector3(-27, 0.38, 29), Color(0.38, 0.25, 0.14))
+    # A bench and two low crates outside the shop.
+    _box(self, Vector3(2.0, 0.18, 0.55), Vector3(23, 0.72, -3), Color(0.38, 0.22, 0.12))
+    for x in [22.2, 23.8]:
+        _box(self, Vector3(0.14, 0.7, 0.14), Vector3(x, 0.35, -3), Color(0.25, 0.16, 0.1))
+    _box(self, Vector3(0.8, 0.75, 0.8), Vector3(23, 0.38, -1.7), Color(0.55, 0.34, 0.17))
 
 func _make_player() -> void:
     player = CharacterBody3D.new()
@@ -382,7 +402,7 @@ func repair_car() -> void:
 func _make_mechanic() -> void:
     var npc := Node3D.new()
     npc.name = "GarageMechanic"
-    npc.position = Vector3(-19, 0, -5)
+    npc.position = Vector3(-29, 0, -5)
     var body := MeshInstance3D.new()
     var body_mesh := CapsuleMesh.new()
     body_mesh.radius = 0.38
