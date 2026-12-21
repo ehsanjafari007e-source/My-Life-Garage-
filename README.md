@@ -27,3 +27,6 @@ This is an early prototype, not a finished game or Android APK. More systems, pr
 - Three lightweight moving traffic cars on the village road (prototype traffic)
 - Simple roaming cow and chickens around the village (visual prototype animals)
 - Separate roadside gas station with an E interaction for refuelling; the garage is no longer used for fuel.
+
+
+Android build workflow: SDK setup no longer requests the removed legacy `tools` package.
