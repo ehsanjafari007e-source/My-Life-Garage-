@@ -103,10 +103,22 @@ func _make_environment() -> void:
     var world_env := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
-    env.sky = Sky.new()
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.16, 0.34, 0.58)
+    sky_material.sky_horizon_color = Color(0.68, 0.76, 0.82)
+    sky_material.ground_bottom_color = Color(0.18, 0.22, 0.18)
+    sky_material.ground_horizon_color = Color(0.48, 0.52, 0.42)
+    sky_material.sun_angle_max = 18.0
+    sky.sky_material = sky_material
+    env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.72, 0.78, 0.86)
     env.ambient_light_energy = 0.8
+    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.fog_enabled = true
+    env.fog_light_color = Color(0.62, 0.69, 0.74)
+    env.fog_density = 0.0018
     world_env.environment = env
     add_child(world_env)
     var sun := DirectionalLight3D.new()
@@ -145,7 +157,11 @@ func _make_ground() -> void:
     _box(self, Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.25, 0.42, 0.20))
 
 func _make_road() -> void:
+    # Gravel shoulders and thin road-edge markings add depth without heavy textures.
+    _box(self, Vector3(15.5, 0.08, 100), Vector3(0, -0.02, 0), Color(0.34, 0.32, 0.25))
     _box(self, Vector3(12, 0.12, 100), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
+    for edge_x in [-5.65, 5.65]:
+        _box(self, Vector3(0.10, 0.035, 100), Vector3(edge_x, 0.105, 0), Color(0.78, 0.76, 0.65))
     for z in range(-46, 50, 8):
         _box(self, Vector3(0.22, 0.03, 3.2), Vector3(0, 0.1, z), Color(0.92, 0.88, 0.68))
 
