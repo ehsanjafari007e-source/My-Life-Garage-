@@ -71,6 +71,8 @@ func _interact() -> void:
             root.buy_snack()
         "home":
             root.rest_at_home()
+        "city_home":
+            root.rest_at_city_home()
         "work":
             root.do_small_job()
         "weather":
