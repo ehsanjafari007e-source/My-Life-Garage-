@@ -18,6 +18,7 @@ func _ready() -> void:
     _make_ground()
     _make_road()
     _make_buildings()
+    _make_interactables()
     _make_trees()
     _make_track()
     _make_player()
@@ -100,6 +101,18 @@ func _building(pos: Vector3, size: Vector3, color: Color, _kind: String) -> void
     _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
     _box(self, Vector3(size.x + 1, 0.5, size.z + 1), pos + Vector3(0, size.y + 0.2, 0), Color(0.28, 0.16, 0.12))
 
+func _make_interactables() -> void:
+    _add_interactable("shop", Vector3(17, 0, -2))
+    _add_interactable("home", Vector3(-16, 0, 14))
+    _add_interactable("work", Vector3(2, 0, 18))
+
+func _add_interactable(kind: String, pos: Vector3) -> void:
+    var point := Node3D.new()
+    point.position = pos
+    point.set_meta("kind", kind)
+    point.add_to_group("world_interactables")
+    add_child(point)
+
 func _make_trees() -> void:
     for i in range(24):
         var x := float((i * 17) % 70) - 35.0
@@ -171,6 +184,11 @@ func show_message(message: String) -> void:
 
 func earn_money(amount: int) -> void:
     money += amount
+    _refresh_hud()
+
+func do_small_job() -> void:
+    money += 35
+    show_message("کار روزانه را انجام دادی و ۳۵ سکه گرفتی.")
     _refresh_hud()
 
 func buy_snack() -> void:
