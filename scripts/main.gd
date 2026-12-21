@@ -243,6 +243,7 @@ func _refresh_hud() -> void:
         var cars := get_tree().get_nodes_in_group("drivable_car")
         if not cars.is_empty():
             fuel_text = "%d%%" % int(cars[0].fuel)
+        status_label.text = "سلامت ماشین: %d%%" % int(cars[0].condition)
         status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s" % [money, day, int(world_clock), hunger, fuel_text]
 
 func show_message(message: String) -> void:
