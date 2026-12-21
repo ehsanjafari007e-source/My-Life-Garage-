@@ -236,6 +236,18 @@ func _make_village_details() -> void:
         _box(self, Vector3(0.14, 0.7, 0.14), Vector3(x, 0.35, -3), Color(0.25, 0.16, 0.1))
     _box(self, Vector3(0.8, 0.75, 0.8), Vector3(23, 0.38, -1.7), Color(0.55, 0.34, 0.17))
 
+    # Spare-parts storage beside the garage.
+    _box(self, Vector3(4.2, 2.4, 1.0), Vector3(-28.5, 1.2, -13.8), Color(0.30, 0.22, 0.14))
+    _box(self, Vector3(4.35, 0.14, 1.1), Vector3(-28.5, 2.45, -13.8), Color(0.22, 0.15, 0.10))
+    for shelf_y in [0.85, 1.65]:
+        _box(self, Vector3(4.0, 0.10, 0.9), Vector3(-28.5, shelf_y, -13.15), Color(0.42, 0.28, 0.16))
+    # Boxes and visible spare parts on the shelves.
+    _box(self, Vector3(0.75, 0.55, 0.65), Vector3(-29.8, 1.15, -13.15), Color(0.18, 0.32, 0.58))
+    _box(self, Vector3(0.65, 0.45, 0.55), Vector3(-28.7, 1.10, -13.15), Color(0.62, 0.16, 0.10))
+    _box(self, Vector3(0.85, 0.38, 0.55), Vector3(-27.4, 1.13, -13.15), Color(0.24, 0.25, 0.26))
+    _box(self, Vector3(0.55, 0.45, 0.55), Vector3(-29.5, 1.95, -13.15), Color(0.68, 0.58, 0.22))
+    _box(self, Vector3(0.7, 0.35, 0.55), Vector3(-28.2, 1.90, -13.15), Color(0.16, 0.38, 0.22))
+
 func _make_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
