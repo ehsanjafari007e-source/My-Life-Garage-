@@ -54,13 +54,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
     if car_under_repair != null:
-        repair_timer -= delta
-        if repair_timer <= 0.0:
-            car_under_repair.condition = 100.0
-            car_under_repair = null
-            show_message("تعمیر ماشین تمام شد! از تعمیرکار تحویلش بگیر.")
-            _refresh_hud()
-            save_game()
+        if repair_timer > 0.0:
+            repair_timer = maxf(0.0, repair_timer - delta)
+            var seconds_left := int(ceil(repair_timer))
+            if seconds_left != last_repair_second:
+                last_repair_second = seconds_left
+                _refresh_hud()
+            if repair_timer <= 0.0:
+                car_under_repair.condition = 100.0
+                show_message("تعمیر ماشین تمام شد! با E از تعمیرکار تحویل بگیر.")
+                _refresh_hud()
+                save_game()
     world_clock += delta * 0.025
     if world_clock >= 24.0:
         world_clock = 0.0
