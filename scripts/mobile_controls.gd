@@ -38,12 +38,12 @@ func _input(event: InputEvent) -> void:
         if event.index == active_finger:
             _update_joystick(event.position)
         elif event.index == look_finger and player:
-            var delta := event.position - look_last
+            var delta: Vector2 = event.position - look_last
             player.apply_touch_look(delta)
             look_last = event.position
 
 func _update_joystick(pos: Vector2) -> void:
-    var delta := (pos - joystick_center).limit_length(64.0)
+    var delta: Vector2 = (pos - joystick_center).limit_length(64.0)
     joystick_vector = delta / 64.0
     _set_action("move_left", joystick_vector.x < -0.25)
     _set_action("move_right", joystick_vector.x > 0.25)
