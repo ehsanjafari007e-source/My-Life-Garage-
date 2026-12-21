@@ -148,7 +148,7 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBo
     return body
 
 func _update_daylight() -> void:
-    var daylight := clamp((sin((world_clock - 6.0) / 24.0 * TAU) + 0.15) * 0.75 + 0.35, 0.12, 1.0)
+    var daylight: float = clampf((sin((world_clock - 6.0) / 24.0 * TAU) + 0.15) * 0.75 + 0.35, 0.12, 1.0)
     if sun_light:
         sun_light.light_energy = daylight * (0.55 if weather_state == 1 else 1.0)
         sun_light.rotation_degrees.x = -20.0 - daylight * 55.0
