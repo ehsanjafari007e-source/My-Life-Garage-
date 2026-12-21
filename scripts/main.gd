@@ -25,6 +25,7 @@ func _ready() -> void:
     _make_ground()
     _make_road()
     _make_buildings()
+    _make_gas_station()
     _make_interactables()
     _make_trees()
     _make_track()
@@ -147,7 +148,7 @@ func _make_interactables() -> void:
     _add_interactable("home", Vector3(-16, 0, 14))
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
-    _add_interactable("garage", Vector3(-19, 0, -5))
+    _add_interactable("gas_station", Vector3(25, 0, 29))
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
@@ -374,3 +375,14 @@ func refuel_car() -> void:
         show_message("باک ماشین پر شد؛ ۲۵ سکه پرداخت کردی.")
     _refresh_hud()
     save_game()
+
+func _make_gas_station() -> void:
+    # Small roadside fuel stop, separate from the repair garage.
+    _box(self, Vector3(13, 0.25, 10), Vector3(25, 0.05, 25), Color(0.28, 0.29, 0.3))
+    _box(self, Vector3(10, 0.35, 7), Vector3(25, 3.2, 25), Color(0.82, 0.12, 0.08))
+    for x in [21.0, 29.0]:
+        for z in [22.5, 27.5]:
+            _box(self, Vector3(0.25, 3.0, 0.25), Vector3(x, 1.65, z), Color(0.78, 0.78, 0.74))
+    _box(self, Vector3(1.2, 1.8, 0.9), Vector3(25, 1.0, 27.8), Color(0.88, 0.88, 0.82))
+    _box(self, Vector3(0.9, 0.45, 0.12), Vector3(25, 1.45, 27.32), Color(0.12, 0.22, 0.28))
+    _box(self, Vector3(0.12, 1.0, 0.12), Vector3(25.55, 1.0, 27.65), Color(0.12, 0.12, 0.12))
