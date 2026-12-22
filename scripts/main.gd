@@ -974,6 +974,49 @@ func _make_mechanic() -> void:
     body_mat.albedo_color = Color(0.16, 0.24, 0.62)
     body.material_override = body_mat
     npc.add_child(body)
+    # Tailored work clothes, arms, hands, trousers and boots for a clearer 3D human silhouette.
+    var shirt := MeshInstance3D.new()
+    var shirt_mesh := BoxMesh.new()
+    shirt_mesh.size = Vector3(0.78, 0.72, 0.46)
+    shirt.mesh = shirt_mesh
+    shirt.position = Vector3(0, 1.02, 0)
+    shirt.material_override = body_mat
+    npc.add_child(shirt)
+    var pants_mat := StandardMaterial3D.new()
+    pants_mat.albedo_color = Color(0.12, 0.15, 0.20)
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.13
+        arm_mesh.height = 0.78
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.48, 1.02, 0.02)
+        arm.rotation.z = side * -0.16
+        arm.material_override = body_mat
+        npc.add_child(arm)
+        var hand := MeshInstance3D.new()
+        var hand_mesh := SphereMesh.new()
+        hand_mesh.radius = 0.13
+        hand_mesh.height = 0.25
+        hand.mesh = hand_mesh
+        hand.position = Vector3(side * 0.51, 0.58, 0.02)
+        hand.material_override = head_mat if head_mat else body_mat
+        npc.add_child(hand)
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.16
+        leg_mesh.height = 0.72
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.19, 0.35, 0.0)
+        leg.material_override = pants_mat
+        npc.add_child(leg)
+        var boot := MeshInstance3D.new()
+        var boot_mesh := BoxMesh.new()
+        boot_mesh.size = Vector3(0.30, 0.16, 0.42)
+        boot.mesh = boot_mesh
+        boot.position = Vector3(side * 0.19, 0.08, -0.06)
+        boot.material_override = pants_mat
+        npc.add_child(boot)
     var head := MeshInstance3D.new()
     var head_mesh := SphereMesh.new()
     head_mesh.radius = 0.27
