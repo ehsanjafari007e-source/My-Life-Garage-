@@ -402,6 +402,7 @@ func _make_buildings() -> void:
     _box(self, Vector3(1.6, 1.2, 0.12), Vector3(52.8, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
     _box(self, Vector3(1.7, 2.8, 0.15), Vector3(-16, 1.4, 12.08), Color(0.22, 0.14, 0.09))
+    _make_garage_details()
 
 func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roughness := 0.72, metallic := 0.0) -> MeshInstance3D:
     var item := MeshInstance3D.new()
@@ -435,6 +436,44 @@ func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
         _detail_box(self, Vector3(2.30, 0.12, 0.08), pos + Vector3(wx, size.y * 0.58, front_z + 0.06), Color(0.86, 0.82, 0.68), 0.8)
         _detail_box(self, Vector3(0.12, 1.78, 0.08), pos + Vector3(wx, size.y * 0.58, front_z + 0.06), Color(0.86, 0.82, 0.68), 0.8)
     _detail_box(self, Vector3(size.x + 1.1, 0.16, 0.28), pos + Vector3(0, 0.12, size.z * 0.5 + 0.14), Color(0.55, 0.48, 0.37), 0.9)
+
+
+func _make_garage_details() -> void:
+    for door_x in [-22.7, -15.3]:
+        _detail_box(self, Vector3(4.5, 3.55, 0.16), Vector3(door_x, 1.82, -6.86), Color(0.12, 0.15, 0.16), 0.82, 0.18)
+        for y in [0.48, 0.92, 1.36, 1.80, 2.24, 2.68, 3.12]:
+            _detail_box(self, Vector3(4.25, 0.045, 0.045), Vector3(door_x, y, -6.75), Color(0.39, 0.43, 0.44), 0.55, 0.35)
+        _detail_box(self, Vector3(0.12, 3.65, 0.20), Vector3(door_x - 2.32, 1.82, -6.78), Color(0.68, 0.65, 0.56))
+        _detail_box(self, Vector3(0.12, 3.65, 0.20), Vector3(door_x + 2.32, 1.82, -6.78), Color(0.68, 0.65, 0.56))
+        _detail_box(self, Vector3(4.75, 0.14, 0.22), Vector3(door_x, 3.68, -6.78), Color(0.68, 0.65, 0.56))
+    _detail_box(self, Vector3(5.2, 0.72, 0.16), Vector3(-19, 4.55, -6.78), Color(0.08, 0.12, 0.13), 0.48, 0.1)
+    var sign_label := Label3D.new()
+    sign_label.text = "GARAGE"
+    sign_label.position = Vector3(-19, 4.43, -6.66)
+    sign_label.font_size = 64
+    sign_label.pixel_size = 0.012
+    sign_label.modulate = Color(1.0, 0.72, 0.25)
+    add_child(sign_label)
+    for x in [-24.0, -14.0]:
+        _detail_box(self, Vector3(0.75, 0.16, 0.34), Vector3(x, 4.25, -6.72), Color(0.95, 0.73, 0.36), 0.25)
+    _detail_box(self, Vector3(3.4, 0.18, 0.9), Vector3(-29.0, 1.05, -10.0), Color(0.34, 0.22, 0.12))
+    for x in [-30.3, -27.7]:
+        _detail_box(self, Vector3(0.16, 1.0, 0.16), Vector3(x, 0.52, -10.0), Color(0.18, 0.18, 0.17), 0.65, 0.25)
+    for n in range(3):
+        var tire := MeshInstance3D.new()
+        var tire_mesh := TorusMesh.new()
+        tire_mesh.inner_radius = 0.28
+        tire_mesh.outer_radius = 0.43
+        tire_mesh.rings = 8
+        tire_mesh.ring_segments = 16
+        tire.mesh = tire_mesh
+        tire.position = Vector3(-29.0, 0.52 + float(n) * 0.28, -9.25)
+        tire.rotation_degrees.x = 90
+        var tire_mat := StandardMaterial3D.new()
+        tire_mat.albedo_color = Color(0.045, 0.05, 0.052)
+        tire_mat.roughness = 0.96
+        tire.material_override = tire_mat
+        add_child(tire)
 
 func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
