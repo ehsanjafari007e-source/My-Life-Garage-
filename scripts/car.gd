@@ -20,6 +20,7 @@ func _ready() -> void:
     _make_extra_details()
     _make_interior()
     _make_finish_details()
+    _make_front_face()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -364,6 +365,43 @@ func _make_finish_details() -> void:
     rear_mirror.position = Vector3(0, 1.78, -0.72)
     rear_mirror.material_override = chrome
     add_child(rear_mirror)
+
+
+func _make_front_face() -> void:
+    var dark := _material(Color(0.035, 0.045, 0.05), 0.22)
+    var chrome := _material(Color(0.72, 0.75, 0.78), 0.82)
+    var lamp := _material(Color(1.0, 0.91, 0.68), 0.08)
+    # A layered front bumper and wide grille make the car look less box-like.
+    var lower := MeshInstance3D.new()
+    var lower_mesh := BoxMesh.new()
+    lower_mesh.size = Vector3(1.78, 0.20, 0.20)
+    lower.mesh = lower_mesh
+    lower.position = Vector3(0, 0.56, -2.12)
+    lower.material_override = dark
+    add_child(lower)
+    for y in [0.72, 0.80, 0.88]:
+        var grille_bar := MeshInstance3D.new()
+        var bar_mesh := BoxMesh.new()
+        bar_mesh.size = Vector3(0.76, 0.025, 0.035)
+        grille_bar.mesh = bar_mesh
+        grille_bar.position = Vector3(0, y, -2.13)
+        grille_bar.material_override = chrome
+        add_child(grille_bar)
+    for x in [-0.82, 0.82]:
+        var fog := MeshInstance3D.new()
+        var fog_mesh := BoxMesh.new()
+        fog_mesh.size = Vector3(0.20, 0.12, 0.07)
+        fog.mesh = fog_mesh
+        fog.position = Vector3(x, 0.62, -2.14)
+        fog.material_override = lamp
+        add_child(fog)
+    var front_lip := MeshInstance3D.new()
+    var lip_mesh := BoxMesh.new()
+    lip_mesh.size = Vector3(1.92, 0.07, 0.24)
+    front_lip.mesh = lip_mesh
+    front_lip.position = Vector3(0, 0.43, -2.08)
+    front_lip.material_override = dark
+    add_child(front_lip)
 
 func enter_driver(camera: Camera3D) -> void:
     driving = true
