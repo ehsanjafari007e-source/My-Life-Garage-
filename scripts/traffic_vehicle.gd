@@ -28,12 +28,60 @@ func _part(size: Vector3, pos: Vector3, color: Color) -> void:
     add_child(mesh_instance)
 
 func _build_vehicle() -> void:
+    var variant := int(name.trim_prefix("TrafficCar")) % 3
     var paint := Color(0.18, 0.34, 0.62)
-    if name.ends_with("1"):
+    if variant == 1:
         paint = Color(0.68, 0.28, 0.08)
-    elif name.ends_with("2"):
+    elif variant == 2:
         paint = Color(0.58, 0.6, 0.58)
-    _part(Vector3(1.65, 0.62, 3.2), Vector3(0, 0.72, 0), paint)
-    _part(Vector3(1.35, 0.58, 1.45), Vector3(0, 1.28, 0.05), Color(0.12, 0.2, 0.25))
-    _part(Vector3(1.72, 0.16, 0.12), Vector3(0, 0.48, -1.62), Color(0.2, 0.21, 0.22))
-    _part(Vector3(1.72, 0.16, 0.12), Vector3(0, 0.48, 1.62), Color(0.2, 0.21, 0.22))
+
+    # Three lightweight silhouettes: sedan, pickup and delivery van.
+    var body_length := 3.2
+    var cabin_size := Vector3(1.35, 0.58, 1.45)
+    var cabin_y := 1.28
+    if variant == 1:
+        body_length = 3.65
+        cabin_size = Vector3(1.35, 0.68, 1.35)
+        cabin_y = 1.32
+    elif variant == 2:
+        body_length = 3.5
+        cabin_size = Vector3(1.42, 0.92, 2.05)
+        cabin_y = 1.48
+
+    _part(Vector3(1.65, 0.62, body_length), Vector3(0, 0.72, 0), paint)
+    _part(cabin_size, Vector3(0, cabin_y, -0.05 if variant == 1 else 0.12), Color(0.12, 0.2, 0.25))
+
+    if variant == 1:
+        # Open pickup bed with raised side rails and tailgate.
+        _part(Vector3(1.38, 0.10, 1.42), Vector3(0, 1.08, 1.03), Color(0.24, 0.25, 0.26))
+        for x in [-0.70, 0.70]:
+            _part(Vector3(0.10, 0.30, 1.48), Vector3(x, 1.25, 1.02), paint)
+        _part(Vector3(1.48, 0.30, 0.10), Vector3(0, 1.25, 1.72), paint)
+    elif variant == 2:
+        # Tall rear cargo section gives the van a distinct boxy profile.
+        _part(Vector3(1.48, 0.80, 1.25), Vector3(0, 1.40, 0.78), paint)
+        _part(Vector3(1.50, 0.055, 0.055), Vector3(0, 1.05, 1.42), Color(0.20, 0.21, 0.22))
+
+    _part(Vector3(1.72, 0.16, 0.12), Vector3(0, 0.48, -body_length * 0.5), Color(0.2, 0.21, 0.22))
+    _part(Vector3(1.72, 0.16, 0.12), Vector3(0, 0.48, body_length * 0.5), Color(0.2, 0.21, 0.22))
+
+    # Four simple dark wheels; keep the traffic meshes inexpensive.
+    for x in [-0.83, 0.83]:
+        for z in [-body_length * 0.31, body_length * 0.31]:
+            var wheel := MeshInstance3D.new()
+            var wheel_mesh := CylinderMesh.new()
+            wheel_mesh.top_radius = 0.34
+            wheel_mesh.bottom_radius = 0.34
+            wheel_mesh.height = 0.18
+            wheel.mesh = wheel_mesh
+            wheel.position = Vector3(x, 0.43, z)
+            wheel.rotation_degrees.z = 90
+            var wheel_mat := StandardMaterial3D.new()
+            wheel_mat.albedo_color = Color(0.035, 0.04, 0.045)
+            wheel_mat.roughness = 0.95
+            wheel.material_override = wheel_mat
+            add_child(wheel)
+
+    for x in [-0.58, 0.58]:
+        _part(Vector3(0.30, 0.16, 0.06), Vector3(x, 0.86, -body_length * 0.5 - 0.035), Color(1.0, 0.88, 0.58))
+        _part(Vector3(0.26, 0.15, 0.06), Vector3(x, 0.86, body_length * 0.5 + 0.035), Color(0.72, 0.035, 0.025))
