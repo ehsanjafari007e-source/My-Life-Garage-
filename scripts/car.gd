@@ -486,7 +486,7 @@ func toggle_engine() -> void:
         engine_running = true
 
 func shift_gear(direction: int) -> void:
-    if not clutch_pressed or abs(speed) > 1.2:
+    if abs(speed) > 1.2:
         return
     gear_index = clampi(gear_index + direction, 0, gears.size() - 1)
     gear = gears[gear_index]
