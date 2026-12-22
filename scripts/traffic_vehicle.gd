@@ -97,3 +97,43 @@ func _build_vehicle() -> void:
         _part(Vector3(0.34, 0.19, 0.075), Vector3(x, 0.91, -body_length * 0.5 - 0.07), Color(1.0, 0.91, 0.68))
         _part(Vector3(0.16, 0.09, 0.07), Vector3(x * 1.48, 0.63, -body_length * 0.5 - 0.08), Color(1.0, 0.58, 0.12))
     _part(Vector3(0.22, 0.10, 0.065), Vector3(0, 0.87, -body_length * 0.5 - 0.09), chrome)
+
+    # Glass, mirrors and wheel hubs make each silhouette read clearly.
+    var glass := Color(0.12, 0.28, 0.36)
+    var glass_y := 1.43 if variant == 2 else 1.36
+    var front_glass_z := -0.05 - (1.0 if variant == 2 else 0.72)
+    _part(Vector3(1.02, 0.34, 0.045), Vector3(0, glass_y, front_glass_z), glass)
+    _part(Vector3(1.02, 0.28, 0.045), Vector3(0, glass_y - 0.02, body_length * 0.5 - 0.12), glass)
+    for side in [-1.0, 1.0]:
+        _part(Vector3(0.045, 0.30, 0.58), Vector3(side * 0.69, glass_y, -0.38), glass)
+        _part(Vector3(0.045, 0.30, 0.58), Vector3(side * 0.69, glass_y, 0.38), glass)
+        _part(Vector3(0.18, 0.10, 0.20), Vector3(side * 0.82, 1.20, -0.48), paint)
+    for x in [-0.83, 0.83]:
+        for z in [-body_length * 0.31, body_length * 0.31]:
+            var hub := MeshInstance3D.new()
+            var hub_mesh := CylinderMesh.new()
+            hub_mesh.top_radius = 0.17
+            hub_mesh.bottom_radius = 0.17
+            hub_mesh.height = 0.195
+            hub.mesh = hub_mesh
+            hub.position = Vector3(x * 1.015, 0.43, z)
+            hub.rotation_degrees.z = 90
+            var hub_mat := StandardMaterial3D.new()
+            hub_mat.albedo_color = chrome
+            hub_mat.metallic = 0.55
+            hub_mat.roughness = 0.35
+            hub.material_override = hub_mat
+            add_child(hub)
+
+    # Vehicle-specific front identity: sedan, pickup and van.
+    if variant == 0:
+        _part(Vector3(0.70, 0.035, 0.03), Vector3(0, 0.99, -body_length * 0.5 - 0.085), chrome)
+        _part(Vector3(0.12, 0.12, 0.035), Vector3(0, 0.82, -body_length * 0.5 - 0.09), Color(0.82, 0.82, 0.78))
+    elif variant == 1:
+        for x in [-0.22, 0.0, 0.22]:
+            _part(Vector3(0.035, 0.20, 0.035), Vector3(x, 0.78, -body_length * 0.5 - 0.09), chrome)
+        _part(Vector3(0.36, 0.055, 0.04), Vector3(0, 0.98, -body_length * 0.5 - 0.09), chrome)
+    else:
+        _part(Vector3(0.72, 0.045, 0.035), Vector3(0, 1.00, -body_length * 0.5 - 0.09), chrome)
+        _part(Vector3(0.08, 0.18, 0.04), Vector3(0, 0.78, -body_length * 0.5 - 0.09), Color(0.12, 0.13, 0.14))
+
