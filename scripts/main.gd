@@ -48,6 +48,7 @@ func _ready() -> void:
     _refresh_hud()
     _make_main_menu()
     player.set_physics_process(false)
+    player.set_process_unhandled_input(false)
     for parked_car in get_tree().get_nodes_in_group("drivable_car"):
         parked_car.set_physics_process(false)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -175,6 +176,7 @@ func _start_game() -> void:
     game_started = true
     if player:
         player.set_physics_process(true)
+        player.set_process_unhandled_input(true)
     for parked_car in get_tree().get_nodes_in_group("drivable_car"):
         parked_car.set_physics_process(true)
     if menu_layer:
