@@ -85,3 +85,15 @@ func _build_vehicle() -> void:
     for x in [-0.58, 0.58]:
         _part(Vector3(0.30, 0.16, 0.06), Vector3(x, 0.86, -body_length * 0.5 - 0.035), Color(1.0, 0.88, 0.58))
         _part(Vector3(0.26, 0.15, 0.06), Vector3(x, 0.86, body_length * 0.5 + 0.035), Color(0.72, 0.035, 0.025))
+
+    # Distinctive front face: chrome grille, sculpted bumper and bright lamps.
+    var chrome := Color(0.72, 0.75, 0.77)
+    var dark_grille := Color(0.055, 0.065, 0.07)
+    _part(Vector3(0.82, 0.24, 0.055), Vector3(0, 0.77, -body_length * 0.5 - 0.045), dark_grille)
+    for y in [0.70, 0.78, 0.86]:
+        _part(Vector3(0.68, 0.025, 0.025), Vector3(0, y, -body_length * 0.5 - 0.08), chrome)
+    _part(Vector3(1.78, 0.20, 0.22), Vector3(0, 0.49, -body_length * 0.5 - 0.08), Color(0.16, 0.17, 0.18))
+    for x in [-0.59, 0.59]:
+        _part(Vector3(0.34, 0.19, 0.075), Vector3(x, 0.91, -body_length * 0.5 - 0.07), Color(1.0, 0.91, 0.68))
+        _part(Vector3(0.16, 0.09, 0.07), Vector3(x * 1.48, 0.63, -body_length * 0.5 - 0.08), Color(1.0, 0.58, 0.12))
+    _part(Vector3(0.22, 0.10, 0.065), Vector3(0, 0.87, -body_length * 0.5 - 0.09), chrome)
