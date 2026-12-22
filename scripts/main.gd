@@ -472,7 +472,7 @@ func _make_house_exterior(pos: Vector3, size: Vector3, wall_color: Color, city_s
 
     # Detailed windows with inner panes, crossbars, sills and wooden shutters.
     for side in [-1.0, 1.0]:
-        var wx := pos.x + side * size.x * 0.29
+        var wx: float = pos.x + side * size.x * 0.29
         var wy := size.y * 0.58
         _detail_box(self, Vector3(2.28, 1.82, 0.13), Vector3(wx, wy, front_z + 0.16), trim, 0.82)
         _detail_box(self, Vector3(2.02, 1.55, 0.08), Vector3(wx, wy, front_z + 0.24), glass, 0.22, 0.12)
@@ -480,7 +480,7 @@ func _make_house_exterior(pos: Vector3, size: Vector3, wall_color: Color, city_s
         _detail_box(self, Vector3(1.98, 0.075, 0.07), Vector3(wx, wy, front_z + 0.30), trim, 0.8)
         _detail_box(self, Vector3(2.48, 0.16, 0.38), Vector3(wx, wy - 0.98, front_z + 0.26), trim, 0.82)
         for shutter_side in [-1.0, 1.0]:
-            var sx := wx + shutter_side * 1.30
+            var sx: float = wx + shutter_side * 1.30
             _detail_box(self, Vector3(0.38, 1.55, 0.12), Vector3(sx, wy, front_z + 0.20), wood, 0.9)
             for slat in range(4):
                 _detail_box(self, Vector3(0.30, 0.045, 0.035), Vector3(sx, wy - 0.52 + float(slat) * 0.34, front_z + 0.28), trim.darkened(0.18), 0.9)
@@ -515,7 +515,7 @@ func _make_house_exterior(pos: Vector3, size: Vector3, wall_color: Color, city_s
 
     # Side-wall windows add detail when walking around the house.
     for side in [-1.0, 1.0]:
-        var side_x := pos.x + side * (size.x * 0.5 + 0.17)
+        var side_x: float = pos.x + side * (size.x * 0.5 + 0.17)
         _detail_box(self, Vector3(0.12, 1.35, 1.85), Vector3(side_x, 3.0, pos.z - 0.2), trim, 0.82)
         _detail_box(self, Vector3(0.08, 1.12, 1.60), Vector3(side_x + side * 0.06, 3.0, pos.z - 0.2), glass, 0.22, 0.1)
         _detail_box(self, Vector3(0.16, 0.12, 2.0), Vector3(side_x + side * 0.08, 2.28, pos.z - 0.2), trim, 0.82)
