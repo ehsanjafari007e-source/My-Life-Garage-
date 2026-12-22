@@ -66,13 +66,19 @@ func _gui_input(event: InputEvent) -> void:
         return
     var screen := get_viewport_rect().size
     var p: Vector2 = event.position
-    if p.x > screen.x - 125 and p.y > screen.y - 250:
+    if p.x > screen.x - 125 and p.y > screen.y - 470:
         if p.y > screen.y - 105:
             _tap_action("drive")
         elif p.y > screen.y - 175:
             _tap_action("interact")
-        else:
+        elif p.y > screen.y - 245:
             _tap_action("jump")
+        elif p.y > screen.y - 315:
+            _tap_action("engine_toggle")
+        elif p.y > screen.y - 385:
+            _tap_action("gear_up")
+        else:
+            _tap_action("gear_down")
         accept_event()
 
 func _tap_action(action: String) -> void:
@@ -89,6 +95,9 @@ func _draw() -> void:
     _draw_button(Vector2(screen.x - 76, screen.y - 82), "F")
     _draw_button(Vector2(screen.x - 76, screen.y - 154), "E")
     _draw_button(Vector2(screen.x - 76, screen.y - 226), "↑")
+    _draw_button(Vector2(screen.x - 76, screen.y - 298), "G")
+    _draw_button(Vector2(screen.x - 76, screen.y - 370), "+")
+    _draw_button(Vector2(screen.x - 76, screen.y - 442), "-")
 
 func _draw_button(pos: Vector2, caption: String) -> void:
     draw_circle(pos, 29, Color(0.08, 0.08, 0.08, 0.35))
