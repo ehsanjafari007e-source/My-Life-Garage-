@@ -786,7 +786,10 @@ func _make_traffic() -> void:
         vehicle.name = "TrafficCar%d" % i
         vehicle.set_script(TRAFFIC_SCRIPT)
         vehicle.position = traffic_positions[i]
-        vehicle.set("travel_speed", 3.2 + float(i) * 0.7)
+        # Calm village/city traffic: speeds are metres per second
+        # (roughly 22, 29 and 32 km/h), varied by vehicle type.
+        var traffic_speeds := [6.2, 8.0, 8.8]
+        vehicle.set("travel_speed", traffic_speeds[i])
         vehicle.set("direction", 1.0 if i % 2 == 0 else -1.0)
         add_child(vehicle)
 
