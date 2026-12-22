@@ -125,9 +125,15 @@ func _make_main_menu() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
     menu_layer.add_child(root)
+    var cover := TextureRect.new()
+    cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    cover.texture = load("res://assets/game_cover.svg")
+    cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    root.add_child(cover)
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.color = Color(0.025, 0.035, 0.045, 0.72)
+    shade.color = Color(0.025, 0.035, 0.045, 0.48)
     root.add_child(shade)
     var panel := Panel.new()
     panel.position = Vector2(48, 54)
