@@ -75,15 +75,22 @@ func _gui_input(event: InputEvent) -> void:
             _tap_action("jump")
         elif p.y > screen.y - 315:
             _tap_action("engine_toggle")
-        elif p.y > screen.y - 385:
+        elif p.y > screen.y - 340:
             _tap_action("gear_up")
-        else:
+        elif p.y > screen.y - 400:
             _tap_action("gear_down")
+        else:
+            _tap_door()
         accept_event()
 
 func _tap_action(action: String) -> void:
     Input.action_press(action)
     Input.action_release(action)
+
+func _tap_door() -> void:
+    var scene := get_tree().current_scene
+    if scene and scene.has_method("toggle_house_door"):
+        scene.toggle_house_door()
 
 func _draw() -> void:
     if not touch_mode:
@@ -96,8 +103,9 @@ func _draw() -> void:
     _draw_button(Vector2(screen.x - 76, screen.y - 154), "E")
     _draw_button(Vector2(screen.x - 76, screen.y - 226), "↑")
     _draw_button(Vector2(screen.x - 76, screen.y - 298), "G")
-    _draw_button(Vector2(screen.x - 76, screen.y - 370), "+")
-    _draw_button(Vector2(screen.x - 76, screen.y - 442), "-")
+    _draw_button(Vector2(screen.x - 76, screen.y - 310), "+")
+    _draw_button(Vector2(screen.x - 76, screen.y - 370), "-")
+    _draw_button(Vector2(screen.x - 76, screen.y - 430), "در")
 
 func _draw_button(pos: Vector2, caption: String) -> void:
     draw_circle(pos, 29, Color(0.08, 0.08, 0.08, 0.35))
