@@ -89,6 +89,8 @@ func _interact() -> void:
             root.refuel_car()
         "mechanic":
             root.repair_car()
+        "story":
+            root.talk_to_villager()
 
 func _toggle_car() -> void:
     if active_car != null:
