@@ -399,6 +399,7 @@ func _make_road() -> void:
 
 func _make_buildings() -> void:
     _building(Vector3(-16, 0, 7), Vector3(12, 6, 10), Color(0.72, 0.55, 0.35), "خانه")
+    _make_home_interior()
     _building(Vector3(17, 0, -8), Vector3(11, 5, 9), Color(0.72, 0.68, 0.48), "فروشگاه")
     _building(Vector3(-19, 0, -13), Vector3(15, 5, 12), Color(0.42, 0.44, 0.46), "گاراژ")
     # Separate second home in the town district.
@@ -423,6 +424,33 @@ func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roug
     item.material_override = mat
     parent.add_child(item)
     return item
+
+func _make_home_interior() -> void:
+    # Simple, low-cost furniture makes the starting house feel lived in.
+    _detail_box(self, Vector3(2.8, 0.32, 3.8), Vector3(-19.0, 0.62, 4.2), Color(0.28, 0.16, 0.09))
+    _detail_box(self, Vector3(2.65, 0.38, 3.65), Vector3(-19.0, 0.96, 4.2), Color(0.72, 0.66, 0.54))
+    _detail_box(self, Vector3(2.45, 0.14, 2.1), Vector3(-19.0, 1.22, 4.75), Color(0.55, 0.12, 0.10))
+    _detail_box(self, Vector3(1.0, 0.18, 0.72), Vector3(-19.0, 1.25, 2.72), Color(0.88, 0.82, 0.68))
+    _detail_box(self, Vector3(1.5, 0.12, 0.9), Vector3(-12.2, 0.92, 4.0), Color(0.34, 0.20, 0.12))
+    for leg_x in [-12.8, -11.6]:
+        for leg_z in [3.65, 4.35]:
+            _detail_box(self, Vector3(0.12, 0.85, 0.12), Vector3(leg_x, 0.48, leg_z), Color(0.24, 0.14, 0.08))
+    _detail_box(self, Vector3(1.35, 1.65, 0.55), Vector3(-11.1, 1.2, 8.3), Color(0.32, 0.20, 0.13))
+    _detail_box(self, Vector3(1.4, 0.10, 0.12), Vector3(-11.1, 1.75, 8.0), Color(0.52, 0.34, 0.20))
+    _detail_box(self, Vector3(3.2, 0.035, 2.2), Vector3(-16.0, 0.39, 8.2), Color(0.42, 0.16, 0.10))
+    var ceiling_lamp := OmniLight3D.new()
+    ceiling_lamp.position = Vector3(-16.0, 5.25, 7.0)
+    ceiling_lamp.light_color = Color(1.0, 0.82, 0.58)
+    ceiling_lamp.light_energy = 0.65
+    ceiling_lamp.omni_range = 8.0
+    add_child(ceiling_lamp)
+    var bulb := _detail_sphere(self, 0.12, 0.24, Vector3(-16.0, 5.25, 7.0), Color(1.0, 0.88, 0.62))
+    var bulb_material := StandardMaterial3D.new()
+    bulb_material.albedo_color = Color(1.0, 0.88, 0.62)
+    bulb_material.emission_enabled = true
+    bulb_material.emission = Color(1.0, 0.72, 0.35)
+    bulb_material.emission_energy_multiplier = 0.8
+    bulb.material_override = bulb_material
 
 func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
     if kind == "خانه":
@@ -652,6 +680,7 @@ func _make_player() -> void:
     player.set_script(PLAYER_SCRIPT)
     # Start just outside the front door of the player's village home.
     player.position = Vector3(-16, 1.2, 7)
+    player.rotation.y = PI # Face the front entrance when the game begins.
     add_child(player)
 
 func _make_car(pos: Vector3) -> void:
