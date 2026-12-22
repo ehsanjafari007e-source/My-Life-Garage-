@@ -770,10 +770,15 @@ func _refresh_hud() -> void:
         if not cars.is_empty():
             fuel_text = "%d%%" % int(cars[0].fuel)
         var condition_text := "نامشخص" if cars.is_empty() else "%d%%" % int(cars[0].condition)
+        var drive_text := ""
+        if not cars.is_empty():
+            var current_car = cars[0]
+            var gear_name := "خلاص" if current_car.gear == 0 else ("عقب" if current_car.gear == -1 else str(current_car.gear))
+            drive_text = "   |   موتور: %s   |   دنده: %s" % ["روشن" if current_car.engine_running else "خاموش", gear_name]
         var repair_text := ""
         if car_under_repair != null:
             repair_text = "   |   تعمیرگاه: %d ثانیه" % int(ceil(maxf(0.0, repair_timer))) if repair_timer > 0.0 else "   |   تعمیر تمام شد؛ با E تحویل بگیر"
-        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, repair_text]
+        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, drive_text, repair_text]
 
 func show_message(message: String) -> void:
     if help_label:
