@@ -359,6 +359,8 @@ func _make_environment() -> void:
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -30, 0)
     sun.light_energy = 1.15
+    sun.shadow_enabled = true
+    sun.shadow_bias = 0.06
     add_child(sun)
     sun_light = sun
 
