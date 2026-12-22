@@ -4,6 +4,11 @@ var driving := false
 var speed := 0.0
 var fuel := 100.0
 var condition := 100.0
+var engine_running := false
+var gear := 0
+var gears := [-1, 0, 1, 2, 3, 4]
+var gear_index := 1
+var clutch_pressed := false
 var driver_camera: Camera3D
 var wheel_nodes: Array[Node3D] = []
 var steering_wheel: MeshInstance3D
@@ -473,16 +478,31 @@ func exit_driver() -> void:
         driver_camera.position = Vector3(0, 1.6, 0)
         driver_camera.rotation = Vector3.ZERO
 
+func toggle_engine() -> void:
+    if engine_running:
+        engine_running = false
+        speed = 0.0
+    elif fuel > 0.0 and condition > 5.0:
+        engine_running = true
+
+func shift_gear(direction: int) -> void:
+    if not clutch_pressed or abs(speed) > 1.2:
+        return
+    gear_index = clampi(gear_index + direction, 0, gears.size() - 1)
+    gear = gears[gear_index]
+
 func _physics_process(delta: float) -> void:
     if not driving:
         return
+    clutch_pressed = Input.is_action_pressed("clutch")
     var throttle := Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")
     var steer := Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
-    if fuel > 0.0 and condition > 0.0 and abs(throttle) > 0.05:
-        speed = move_toward(speed, throttle * MAX_SPEED, ACCEL * delta)
+    var drive_ratio := float(gear) if engine_running and not clutch_pressed else 0.0
+    if fuel > 0.0 and condition > 0.0 and abs(throttle) > 0.05 and drive_ratio != 0.0:
+        speed = move_toward(speed, throttle * MAX_SPEED * drive_ratio / 4.0, ACCEL * delta)
         fuel = maxf(0.0, fuel - abs(throttle) * delta * 0.22)
         condition = maxf(0.0, condition - abs(throttle) * delta * 0.015)
-    elif fuel <= 0.0 or condition <= 0.0:
+    elif not engine_running or fuel <= 0.0 or condition <= 0.0 or drive_ratio == 0.0:
         speed = move_toward(speed, 0.0, ACCEL * delta)
     else:
         speed = move_toward(speed, 0.0, DRAG * delta)
