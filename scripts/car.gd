@@ -18,6 +18,7 @@ func _ready() -> void:
     _make_bumpers()
     _make_exterior_details()
     _make_extra_details()
+    _make_interior()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -48,7 +49,12 @@ func _make_body() -> void:
     cabin_mesh.size = Vector3(1.65, 0.72, 1.8)
     cabin.mesh = cabin_mesh
     cabin.position = Vector3(0, 1.52, 0.12)
-    cabin.material_override = _material(Color(0.16, 0.23, 0.27), 0.1)
+    var cabin_glass := StandardMaterial3D.new()
+    cabin_glass.albedo_color = Color(0.16, 0.23, 0.27, 0.22)
+    cabin_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    cabin_glass.roughness = 0.2
+    cabin_glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    cabin.material_override = cabin_glass
     add_child(cabin)
 
     var roof := MeshInstance3D.new()
@@ -233,6 +239,46 @@ func _make_extra_details() -> void:
             bolt.position = Vector3(0.14, cos(angle) * 0.15, sin(angle) * 0.15)
             bolt.material_override = chrome
             wheel.add_child(bolt)
+
+
+func _make_interior() -> void:
+    var dash_mat := _material(Color(0.075, 0.085, 0.09))
+    var seat_mat := _material(Color(0.12, 0.13, 0.14))
+    var metal_mat := _material(Color(0.42, 0.44, 0.46), 0.65)
+    # Dashboard sits below the driver's view, leaving the windshield clear.
+    var dash := MeshInstance3D.new()
+    var dash_mesh := BoxMesh.new()
+    dash_mesh.size = Vector3(1.52, 0.22, 0.48)
+    dash.mesh = dash_mesh
+    dash.position = Vector3(0, 1.18, -0.62)
+    dash.material_override = dash_mat
+    add_child(dash)
+    var instrument := MeshInstance3D.new()
+    var instrument_mesh := BoxMesh.new()
+    instrument_mesh.size = Vector3(0.62, 0.10, 0.08)
+    instrument.mesh = instrument_mesh
+    instrument.position = Vector3(0, 1.32, -0.66)
+    instrument.material_override = metal_mat
+    add_child(instrument)
+    var steering := MeshInstance3D.new()
+    var steering_mesh := TorusMesh.new()
+    steering_mesh.inner_radius = 0.25
+    steering_mesh.outer_radius = 0.31
+    steering_mesh.rings = 8
+    steering_mesh.ring_segments = 12
+    steering.mesh = steering_mesh
+    steering.position = Vector3(0, 1.34, -0.28)
+    steering.rotation.x = deg_to_rad(72.0)
+    steering.material_override = metal_mat
+    add_child(steering)
+    for x in [-0.48, 0.48]:
+        var seat := MeshInstance3D.new()
+        var seat_mesh := BoxMesh.new()
+        seat_mesh.size = Vector3(0.58, 0.72, 0.55)
+        seat.mesh = seat_mesh
+        seat.position = Vector3(x, 1.12, 0.52)
+        seat.material_override = seat_mat
+        add_child(seat)
 
 func enter_driver(camera: Camera3D) -> void:
     driving = true
