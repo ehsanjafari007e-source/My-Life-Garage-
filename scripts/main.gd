@@ -639,7 +639,8 @@ func _make_landscape_detail() -> void:
 func _make_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
-    player.position = Vector3(-5, 1.2, 0)
+    # Start just outside the front door of the player's village home.
+    player.position = Vector3(-16, 1.2, 16)
     add_child(player)
 
 func _make_car(pos: Vector3) -> void:
