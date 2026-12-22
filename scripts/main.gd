@@ -574,7 +574,14 @@ func _make_home_interior() -> void:
             _detail_box(self, Vector3(0.12, 0.85, 0.12), Vector3(leg_x, 0.48, leg_z), Color(0.24, 0.14, 0.08))
     _detail_box(self, Vector3(1.35, 1.65, 0.55), Vector3(-11.1, 1.2, 8.3), Color(0.32, 0.20, 0.13))
     _detail_box(self, Vector3(1.4, 0.10, 0.12), Vector3(-11.1, 1.75, 8.0), Color(0.52, 0.34, 0.20))
-    _detail_box(self, Vector3(3.2, 0.035, 2.2), Vector3(-16.0, 0.39, 8.2), Color(0.42, 0.16, 0.10))
+    # Persian-style living-room carpet: a single base with a few flat decorative strips.
+    _detail_box(self, Vector3(3.35, 0.035, 2.35), Vector3(-16.0, 0.39, 8.2), Color(0.42, 0.12, 0.10), 0.98)
+    _detail_box(self, Vector3(3.12, 0.012, 0.055), Vector3(-16.0, 0.414, 7.10), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(3.12, 0.012, 0.055), Vector3(-16.0, 0.414, 9.30), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.055, 0.012, 2.20), Vector3(-17.53, 0.414, 8.2), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.055, 0.012, 2.20), Vector3(-14.47, 0.414, 8.2), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.11, 0.014, 1.35), Vector3(-16.0, 0.416, 8.2), Color(0.90, 0.72, 0.42), 0.98)
+    _detail_box(self, Vector3(0.85, 0.014, 0.10), Vector3(-16.0, 0.416, 8.2), Color(0.90, 0.72, 0.42), 0.98)
     # Extra lived-in details: kitchen, storage, seating and wall decorations.
     _detail_box(self, Vector3(1.15, 2.15, 0.95), Vector3(-11.0, 1.38, 6.0), Color(0.68, 0.70, 0.66), 0.48)
     _detail_box(self, Vector3(1.18, 0.12, 0.98), Vector3(-11.0, 2.50, 6.0), Color(0.78, 0.78, 0.72), 0.35)
@@ -592,8 +599,9 @@ func _make_home_interior() -> void:
     var ceiling_lamp := OmniLight3D.new()
     ceiling_lamp.position = Vector3(-16.0, 5.25, 7.0)
     ceiling_lamp.light_color = Color(1.0, 0.82, 0.58)
-    ceiling_lamp.light_energy = 0.65
-    ceiling_lamp.omni_range = 8.0
+    ceiling_lamp.light_energy = 0.45
+    ceiling_lamp.omni_range = 5.5
+    ceiling_lamp.shadow_enabled = false
     add_child(ceiling_lamp)
     var bulb := _detail_sphere(self, 0.12, 0.24, Vector3(-16.0, 5.25, 7.0), Color(1.0, 0.88, 0.62))
     var bulb_material := StandardMaterial3D.new()
