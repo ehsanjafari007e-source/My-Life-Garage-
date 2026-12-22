@@ -6,6 +6,7 @@ var fuel := 100.0
 var condition := 100.0
 var driver_camera: Camera3D
 var wheel_nodes: Array[Node3D] = []
+var steering_wheel: MeshInstance3D
 const ACCEL := 7.0
 const MAX_SPEED := 15.0
 const DRAG := 2.2
@@ -21,6 +22,7 @@ func _ready() -> void:
     _make_interior()
     _make_finish_details()
     _make_front_face()
+    _make_body_shape_details()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -77,6 +79,7 @@ func _make_body() -> void:
 func _make_wheels() -> void:
     var wheel_mat := _material(Color(0.035, 0.035, 0.04))
     var rim_mat := _material(Color(0.48, 0.5, 0.53), 0.75)
+    # Front wheels are kept at indices 0 and 2 for steering animation.
     for x in [-1.12, 1.12]:
         for z in [-1.28, 1.28]:
             var wheel := Node3D.new()
@@ -99,6 +102,16 @@ func _make_wheels() -> void:
             rim.rotation_degrees.z = 90
             rim.material_override = rim_mat
             wheel.add_child(rim)
+            # Five simple spokes add definition without expensive geometry.
+            for spoke_index in range(5):
+                var spoke := MeshInstance3D.new()
+                var spoke_mesh := BoxMesh.new()
+                spoke_mesh.size = Vector3(0.035, 0.25, 0.035)
+                spoke.mesh = spoke_mesh
+                spoke.position = Vector3(0.135, 0, 0)
+                spoke.rotation.x = TAU * float(spoke_index) / 5.0
+                spoke.material_override = rim_mat
+                rim.add_child(spoke)
             add_child(wheel)
             wheel_nodes.append(wheel)
 
@@ -269,6 +282,7 @@ func _make_interior() -> void:
     steering_mesh.rings = 8
     steering_mesh.ring_segments = 12
     steering.mesh = steering_mesh
+    steering_wheel = steering
     steering.position = Vector3(0, 1.34, -0.28)
     steering.rotation.x = deg_to_rad(72.0)
     steering.material_override = metal_mat
@@ -367,6 +381,47 @@ func _make_finish_details() -> void:
     add_child(rear_mirror)
 
 
+func _make_body_shape_details() -> void:
+    var body_red := _material(Color(0.62, 0.08, 0.055), 0.25)
+    var dark := _material(Color(0.08, 0.09, 0.10), 0.18)
+    var chrome := _material(Color(0.68, 0.70, 0.72), 0.72)
+    # Subtle wheel-arch shoulders and lower side sills visually break up the box body.
+    for side in [-1.0, 1.0]:
+        for z in [-1.28, 1.28]:
+            var arch := MeshInstance3D.new()
+            var arch_mesh := SphereMesh.new()
+            arch_mesh.radius = 0.52
+            arch_mesh.height = 0.22
+            arch.mesh = arch_mesh
+            arch.scale = Vector3(0.22, 0.40, 0.92)
+            arch.position = Vector3(side * 1.04, 0.68, z)
+            arch.material_override = body_red
+            add_child(arch)
+        var sill := MeshInstance3D.new()
+        var sill_mesh := BoxMesh.new()
+        sill_mesh.size = Vector3(0.08, 0.13, 1.65)
+        sill.mesh = sill_mesh
+        sill.position = Vector3(side * 1.08, 0.48, 0.05)
+        sill.material_override = dark
+        add_child(sill)
+        var chrome_strip := MeshInstance3D.new()
+        var strip_mesh := BoxMesh.new()
+        strip_mesh.size = Vector3(0.035, 0.035, 1.9)
+        chrome_strip.mesh = strip_mesh
+        chrome_strip.position = Vector3(side * 1.09, 0.77, 0.0)
+        chrome_strip.material_override = chrome
+        add_child(chrome_strip)
+    # Two shallow hood creases give the front a more sculpted shape.
+    for x in [-0.68, 0.68]:
+        var crease := MeshInstance3D.new()
+        var crease_mesh := BoxMesh.new()
+        crease_mesh.size = Vector3(0.035, 0.018, 0.92)
+        crease.mesh = crease_mesh
+        crease.position = Vector3(x, 1.39, -1.34)
+        crease.material_override = body_red
+        add_child(crease)
+
+
 func _make_front_face() -> void:
     var dark := _material(Color(0.035, 0.045, 0.05), 0.22)
     var chrome := _material(Color(0.72, 0.75, 0.78), 0.82)
@@ -434,5 +489,10 @@ func _physics_process(delta: float) -> void:
     rotate_y(steer * delta * clamp(abs(speed) * 0.065, 0.0, 0.72))
     velocity = -global_transform.basis.z * speed
     move_and_slide()
-    for wheel in wheel_nodes:
+    for i in range(wheel_nodes.size()):
+        var wheel := wheel_nodes[i]
+        # The two front wheels steer; all four wheels spin with road speed.
+        wheel.rotation.y = steer * 0.34 if i == 0 or i == 2 else 0.0
         wheel.rotate_x(speed * delta * 0.55)
+    if steering_wheel:
+        steering_wheel.rotation.z = deg_to_rad(steer * 105.0)
