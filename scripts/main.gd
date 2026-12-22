@@ -355,7 +355,7 @@ func _make_environment() -> void:
     env.ambient_light_color = Color(0.72, 0.78, 0.86)
     env.ambient_light_energy = 0.92
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    env.fog_enabled = true
+    env.fog_enabled = false
     env.fog_light_color = Color(0.62, 0.69, 0.74)
     env.fog_density = 0.0012
     world_env.environment = env
@@ -363,7 +363,7 @@ func _make_environment() -> void:
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-48, -30, 0)
     sun.light_energy = 1.15
-    sun.shadow_enabled = true
+    sun.shadow_enabled = false
     sun.shadow_bias = 0.06
     add_child(sun)
     sun_light = sun
