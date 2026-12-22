@@ -45,7 +45,7 @@ func _ready() -> void:
     _make_landscape_detail()
     _make_player()
     # Personal car is parked beside the player's home, with its wheels at ground level.
-    _make_car(Vector3(-9.0, 0.0, 13.5))
+    _make_car(Vector3(-22.7, 0.0, -12.8))
     _make_traffic()
     _make_animals()
     _make_ui()
@@ -622,6 +622,18 @@ func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
         var side_width := (size.x - 1.8) * 0.5
         _box(self, Vector3(side_width, size.y, 0.3), pos + Vector3(-(1.8 + side_width) * 0.5, size.y * 0.5, size.z * 0.5 - 0.15), color)
         _box(self, Vector3(side_width, size.y, 0.3), pos + Vector3((1.8 + side_width) * 0.5, size.y * 0.5, size.z * 0.5 - 0.15), color)
+    elif kind == "گاراژ":
+        # Walkable garage shell with two wide vehicle bays in the front wall.
+        _box(self, Vector3(size.x, 0.3, size.z), pos + Vector3(0, 0.15, 0), color.darkened(0.18))
+        _box(self, Vector3(0.3, size.y, size.z), pos + Vector3(-size.x * 0.5 + 0.15, size.y * 0.5, 0), color)
+        _box(self, Vector3(0.3, size.y, size.z), pos + Vector3(size.x * 0.5 - 0.15, size.y * 0.5, 0), color)
+        _box(self, Vector3(size.x, size.y, 0.3), pos + Vector3(0, size.y * 0.5, -size.z * 0.5 + 0.15), color)
+        var bay_width := 4.5
+        var pillar_width := size.x - bay_width * 2.0 - 0.6
+        var front_z := size.z * 0.5 - 0.15
+        _box(self, Vector3(0.3, size.y, 0.3), pos + Vector3(-size.x * 0.5 + 0.15, size.y * 0.5, front_z), color)
+        _box(self, Vector3(pillar_width, size.y, 0.3), pos + Vector3(0, size.y * 0.5, front_z), color)
+        _box(self, Vector3(0.3, size.y, 0.3), pos + Vector3(size.x * 0.5 - 0.15, size.y * 0.5, front_z), color)
     else:
         _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
     # Proper symmetrical pitched roof: both panels rise toward a shared ridge.
@@ -651,9 +663,7 @@ func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
 
 func _make_garage_details() -> void:
     for door_x in [-22.7, -15.3]:
-        _detail_box(self, Vector3(4.5, 3.55, 0.16), Vector3(door_x, 1.82, -6.86), Color(0.12, 0.15, 0.16), 0.82, 0.18)
-        for y in [0.48, 0.92, 1.36, 1.80, 2.24, 2.68, 3.12]:
-            _detail_box(self, Vector3(4.25, 0.045, 0.045), Vector3(door_x, y, -6.75), Color(0.39, 0.43, 0.44), 0.55, 0.35)
+        # Keep both garage bays visibly open so the personal car can be driven inside.
         _detail_box(self, Vector3(0.12, 3.65, 0.20), Vector3(door_x - 2.32, 1.82, -6.78), Color(0.68, 0.65, 0.56))
         _detail_box(self, Vector3(0.12, 3.65, 0.20), Vector3(door_x + 2.32, 1.82, -6.78), Color(0.68, 0.65, 0.56))
         _detail_box(self, Vector3(4.75, 0.14, 0.22), Vector3(door_x, 3.68, -6.78), Color(0.68, 0.65, 0.56))
