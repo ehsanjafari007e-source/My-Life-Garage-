@@ -2,6 +2,7 @@ config_version=5
 
 [application]
 config/name="My Life Garage"
+config/icon="res://assets/game_cover.svg"
 run/main_scene="res://Main.tscn"
 
 [display]
