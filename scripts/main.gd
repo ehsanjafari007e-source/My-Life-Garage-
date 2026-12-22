@@ -249,11 +249,11 @@ func _make_environment() -> void:
     env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.72, 0.78, 0.86)
-    env.ambient_light_energy = 0.8
+    env.ambient_light_energy = 0.92
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.fog_enabled = true
     env.fog_light_color = Color(0.62, 0.69, 0.74)
-    env.fog_density = 0.0018
+    env.fog_density = 0.0012
     world_env.environment = env
     add_child(world_env)
     var sun := DirectionalLight3D.new()
@@ -312,9 +312,38 @@ func _make_buildings() -> void:
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
     _box(self, Vector3(1.7, 2.8, 0.15), Vector3(-16, 1.4, 12.08), Color(0.22, 0.14, 0.09))
 
-func _building(pos: Vector3, size: Vector3, color: Color, _kind: String) -> void:
+func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roughness := 0.72, metallic := 0.0) -> MeshInstance3D:
+    var item := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    item.mesh = mesh
+    item.position = pos
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.roughness = roughness
+    mat.metallic = metallic
+    item.material_override = mat
+    parent.add_child(item)
+    return item
+
+func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
     _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
-    _box(self, Vector3(size.x + 1, 0.5, size.z + 1), pos + Vector3(0, size.y + 0.2, 0), Color(0.28, 0.16, 0.12))
+    # Sloped roof panels give houses a more recognizable rural silhouette.
+    var roof_color := Color(0.22, 0.13, 0.10) if kind != "فروشگاه" else Color(0.16, 0.22, 0.25)
+    var roof_a := _detail_box(self, Vector3(size.x * 0.56, 0.22, size.z + 1.25), pos + Vector3(-size.x * 0.24, size.y + 0.58, 0), roof_color, 0.88)
+    roof_a.rotation.z = -0.42
+    var roof_b := _detail_box(self, Vector3(size.x * 0.56, 0.22, size.z + 1.25), pos + Vector3(size.x * 0.24, size.y + 0.58, 0), roof_color, 0.88)
+    roof_b.rotation.z = 0.42
+
+    # Front door, windows and simple frames add scale and recognizable detail.
+    var front_z := pos.z + size.z * 0.5 + 0.10
+    _detail_box(self, Vector3(1.35, 2.55, 0.12), pos + Vector3(0, 1.28, size.z * 0.5 + 0.10), Color(0.20, 0.105, 0.055), 0.82)
+    _detail_box(self, Vector3(0.10, 0.12, 0.06), pos + Vector3(0.42, 1.25, size.z * 0.5 + 0.18), Color(0.78, 0.62, 0.25), 0.35, 0.55)
+    for wx in [-size.x * 0.29, size.x * 0.29]:
+        _detail_box(self, Vector3(2.15, 1.65, 0.10), pos + Vector3(wx, size.y * 0.58, size.z * 0.5 + 0.11), Color(0.12, 0.25, 0.31), 0.22, 0.12)
+        _detail_box(self, Vector3(2.30, 0.12, 0.08), pos + Vector3(wx, size.y * 0.58, front_z + 0.06), Color(0.86, 0.82, 0.68), 0.8)
+        _detail_box(self, Vector3(0.12, 1.78, 0.08), pos + Vector3(wx, size.y * 0.58, front_z + 0.06), Color(0.86, 0.82, 0.68), 0.8)
+    _detail_box(self, Vector3(size.x + 1.1, 0.16, 0.28), pos + Vector3(0, 0.12, size.z * 0.5 + 0.14), Color(0.55, 0.48, 0.37), 0.9)
 
 func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
