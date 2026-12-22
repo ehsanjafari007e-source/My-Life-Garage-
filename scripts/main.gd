@@ -527,12 +527,18 @@ func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
         _box(self, Vector3(side_width, size.y, 0.3), pos + Vector3((1.8 + side_width) * 0.5, size.y * 0.5, size.z * 0.5 - 0.15), color)
     else:
         _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
-    # Sloped roof panels give houses a more recognizable rural silhouette.
+    # Proper symmetrical pitched roof: both panels rise toward a shared ridge.
+    # The roof uses only three lightweight box meshes to keep older phones responsive.
     var roof_color := Color(0.22, 0.13, 0.10) if kind != "فروشگاه" else Color(0.16, 0.22, 0.25)
-    var roof_a := _detail_box(self, Vector3(size.x * 0.56, 0.22, size.z + 1.25), pos + Vector3(-size.x * 0.24, size.y + 0.58, 0), roof_color, 0.88)
-    roof_a.rotation.z = -0.42
-    var roof_b := _detail_box(self, Vector3(size.x * 0.56, 0.22, size.z + 1.25), pos + Vector3(size.x * 0.24, size.y + 0.58, 0), roof_color, 0.88)
-    roof_b.rotation.z = 0.42
+    var roof_run := size.x * 0.5 + 0.30
+    var roof_rise := 1.65
+    var roof_angle := atan(roof_rise / roof_run)
+    var roof_panel_width := sqrt(roof_run * roof_run + roof_rise * roof_rise)
+    var roof_a := _detail_box(self, Vector3(roof_panel_width, 0.22, size.z + 1.25), pos + Vector3(-roof_run * 0.5, size.y + roof_rise * 0.5, 0), roof_color, 0.88)
+    roof_a.rotation.z = roof_angle
+    var roof_b := _detail_box(self, Vector3(roof_panel_width, 0.22, size.z + 1.25), pos + Vector3(roof_run * 0.5, size.y + roof_rise * 0.5, 0), roof_color, 0.88)
+    roof_b.rotation.z = -roof_angle
+    _detail_box(self, Vector3(0.28, 0.24, size.z + 1.38), pos + Vector3(0, size.y + roof_rise, 0), roof_color.darkened(0.12), 0.86)
 
     # Front door, windows and simple frames add scale and recognizable detail.
     var front_z := pos.z + size.z * 0.5 + 0.10
