@@ -984,6 +984,8 @@ func _make_mechanic() -> void:
     npc.add_child(shirt)
     var pants_mat := StandardMaterial3D.new()
     pants_mat.albedo_color = Color(0.12, 0.15, 0.20)
+    var hand_mat := StandardMaterial3D.new()
+    hand_mat.albedo_color = Color(0.78, 0.58, 0.42)
     for side in [-1.0, 1.0]:
         var arm := MeshInstance3D.new()
         var arm_mesh := CapsuleMesh.new()
@@ -1000,7 +1002,7 @@ func _make_mechanic() -> void:
         hand_mesh.height = 0.25
         hand.mesh = hand_mesh
         hand.position = Vector3(side * 0.51, 0.58, 0.02)
-        hand.material_override = head_mat if head_mat else body_mat
+        hand.material_override = hand_mat
         npc.add_child(hand)
         var leg := MeshInstance3D.new()
         var leg_mesh := CapsuleMesh.new()
