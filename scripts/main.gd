@@ -23,6 +23,8 @@ var last_repair_second := -1
 var car_under_repair: Node3D = null
 var menu_layer: CanvasLayer
 var game_started := false
+var house_door: Node3D
+var house_door_open := false
 
 func _ready() -> void:
     _setup_input()
@@ -399,6 +401,7 @@ func _make_road() -> void:
 
 func _make_buildings() -> void:
     _building(Vector3(-16, 0, 7), Vector3(12, 6, 10), Color(0.72, 0.55, 0.35), "خانه")
+    _make_house_door()
     _make_home_interior()
     _building(Vector3(17, 0, -8), Vector3(11, 5, 9), Color(0.72, 0.68, 0.48), "فروشگاه")
     _building(Vector3(-19, 0, -13), Vector3(15, 5, 12), Color(0.42, 0.44, 0.46), "گاراژ")
@@ -408,7 +411,6 @@ func _make_buildings() -> void:
     _box(self, Vector3(1.6, 1.2, 0.12), Vector3(45.2, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(1.6, 1.2, 0.12), Vector3(52.8, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
-    _box(self, Vector3(1.7, 2.8, 0.15), Vector3(-16, 1.4, 12.08), Color(0.22, 0.14, 0.09))
     _make_garage_details()
 
 func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roughness := 0.72, metallic := 0.0) -> MeshInstance3D:
@@ -424,6 +426,48 @@ func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roug
     item.material_override = mat
     parent.add_child(item)
     return item
+
+func _make_house_door() -> void:
+    # Hinged entrance door: both the visible panel and collision rotate together.
+    house_door = Node3D.new()
+    house_door.name = "HouseFrontDoor"
+    house_door.position = Vector3(-16.88, 0.0, 12.10)
+    add_child(house_door)
+    var body := StaticBody3D.new()
+    body.position = Vector3(0.675, 1.28, 0.0)
+    house_door.add_child(body)
+    var panel := MeshInstance3D.new()
+    var panel_mesh := BoxMesh.new()
+    panel_mesh.size = Vector3(1.35, 2.55, 0.12)
+    panel.mesh = panel_mesh
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = Color(0.20, 0.105, 0.055)
+    mat.roughness = 0.82
+    panel.material_override = mat
+    body.add_child(panel)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(1.35, 2.55, 0.12)
+    collision.shape = shape
+    body.add_child(collision)
+    var handle := MeshInstance3D.new()
+    var handle_mesh := SphereMesh.new()
+    handle_mesh.radius = 0.07
+    handle_mesh.height = 0.14
+    handle.mesh = handle_mesh
+    handle.position = Vector3(0.48, 0.0, 0.09)
+    var handle_mat := StandardMaterial3D.new()
+    handle_mat.albedo_color = Color(0.82, 0.65, 0.25)
+    handle_mat.metallic = 0.7
+    handle.material_override = handle_mat
+    body.add_child(handle)
+
+func toggle_house_door() -> void:
+    if house_door == null:
+        return
+    house_door_open = not house_door_open
+    house_door.rotation_degrees.y = -95.0 if house_door_open else 0.0
+    show_message("در خانه باز شد." if house_door_open else "در خانه بسته شد.")
 
 func _make_home_interior() -> void:
     # Simple, low-cost furniture makes the starting house feel lived in.
@@ -474,7 +518,8 @@ func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
 
     # Front door, windows and simple frames add scale and recognizable detail.
     var front_z := pos.z + size.z * 0.5 + 0.10
-    _detail_box(self, Vector3(1.35, 2.55, 0.12), pos + Vector3(0, 1.28, size.z * 0.5 + 0.10), Color(0.20, 0.105, 0.055), 0.82)
+    if kind != "خانه":
+        _detail_box(self, Vector3(1.35, 2.55, 0.12), pos + Vector3(0, 1.28, size.z * 0.5 + 0.10), Color(0.20, 0.105, 0.055), 0.82)
     _detail_box(self, Vector3(0.10, 0.12, 0.06), pos + Vector3(0.42, 1.25, size.z * 0.5 + 0.18), Color(0.78, 0.62, 0.25), 0.35, 0.55)
     for wx in [-size.x * 0.29, size.x * 0.29]:
         _detail_box(self, Vector3(2.15, 1.65, 0.10), pos + Vector3(wx, size.y * 0.58, size.z * 0.5 + 0.11), Color(0.12, 0.25, 0.31), 0.22, 0.12)
@@ -522,7 +567,8 @@ func _make_garage_details() -> void:
 
 func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
-    _add_interactable("home", Vector3(-16, 0, 14))
+    _add_interactable("home", Vector3(-16, 0, 5.0))
+    _add_interactable("house_door", Vector3(-16, 0, 12.2))
     _add_interactable("city_home", Vector3(49, 0, 29))
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
@@ -541,6 +587,9 @@ func _make_trees() -> void:
         var x := float((i * 17) % 70) - 35.0
         var z := float((i * 23) % 90) - 45.0
         if abs(x) < 9:
+            continue
+        # Keep trees clear of the starting house and yard.
+        if x >= -25.0 and x <= -7.0 and z >= -1.0 and z <= 16.0:
             continue
         _box(self, Vector3(0.7, 3.2, 0.7), Vector3(x, 1.6, z), Color(0.28, 0.16, 0.08))
         var crown := MeshInstance3D.new()
