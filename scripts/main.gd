@@ -149,15 +149,17 @@ func _make_main_menu() -> void:
     panel.position = Vector2(28, 28)
     panel.size = Vector2(300, 484)
     var panel_style := StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.045, 0.065, 0.075, 0.97)
+    panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.98)
     panel_style.border_color = Color(0.92, 0.62, 0.16, 1.0)
     panel_style.set_border_width_all(2)
-    panel_style.set_corner_radius_all(18)
+    panel_style.set_corner_radius_all(22)
+    panel_style.shadow_color = Color(0, 0, 0, 0.38)
+    panel_style.shadow_size = 12
     panel.add_theme_stylebox_override("panel", panel_style)
     root.add_child(panel)
 
     var title := Label.new()
-    title.text = "MY LIFE\\nGARAGE"
+    title.text = "MY LIFE\nGARAGE"
     title.position = Vector2(18, 20)
     title.size = Vector2(264, 94)
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -228,7 +230,9 @@ func _make_main_menu() -> void:
     show_style.bg_color = Color(0.035, 0.055, 0.065, 0.88)
     show_style.border_color = Color(0.72, 0.58, 0.34, 0.9)
     show_style.set_border_width_all(1)
-    show_style.set_corner_radius_all(18)
+    show_style.set_corner_radius_all(22)
+    show_style.shadow_color = Color(0, 0, 0, 0.32)
+    show_style.shadow_size = 14
     showcase.add_theme_stylebox_override("panel", show_style)
     root.add_child(showcase)
 
@@ -241,8 +245,14 @@ func _make_main_menu() -> void:
     welcome.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
     showcase.add_child(welcome)
 
+    var accent_line := ColorRect.new()
+    accent_line.position = Vector2(155, 96)
+    accent_line.size = Vector2(270, 3)
+    accent_line.color = Color(0.94, 0.62, 0.16, 0.95)
+    showcase.add_child(accent_line)
+
     var description := Label.new()
-    description.text = "ماشینت را راه بینداز، در روستا و شهر بگرد،\\nکار کن و با آدم‌های عجیب‌وغریب آشنا شو!"
+    description.text = "ماشینت را راه بینداز، در روستا و شهر بگرد،\nکار کن و با آدم‌های عجیب‌وغریب آشنا شو!"
     description.position = Vector2(30, 112)
     description.size = Vector2(520, 82)
     description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -266,7 +276,8 @@ func _make_main_menu() -> void:
         features.add_child(feature)
 
     var note := Label.new()
-    note.text = "گرافیک بهینه‌شده برای گوشی‌های اندرویدی"
+    note.text = "نسخه روستایی | ماجراجویی و رانندگی"
+
     note.position = Vector2(30, 398)
     note.size = Vector2(520, 25)
     note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -295,7 +306,7 @@ func _show_menu_settings() -> void:
             child.queue_free()
     var panel := Panel.new()
     panel.position = Vector2(48, 54)
-    panel.size = Vector2(390, 610)
+    panel.size = Vector2(390, 450)
     var style := StyleBoxFlat.new()
     style.bg_color = Color(0.07, 0.085, 0.09, 0.97)
     style.border_color = Color(0.88, 0.62, 0.12, 1.0)
@@ -319,8 +330,8 @@ func _show_menu_settings() -> void:
     panel.add_child(info)
     var back := Button.new()
     back.text = "بازگشت به منو"
-    back.position = Vector2(45, 440)
-    back.size = Vector2(300, 70)
+    back.position = Vector2(45, 350)
+    back.size = Vector2(300, 58)
     back.add_theme_font_size_override("font_size", 22)
     panel.add_child(back)
     back.pressed.connect(_rebuild_main_menu)
