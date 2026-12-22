@@ -230,7 +230,7 @@ func _make_extra_details() -> void:
             bolt_mesh.radius = 0.045
             bolt_mesh.height = 0.09
             bolt.mesh = bolt_mesh
-            bolt.position = Vector3(cos(angle) * 0.15, sin(angle) * 0.15, 0.14)
+            bolt.position = Vector3(0.14, cos(angle) * 0.15, sin(angle) * 0.15)
             bolt.material_override = chrome
             wheel.add_child(bolt)
 
