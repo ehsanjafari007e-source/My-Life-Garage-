@@ -33,6 +33,7 @@ func _ready() -> void:
     _make_road()
     _make_buildings()
     _make_mechanic()
+    _make_town_people()
     _make_gas_station()
     _make_interactables()
     _make_trees()
@@ -961,6 +962,133 @@ func repair_car() -> void:
         show_message("ماشین را به تعمیرکار تحویل دادی. ۲۰ ثانیه صبر کن؛ تعمیر فوری نیست.")
     _refresh_hud()
     save_game()
+
+
+func _make_town_people() -> void:
+    # Three lightweight, detailed 3D villagers with distinct clothes and faces.
+    _make_person("ShopCustomer", Vector3(20.0, 0.0, -1.0), Color(0.22, 0.38, 0.72), Color(0.16, 0.18, 0.22), Color(0.76, 0.55, 0.40), Color(0.12, 0.075, 0.045))
+    _make_person("VillageResident", Vector3(8.0, 0.0, 15.0), Color(0.58, 0.25, 0.16), Color(0.25, 0.22, 0.18), Color(0.86, 0.66, 0.50), Color(0.28, 0.16, 0.08))
+    _make_person("CityResident", Vector3(43.0, 0.0, 17.0), Color(0.20, 0.48, 0.34), Color(0.12, 0.16, 0.20), Color(0.66, 0.46, 0.34), Color(0.06, 0.045, 0.035))
+
+func _make_person(person_name: String, person_position: Vector3, shirt_color: Color, pants_color: Color, skin_color: Color, hair_color: Color) -> void:
+    var person := Node3D.new()
+    person.name = person_name
+    person.position = person_position
+    var shirt_mat := StandardMaterial3D.new()
+    shirt_mat.albedo_color = shirt_color
+    shirt_mat.roughness = 0.88
+    var pants_mat := StandardMaterial3D.new()
+    pants_mat.albedo_color = pants_color
+    pants_mat.roughness = 0.92
+    var skin_mat := StandardMaterial3D.new()
+    skin_mat.albedo_color = skin_color
+    skin_mat.roughness = 0.9
+    var hair_mat := StandardMaterial3D.new()
+    hair_mat.albedo_color = hair_color
+    hair_mat.roughness = 0.95
+
+    var torso := MeshInstance3D.new()
+    var torso_mesh := CapsuleMesh.new()
+    torso_mesh.radius = 0.31
+    torso_mesh.height = 0.88
+    torso.mesh = torso_mesh
+    torso.position = Vector3(0, 1.12, 0)
+    torso.material_override = shirt_mat
+    person.add_child(torso)
+
+    var neck := MeshInstance3D.new()
+    var neck_mesh := CylinderMesh.new()
+    neck_mesh.top_radius = 0.105
+    neck_mesh.bottom_radius = 0.12
+    neck_mesh.height = 0.18
+    neck.mesh = neck_mesh
+    neck.position = Vector3(0, 1.62, 0)
+    neck.material_override = skin_mat
+    person.add_child(neck)
+
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.255
+    head_mesh.height = 0.52
+    head.mesh = head_mesh
+    head.position = Vector3(0, 1.88, 0)
+    head.material_override = skin_mat
+    person.add_child(head)
+
+    var hair := MeshInstance3D.new()
+    var hair_mesh := SphereMesh.new()
+    hair_mesh.radius = 0.265
+    hair_mesh.height = 0.30
+    hair.mesh = hair_mesh
+    hair.position = Vector3(0, 2.06, -0.025)
+    hair.material_override = hair_mat
+    person.add_child(hair)
+
+    var eye_mat := StandardMaterial3D.new()
+    eye_mat.albedo_color = Color(0.035, 0.025, 0.02)
+    for side in [-1.0, 1.0]:
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.105
+        arm_mesh.height = 0.70
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.38, 1.10, 0.015)
+        arm.rotation.z = side * -0.12
+        arm.material_override = shirt_mat
+        person.add_child(arm)
+
+        var hand := MeshInstance3D.new()
+        var hand_mesh := SphereMesh.new()
+        hand_mesh.radius = 0.105
+        hand_mesh.height = 0.19
+        hand.mesh = hand_mesh
+        hand.position = Vector3(side * 0.40, 0.69, 0.02)
+        hand.material_override = skin_mat
+        person.add_child(hand)
+
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.14
+        leg_mesh.height = 0.78
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.16, 0.38, 0.0)
+        leg.material_override = pants_mat
+        person.add_child(leg)
+
+        var shoe := MeshInstance3D.new()
+        var shoe_mesh := BoxMesh.new()
+        shoe_mesh.size = Vector3(0.28, 0.14, 0.40)
+        shoe.mesh = shoe_mesh
+        shoe.position = Vector3(side * 0.16, 0.08, -0.055)
+        shoe.material_override = hair_mat
+        person.add_child(shoe)
+
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.027
+        eye_mesh.height = 0.05
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.085, 1.92, -0.225)
+        eye.material_override = eye_mat
+        person.add_child(eye)
+
+    var nose := MeshInstance3D.new()
+    var nose_mesh := SphereMesh.new()
+    nose_mesh.radius = 0.045
+    nose_mesh.height = 0.075
+    nose.mesh = nose_mesh
+    nose.position = Vector3(0, 1.84, -0.25)
+    nose.material_override = skin_mat
+    person.add_child(nose)
+
+    var belt := MeshInstance3D.new()
+    var belt_mesh := BoxMesh.new()
+    belt_mesh.size = Vector3(0.52, 0.075, 0.34)
+    belt.mesh = belt_mesh
+    belt.position = Vector3(0, 0.78, 0)
+    belt.material_override = hair_mat
+    person.add_child(belt)
+    add_child(person)
 
 func _make_mechanic() -> void:
     var npc := Node3D.new()
