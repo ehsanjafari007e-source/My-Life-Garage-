@@ -1088,6 +1088,41 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
     belt.position = Vector3(0, 0.78, 0)
     belt.material_override = hair_mat
     person.add_child(belt)
+
+    # Give each villager a visibly different outfit silhouette and accessories.
+    if person_name == "ShopCustomer":
+        # Casual zip jacket, light shirt panel and shoulder stripe.
+        _detail_box(person, Vector3(0.12, 0.62, 0.48), Vector3(-0.17, 1.12, -0.245), Color(0.12, 0.22, 0.42))
+        _detail_box(person, Vector3(0.035, 0.58, 0.025), Vector3(0.0, 1.12, -0.255), Color(0.86, 0.84, 0.72))
+        _detail_box(person, Vector3(0.52, 0.07, 0.025), Vector3(0.0, 1.36, -0.25), Color(0.92, 0.72, 0.22))
+    elif person_name == "VillageResident":
+        # Work vest, neck scarf and broad-brimmed rural hat.
+        _detail_box(person, Vector3(0.48, 0.68, 0.06), Vector3(0.0, 1.12, -0.255), Color(0.28, 0.34, 0.18))
+        _detail_box(person, Vector3(0.32, 0.16, 0.12), Vector3(0.0, 1.55, -0.12), Color(0.82, 0.72, 0.42))
+        var hat_brim := MeshInstance3D.new()
+        var brim_mesh := CylinderMesh.new()
+        brim_mesh.top_radius = 0.36
+        brim_mesh.bottom_radius = 0.36
+        brim_mesh.height = 0.055
+        hat_brim.mesh = brim_mesh
+        hat_brim.position = Vector3(0, 2.13, 0)
+        hat_brim.material_override = hair_mat
+        person.add_child(hat_brim)
+        var hat_top := MeshInstance3D.new()
+        var top_mesh := CylinderMesh.new()
+        top_mesh.top_radius = 0.22
+        top_mesh.bottom_radius = 0.25
+        top_mesh.height = 0.20
+        hat_top.mesh = top_mesh
+        hat_top.position = Vector3(0, 2.24, 0)
+        hat_top.material_override = hair_mat
+        person.add_child(hat_top)
+    else:
+        # City resident wears a dark coat with a bright tie and shoulder bag.
+        _detail_box(person, Vector3(0.58, 0.78, 0.10), Vector3(0.0, 1.10, -0.235), Color(0.10, 0.20, 0.19))
+        _detail_box(person, Vector3(0.09, 0.42, 0.035), Vector3(0.0, 1.22, -0.30), Color(0.76, 0.25, 0.16))
+        _detail_box(person, Vector3(0.24, 0.32, 0.16), Vector3(0.43, 0.91, 0.06), Color(0.48, 0.30, 0.12))
+        _detail_box(person, Vector3(0.07, 0.42, 0.07), Vector3(0.35, 1.10, 0.02), Color(0.28, 0.17, 0.08))
     add_child(person)
 
 func _make_mechanic() -> void:
