@@ -417,15 +417,15 @@ func _update_daylight() -> void:
         sun_light.rotation_degrees.x = -20.0 - daylight * 55.0
 
 func _make_ground() -> void:
-    _box(self, Vector3(150, 0.5, 150), Vector3(0, -0.3, 0), Color(0.25, 0.42, 0.20))
+    _box(self, Vector3(220, 0.5, 220), Vector3(0, -0.3, 0), Color(0.25, 0.42, 0.20))
 
 func _make_road() -> void:
     # Gravel shoulders and thin road-edge markings add depth without heavy textures.
-    _box(self, Vector3(15.5, 0.08, 100), Vector3(0, -0.02, 0), Color(0.34, 0.32, 0.25))
-    _box(self, Vector3(12, 0.12, 100), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
+    _box(self, Vector3(15.5, 0.08, 160), Vector3(0, -0.02, 0), Color(0.34, 0.32, 0.25))
+    _box(self, Vector3(12, 0.12, 160), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
     for edge_x in [-5.65, 5.65]:
         _box(self, Vector3(0.10, 0.035, 100), Vector3(edge_x, 0.105, 0), Color(0.78, 0.76, 0.65))
-    for z in range(-46, 50, 8):
+    for z in range(-76, 82, 8):
         _box(self, Vector3(0.22, 0.03, 3.2), Vector3(0, 0.1, z), Color(0.92, 0.88, 0.68))
 
 func _make_buildings() -> void:
