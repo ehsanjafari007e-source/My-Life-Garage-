@@ -5,11 +5,17 @@ extends Node3D
 @export var end_z := 48.0
 @export var direction := 1.0
 
+var wheel_nodes: Array[Node3D] = []
+
 func _ready() -> void:
+    # The front of the model faces local -Z; turn it around for +Z traffic.
+    rotation.y = PI if direction > 0.0 else 0.0
     _build_vehicle()
 
 func _process(delta: float) -> void:
     position.z += travel_speed * direction * delta
+    for wheel in wheel_nodes:
+        wheel.rotate_x(travel_speed * direction * delta * 0.9)
     if direction > 0.0 and position.z > end_z:
         position.z = start_z
     elif direction < 0.0 and position.z < start_z:
@@ -81,6 +87,7 @@ func _build_vehicle() -> void:
             wheel_mat.roughness = 0.95
             wheel.material_override = wheel_mat
             add_child(wheel)
+            wheel_nodes.append(wheel)
 
     for x in [-0.58, 0.58]:
         _part(Vector3(0.30, 0.16, 0.06), Vector3(x, 0.86, -body_length * 0.5 - 0.035), Color(1.0, 0.88, 0.58))
