@@ -42,7 +42,8 @@ func _ready() -> void:
     _make_village_details()
     _make_landscape_detail()
     _make_player()
-    _make_car(Vector3(5, 0.8, 2))
+    # Personal car is parked beside the player's home, with its wheels at ground level.
+    _make_car(Vector3(-9.0, 0.0, 13.5))
     _make_traffic()
     _make_animals()
     _make_ui()
