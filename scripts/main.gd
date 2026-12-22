@@ -98,6 +98,25 @@ func _process(delta: float) -> void:
             _refresh_hud()
 
 
+
+func _style_menu_button(button: Button, accent: bool = false) -> void:
+    var normal := StyleBoxFlat.new()
+    normal.bg_color = Color(0.16, 0.19, 0.20, 1.0) if not accent else Color(0.62, 0.34, 0.07, 1.0)
+    normal.border_color = Color(0.42, 0.45, 0.43, 1.0) if not accent else Color(1.0, 0.72, 0.22, 1.0)
+    normal.set_border_width_all(1)
+    normal.set_corner_radius_all(10)
+    normal.content_margin_left = 12
+    normal.content_margin_right = 12
+    var hover := normal.duplicate() as StyleBoxFlat
+    hover.bg_color = Color(0.23, 0.27, 0.27, 1.0) if not accent else Color(0.78, 0.45, 0.09, 1.0)
+    var pressed := normal.duplicate() as StyleBoxFlat
+    pressed.bg_color = Color(0.10, 0.13, 0.14, 1.0)
+    button.add_theme_stylebox_override("normal", normal)
+    button.add_theme_stylebox_override("hover", hover)
+    button.add_theme_stylebox_override("pressed", pressed)
+    button.add_theme_color_override("font_color", Color(0.96, 0.95, 0.90))
+    button.add_theme_color_override("font_hover_color", Color(1.0, 0.82, 0.42))
+
 func _make_main_menu() -> void:
     menu_layer = CanvasLayer.new()
     menu_layer.layer = 20
@@ -120,6 +139,62 @@ func _make_main_menu() -> void:
     style.set_corner_radius_all(18)
     panel.add_theme_stylebox_override("panel", style)
     root.add_child(panel)
+    var showcase := Panel.new()
+    showcase.position = Vector2(475, 118)
+    showcase.size = Vector2(735, 485)
+    var showcase_style := StyleBoxFlat.new()
+    showcase_style.bg_color = Color(0.055, 0.075, 0.08, 0.88)
+    showcase_style.border_color = Color(0.38, 0.43, 0.40, 0.9)
+    showcase_style.set_border_width_all(2)
+    showcase_style.set_corner_radius_all(20)
+    showcase.add_theme_stylebox_override("panel", showcase_style)
+    root.add_child(showcase)
+    var world_title := Label.new()
+    world_title.text = "زندگی خودت را بساز"
+    world_title.position = Vector2(36, 35)
+    world_title.size = Vector2(660, 58)
+    world_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    world_title.add_theme_font_size_override("font_size", 34)
+    world_title.add_theme_color_override("font_color", Color(0.95, 0.72, 0.28))
+    showcase.add_child(world_title)
+    var world_desc := Label.new()
+    world_desc.text = "در روستا و شهر رانندگی کن، کار کن،\nماشینت را تعمیر کن و آزادانه بگرد."
+    world_desc.position = Vector2(50, 112)
+    world_desc.size = Vector2(635, 92)
+    world_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    world_desc.add_theme_font_size_override("font_size", 23)
+    world_desc.add_theme_color_override("font_color", Color(0.88, 0.91, 0.88))
+    showcase.add_child(world_desc)
+    var features := HBoxContainer.new()
+    features.position = Vector2(38, 255)
+    features.size = Vector2(660, 112)
+    features.add_theme_constant_override("separation", 14)
+    showcase.add_child(features)
+    for feature_text in ["رانندگی آزاد", "کار و درآمد", "تعمیر ماشین"]:
+        var tile := Panel.new()
+        tile.custom_minimum_size = Vector2(205, 100)
+        var tile_style := StyleBoxFlat.new()
+        tile_style.bg_color = Color(0.13, 0.17, 0.17, 1.0)
+        tile_style.border_color = Color(0.48, 0.42, 0.27, 1.0)
+        tile_style.set_border_width_all(1)
+        tile_style.set_corner_radius_all(12)
+        tile.add_theme_stylebox_override("panel", tile_style)
+        var tile_label := Label.new()
+        tile_label.text = feature_text
+        tile_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        tile_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        tile_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+        tile_label.add_theme_font_size_override("font_size", 20)
+        tile.add_child(tile_label)
+        features.add_child(tile)
+    var hardware_note := Label.new()
+    hardware_note.text = "گرافیک سه‌بعدی سبک برای اجرای روان‌تر روی موبایل"
+    hardware_note.position = Vector2(30, 414)
+    hardware_note.size = Vector2(675, 32)
+    hardware_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hardware_note.add_theme_font_size_override("font_size", 15)
+    hardware_note.add_theme_color_override("font_color", Color(0.68, 0.75, 0.70))
+    showcase.add_child(hardware_note)
     var title := Label.new()
     title.text = "MY LIFE GARAGE"
     title.position = Vector2(25, 30)
@@ -145,24 +220,28 @@ func _make_main_menu() -> void:
     start_button.custom_minimum_size = Vector2(300, 66)
     start_button.add_theme_font_size_override("font_size", 23)
     buttons.add_child(start_button)
+    _style_menu_button(start_button, true)
     start_button.pressed.connect(_start_game)
     var continue_button := Button.new()
     continue_button.text = "ادامه بازی"
     continue_button.custom_minimum_size = Vector2(300, 66)
     continue_button.add_theme_font_size_override("font_size", 23)
     buttons.add_child(continue_button)
+    _style_menu_button(continue_button)
     continue_button.pressed.connect(_start_game)
     var settings_button := Button.new()
     settings_button.text = "تنظیمات"
     settings_button.custom_minimum_size = Vector2(300, 66)
     settings_button.add_theme_font_size_override("font_size", 23)
     buttons.add_child(settings_button)
+    _style_menu_button(settings_button)
     settings_button.pressed.connect(_show_menu_settings)
     var exit_button := Button.new()
     exit_button.text = "خروج"
     exit_button.custom_minimum_size = Vector2(300, 66)
     exit_button.add_theme_font_size_override("font_size", 23)
     buttons.add_child(exit_button)
+    _style_menu_button(exit_button)
     exit_button.pressed.connect(_exit_game)
     var footer := Label.new()
     footer.text = "نسخه آزمایشی | گرافیک بهینه برای موبایل"
