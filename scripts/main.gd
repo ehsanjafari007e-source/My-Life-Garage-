@@ -23,6 +23,7 @@ var last_repair_second := -1
 var car_under_repair: Node3D = null
 var menu_layer: CanvasLayer
 var game_started := false
+var story_step := 0
 var house_door: Node3D
 var house_door_open := false
 
@@ -34,6 +35,7 @@ func _ready() -> void:
     _make_buildings()
     _make_mechanic()
     _make_town_people()
+    _make_story_points()
     _make_gas_station()
     _make_interactables()
     _make_trees()
@@ -563,7 +565,7 @@ func _make_garage_details() -> void:
         _detail_box(self, Vector3(4.75, 0.14, 0.22), Vector3(door_x, 3.68, -6.78), Color(0.68, 0.65, 0.56))
     _detail_box(self, Vector3(5.2, 0.72, 0.16), Vector3(-19, 4.55, -6.78), Color(0.08, 0.12, 0.13), 0.48, 0.1)
     var sign_label := Label3D.new()
-    sign_label.text = "GARAGE"
+    sign_label.text = "تعمیرگاه حاجی آچار"
     sign_label.position = Vector3(-19, 4.43, -6.66)
     sign_label.font_size = 64
     sign_label.pixel_size = 0.012
@@ -599,6 +601,35 @@ func _make_interactables() -> void:
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
     _add_interactable("mechanic", Vector3(-29, 0, -5))
+    _add_interactable("story", Vector3(8, 0, 15))
+    _add_interactable("story", Vector3(20, 0, -1))
+    _add_interactable("story", Vector3(35, 0, 8))
+
+func _make_story_points() -> void:
+    # A visible low-cost sign marks the garage entrance and gives the player a clear landmark.
+    _detail_box(self, Vector3(5.8, 0.18, 0.18), Vector3(-19.0, 4.02, -6.70), Color(0.12, 0.16, 0.17), 0.6)
+    var garage_note := Label3D.new()
+    garage_note.text = "تعمیرگاه حاجی آچار"
+    garage_note.position = Vector3(-19.0, 4.08, -6.58)
+    garage_note.font_size = 42
+    garage_note.pixel_size = 0.014
+    garage_note.modulate = Color(1.0, 0.82, 0.42)
+    add_child(garage_note)
+
+func talk_to_villager() -> void:
+    story_step += 1
+    match story_step:
+        1:
+            show_message("همسایه: بالاخره بیدار شدی؟ گاوت از صبح داره به ماشینت نگاه می‌کنه!")
+        2:
+            show_message("مشتری مغازه: چیپس می‌خواستم، فروشنده گفت اول باید با دستگاه کارت‌خوان آشتی کنم!")
+        3:
+            show_message("مرد روستا: حاجی آچار گفت ماشینت تعمیر می‌شه؛ فقط گفت آچار رو از دست مرغ پس بگیر!")
+        4:
+            show_message("همسایه: برای پول برو کار کن؛ منم می‌خواستم کار کنم ولی مبل منو استخدام کرده!")
+        _:
+            story_step = 0
+            show_message("همسایه: داستان از اول! این دفعه شاید گاو رانندگی یاد بگیره.")
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
