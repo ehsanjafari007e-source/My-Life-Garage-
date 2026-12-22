@@ -67,17 +67,17 @@ func _gui_input(event: InputEvent) -> void:
     var screen := get_viewport_rect().size
     var p: Vector2 = event.position
     if p.x > screen.x - 125 and p.y > screen.y - 470:
-        if p.y > screen.y - 105:
+        if p.y > screen.y - 110:
             _tap_action("drive")
-        elif p.y > screen.y - 175:
+        elif p.y > screen.y - 170:
             _tap_action("interact")
-        elif p.y > screen.y - 245:
+        elif p.y > screen.y - 230:
             _tap_action("jump")
-        elif p.y > screen.y - 315:
+        elif p.y > screen.y - 290:
             _tap_action("engine_toggle")
-        elif p.y > screen.y - 340:
+        elif p.y > screen.y - 350:
             _tap_action("gear_up")
-        elif p.y > screen.y - 400:
+        elif p.y > screen.y - 410:
             _tap_action("gear_down")
         else:
             _tap_door()
@@ -99,13 +99,13 @@ func _draw() -> void:
     var center := Vector2(112, screen.y - 112)
     draw_circle(center, 66, Color(0.08, 0.08, 0.08, 0.24))
     draw_circle(center + joystick_vector * 48.0, 27, Color(0.85, 0.9, 0.95, 0.48))
-    _draw_button(Vector2(screen.x - 76, screen.y - 82), "F")
-    _draw_button(Vector2(screen.x - 76, screen.y - 154), "E")
-    _draw_button(Vector2(screen.x - 76, screen.y - 226), "↑")
-    _draw_button(Vector2(screen.x - 76, screen.y - 298), "G")
-    _draw_button(Vector2(screen.x - 76, screen.y - 310), "+")
-    _draw_button(Vector2(screen.x - 76, screen.y - 370), "-")
-    _draw_button(Vector2(screen.x - 76, screen.y - 430), "در")
+    _draw_button(Vector2(screen.x - 76, screen.y - 80), "F")
+    _draw_button(Vector2(screen.x - 76, screen.y - 140), "E")
+    _draw_button(Vector2(screen.x - 76, screen.y - 200), "↑")
+    _draw_button(Vector2(screen.x - 76, screen.y - 260), "G")
+    _draw_button(Vector2(screen.x - 76, screen.y - 320), "+")
+    _draw_button(Vector2(screen.x - 76, screen.y - 380), "-")
+    _draw_button(Vector2(screen.x - 76, screen.y - 440), "در")
 
 func _draw_button(pos: Vector2, caption: String) -> void:
     draw_circle(pos, 29, Color(0.08, 0.08, 0.08, 0.35))
