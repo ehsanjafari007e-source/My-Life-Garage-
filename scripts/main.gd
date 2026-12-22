@@ -21,6 +21,8 @@ var autosave_timer := 0.0
 var repair_timer := 0.0
 var last_repair_second := -1
 var car_under_repair: Node3D = null
+var menu_layer: CanvasLayer
+var game_started := false
 
 func _ready() -> void:
     _setup_input()
@@ -43,9 +45,12 @@ func _ready() -> void:
     _make_mobile_controls()
     _load_game()
     _refresh_hud()
+    _make_main_menu()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
+    if not game_started:
+        return
     if event.is_action_pressed("save_game"):
         save_game()
         show_message("بازی ذخیره شد.")
@@ -84,6 +89,136 @@ func _process(delta: float) -> void:
         message_time -= delta
         if message_time <= 0.0:
             _refresh_hud()
+
+
+func _make_main_menu() -> void:
+    menu_layer = CanvasLayer.new()
+    menu_layer.layer = 20
+    add_child(menu_layer)
+    var root := Control.new()
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_STOP
+    menu_layer.add_child(root)
+    var shade := ColorRect.new()
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shade.color = Color(0.025, 0.035, 0.045, 0.72)
+    root.add_child(shade)
+    var panel := Panel.new()
+    panel.position = Vector2(48, 54)
+    panel.size = Vector2(390, 610)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.07, 0.085, 0.09, 0.96)
+    style.border_color = Color(0.88, 0.62, 0.12, 1.0)
+    style.set_border_width_all(3)
+    style.set_corner_radius_all(18)
+    panel.add_theme_stylebox_override("panel", style)
+    root.add_child(panel)
+    var title := Label.new()
+    title.text = "MY LIFE GARAGE"
+    title.position = Vector2(25, 30)
+    title.size = Vector2(340, 62)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 31)
+    title.add_theme_color_override("font_color", Color(1.0, 0.72, 0.12))
+    panel.add_child(title)
+    var subtitle := Label.new()
+    subtitle.text = "زندگی در جاده، تعمیر ماشین و ماجراجویی"
+    subtitle.position = Vector2(18, 94)
+    subtitle.size = Vector2(350, 42)
+    subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    subtitle.add_theme_font_size_override("font_size", 16)
+    panel.add_child(subtitle)
+    var buttons := VBoxContainer.new()
+    buttons.position = Vector2(42, 165)
+    buttons.size = Vector2(306, 350)
+    buttons.add_theme_constant_override("separation", 18)
+    panel.add_child(buttons)
+    var start_button := Button.new()
+    start_button.text = "شروع بازی"
+    start_button.custom_minimum_size = Vector2(300, 66)
+    start_button.add_theme_font_size_override("font_size", 23)
+    buttons.add_child(start_button)
+    start_button.pressed.connect(_start_game)
+    var continue_button := Button.new()
+    continue_button.text = "ادامه بازی"
+    continue_button.custom_minimum_size = Vector2(300, 66)
+    continue_button.add_theme_font_size_override("font_size", 23)
+    buttons.add_child(continue_button)
+    continue_button.pressed.connect(_start_game)
+    var settings_button := Button.new()
+    settings_button.text = "تنظیمات"
+    settings_button.custom_minimum_size = Vector2(300, 66)
+    settings_button.add_theme_font_size_override("font_size", 23)
+    buttons.add_child(settings_button)
+    settings_button.pressed.connect(_show_menu_settings)
+    var exit_button := Button.new()
+    exit_button.text = "خروج"
+    exit_button.custom_minimum_size = Vector2(300, 66)
+    exit_button.add_theme_font_size_override("font_size", 23)
+    buttons.add_child(exit_button)
+    exit_button.pressed.connect(_exit_game)
+    var footer := Label.new()
+    footer.text = "نسخه آزمایشی | گرافیک بهینه برای موبایل"
+    footer.position = Vector2(18, 555)
+    footer.size = Vector2(350, 28)
+    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    footer.add_theme_font_size_override("font_size", 13)
+    panel.add_child(footer)
+
+func _start_game() -> void:
+    game_started = true
+    if menu_layer:
+        menu_layer.queue_free()
+        menu_layer = null
+    show_message("به My Life Garage خوش آمدی!")
+
+func _show_menu_settings() -> void:
+    if menu_layer == null:
+        return
+    var root := menu_layer.get_child(0) as Control
+    for child in root.get_children():
+        if child is Panel:
+            child.queue_free()
+    var panel := Panel.new()
+    panel.position = Vector2(48, 54)
+    panel.size = Vector2(390, 610)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.07, 0.085, 0.09, 0.97)
+    style.border_color = Color(0.88, 0.62, 0.12, 1.0)
+    style.set_border_width_all(3)
+    style.set_corner_radius_all(18)
+    panel.add_theme_stylebox_override("panel", style)
+    root.add_child(panel)
+    var title := Label.new()
+    title.text = "تنظیمات"
+    title.position = Vector2(25, 35)
+    title.size = Vector2(340, 60)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 30)
+    panel.add_child(title)
+    var info := Label.new()
+    info.text = "حالت تصویر: افقی\nکیفیت: متعادل و مناسب گوشی\nافکت‌های سنگین: محدود"
+    info.position = Vector2(30, 150)
+    info.size = Vector2(330, 180)
+    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    info.add_theme_font_size_override("font_size", 20)
+    panel.add_child(info)
+    var back := Button.new()
+    back.text = "بازگشت به منو"
+    back.position = Vector2(45, 440)
+    back.size = Vector2(300, 70)
+    back.add_theme_font_size_override("font_size", 22)
+    panel.add_child(back)
+    back.pressed.connect(_rebuild_main_menu)
+
+func _rebuild_main_menu() -> void:
+    if menu_layer:
+        menu_layer.queue_free()
+        menu_layer = null
+    _make_main_menu()
+
+func _exit_game() -> void:
+    get_tree().quit()
 
 func _setup_input() -> void:
     var bindings := {
