@@ -425,7 +425,18 @@ func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roug
     return item
 
 func _building(pos: Vector3, size: Vector3, color: Color, kind: String) -> void:
-    _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
+    if kind == "خانه":
+        # Build a walkable house shell instead of a solid block.
+        _box(self, Vector3(size.x, 0.3, size.z), pos + Vector3(0, 0.15, 0), color.darkened(0.18))
+        _box(self, Vector3(0.3, size.y, size.z), pos + Vector3(-size.x * 0.5 + 0.15, size.y * 0.5, 0), color)
+        _box(self, Vector3(0.3, size.y, size.z), pos + Vector3(size.x * 0.5 - 0.15, size.y * 0.5, 0), color)
+        _box(self, Vector3(size.x, size.y, 0.3), pos + Vector3(0, size.y * 0.5, -size.z * 0.5 + 0.15), color)
+        # Leave a centered opening in the front wall for the entrance.
+        var side_width := (size.x - 1.8) * 0.5
+        _box(self, Vector3(side_width, size.y, 0.3), pos + Vector3(-(1.8 + side_width) * 0.5, size.y * 0.5, size.z * 0.5 - 0.15), color)
+        _box(self, Vector3(side_width, size.y, 0.3), pos + Vector3((1.8 + side_width) * 0.5, size.y * 0.5, size.z * 0.5 - 0.15), color)
+    else:
+        _box(self, size, pos + Vector3(0, size.y * 0.5, 0), color)
     # Sloped roof panels give houses a more recognizable rural silhouette.
     var roof_color := Color(0.22, 0.13, 0.10) if kind != "فروشگاه" else Color(0.16, 0.22, 0.25)
     var roof_a := _detail_box(self, Vector3(size.x * 0.56, 0.22, size.z + 1.25), pos + Vector3(-size.x * 0.24, size.y + 0.58, 0), roof_color, 0.88)
@@ -640,7 +651,7 @@ func _make_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
     # Start just outside the front door of the player's village home.
-    player.position = Vector3(-16, 1.2, 16)
+    player.position = Vector3(-16, 1.2, 7)
     add_child(player)
 
 func _make_car(pos: Vector3) -> void:
