@@ -324,6 +324,7 @@ func _setup_input() -> void:
         "move_left": KEY_A, "move_right": KEY_D,
         "move_forward": KEY_W, "move_back": KEY_S,
         "jump": KEY_SPACE, "interact": KEY_E, "drive": KEY_F,
+        "engine_toggle": KEY_G, "gear_up": KEY_X, "gear_down": KEY_Z, "clutch": KEY_C,
         "save_game": KEY_F5, "load_game": KEY_F9
     }
     for action in bindings:
