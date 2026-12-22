@@ -37,6 +37,7 @@ func _ready() -> void:
     _make_track()
     _make_street_details()
     _make_village_details()
+    _make_landscape_detail()
     _make_player()
     _make_car(Vector3(5, 0.8, 2))
     _make_traffic()
@@ -460,6 +461,45 @@ func _make_village_details() -> void:
         drum_mat.albedo_color = Color(0.18, 0.32, 0.48) if drum_x < -31.0 else Color(0.48, 0.22, 0.12)
         drum.material_override = drum_mat
         add_child(drum)
+
+
+func _detail_sphere(parent: Node3D, radius: float, height: float, pos: Vector3, color: Color) -> MeshInstance3D:
+    var item := MeshInstance3D.new()
+    var mesh := SphereMesh.new()
+    mesh.radius = radius
+    mesh.height = height
+    mesh.radial_segments = 8
+    mesh.rings = 5
+    item.mesh = mesh
+    item.position = pos
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = color
+    mat.roughness = 0.96
+    item.material_override = mat
+    parent.add_child(item)
+    return item
+
+func _make_landscape_detail() -> void:
+    # Low-poly bushes and stones around the village; mesh-only props keep collision count low.
+    for i in range(34):
+        var x := float((i * 19) % 112) - 56.0
+        var z := float((i * 31) % 118) - 59.0
+        if abs(x) < 10.0 and abs(z) < 48.0:
+            continue
+        var green := Color(0.13, 0.28, 0.10) if i % 2 == 0 else Color(0.19, 0.34, 0.13)
+        _detail_sphere(self, 0.75 + float(i % 3) * 0.18, 1.0 + float(i % 3) * 0.25, Vector3(x, 0.55, z), green)
+    for i in range(18):
+        var x := float((i * 13) % 90) - 45.0
+        var z := float((i * 17) % 100) - 50.0
+        if abs(x) < 8.0:
+            continue
+        var stone := _detail_sphere(self, 0.32 + float(i % 3) * 0.12, 0.45, Vector3(x, 0.18, z), Color(0.34, 0.35, 0.32))
+        stone.scale = Vector3(1.4, 0.7, 1.0)
+    # Small roadside reflector posts make the road easier to read at night.
+    for z in range(-44, 46, 12):
+        for x in [-6.9, 6.9]:
+            _detail_box(self, Vector3(0.16, 0.72, 0.16), Vector3(x, 0.36, z), Color(0.82, 0.78, 0.63))
+            _detail_box(self, Vector3(0.18, 0.14, 0.18), Vector3(x, 0.58, z), Color(0.72, 0.12, 0.07))
 
 func _make_player() -> void:
     player = CharacterBody3D.new()
