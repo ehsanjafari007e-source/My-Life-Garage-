@@ -17,6 +17,7 @@ func _ready() -> void:
     _make_lights()
     _make_bumpers()
     _make_exterior_details()
+    _make_extra_details()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -166,6 +167,72 @@ func _make_exterior_details() -> void:
         window.position = Vector3(0, 1.58, z)
         window.material_override = glass
         add_child(window)
+
+
+func _make_extra_details() -> void:
+    var dark := _material(Color(0.07, 0.08, 0.085), 0.18)
+    var chrome := _material(Color(0.62, 0.64, 0.66), 0.78)
+    var red := _material(Color(0.72, 0.035, 0.02), 0.12)
+    # Front and rear number plates, door seams and wheel bolts.
+    for z in [-2.13, 2.13]:
+        var plate := MeshInstance3D.new()
+        var plate_mesh := BoxMesh.new()
+        plate_mesh.size = Vector3(0.72, 0.18, 0.035)
+        plate.mesh = plate_mesh
+        plate.position = Vector3(0, 0.69, z)
+        plate.material_override = chrome
+        add_child(plate)
+    for x in [-1.083, 1.083]:
+        var seam := MeshInstance3D.new()
+        var seam_mesh := BoxMesh.new()
+        seam_mesh.size = Vector3(0.025, 0.52, 1.18)
+        seam.mesh = seam_mesh
+        seam.position = Vector3(x, 0.91, 0.28)
+        seam.material_override = dark
+        add_child(seam)
+        var side_trim := MeshInstance3D.new()
+        var trim_mesh := BoxMesh.new()
+        trim_mesh.size = Vector3(0.035, 0.09, 2.2)
+        side_trim.mesh = trim_mesh
+        side_trim.position = Vector3(x * 1.005, 0.68, 0.0)
+        side_trim.material_override = chrome
+        add_child(side_trim)
+    for x in [-0.72, 0.72]:
+        var indicator := MeshInstance3D.new()
+        var indicator_mesh := BoxMesh.new()
+        indicator_mesh.size = Vector3(0.22, 0.10, 0.07)
+        indicator.mesh = indicator_mesh
+        indicator.position = Vector3(x, 0.94, -2.10)
+        indicator.material_override = _material(Color(1.0, 0.55, 0.08))
+        add_child(indicator)
+        var rear_lamp := MeshInstance3D.new()
+        var rear_mesh := BoxMesh.new()
+        rear_mesh.size = Vector3(0.24, 0.12, 0.07)
+        rear_lamp.mesh = rear_mesh
+        rear_lamp.position = Vector3(x, 0.92, 2.10)
+        rear_lamp.material_override = red
+        add_child(rear_lamp)
+    var exhaust := MeshInstance3D.new()
+    var exhaust_mesh := CylinderMesh.new()
+    exhaust_mesh.top_radius = 0.07
+    exhaust_mesh.bottom_radius = 0.07
+    exhaust_mesh.height = 0.42
+    exhaust.mesh = exhaust_mesh
+    exhaust.rotation_degrees.x = 90
+    exhaust.position = Vector3(-0.58, 0.38, 2.12)
+    exhaust.material_override = chrome
+    add_child(exhaust)
+    for wheel in wheel_nodes:
+        for bolt_index in range(5):
+            var angle := TAU * float(bolt_index) / 5.0
+            var bolt := MeshInstance3D.new()
+            var bolt_mesh := SphereMesh.new()
+            bolt_mesh.radius = 0.045
+            bolt_mesh.height = 0.09
+            bolt.mesh = bolt_mesh
+            bolt.position = Vector3(cos(angle) * 0.15, sin(angle) * 0.15, 0.14)
+            bolt.material_override = chrome
+            wheel.add_child(bolt)
 
 func enter_driver(camera: Camera3D) -> void:
     driving = true
