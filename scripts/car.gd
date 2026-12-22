@@ -98,6 +98,35 @@ func _make_wheels() -> void:
             tire.rotation_degrees.z = 90
             tire.material_override = wheel_mat
             wheel.add_child(tire)
+
+            # Raised tread blocks around the tyre shoulder: lightweight low-poly detail.
+            var tread_mat := _material(Color(0.018, 0.019, 0.021))
+            for tread_index in range(28):
+                var angle := TAU * float(tread_index) / 28.0
+                var tread := MeshInstance3D.new()
+                var tread_mesh := BoxMesh.new()
+                tread_mesh.size = Vector3(0.205, 0.075, 0.045)
+                tread.mesh = tread_mesh
+                tread.position = Vector3(0.0, cos(angle) * 0.414, sin(angle) * 0.414)
+                tread.rotation.x = angle
+                tread.material_override = tread_mat
+                wheel.add_child(tread)
+
+            # Sidewall bead rings give the tyre a defined edge on both sides.
+            var sidewall_mat := _material(Color(0.055, 0.057, 0.06), 0.05)
+            for side_offset in [-0.126, 0.126]:
+                var bead := MeshInstance3D.new()
+                var bead_mesh := TorusMesh.new()
+                bead_mesh.inner_radius = 0.315
+                bead_mesh.outer_radius = 0.34
+                bead_mesh.rings = 8
+                bead_mesh.ring_segments = 24
+                bead.mesh = bead_mesh
+                bead.position.x = side_offset
+                bead.rotation.y = PI / 2.0
+                bead.material_override = sidewall_mat
+                wheel.add_child(bead)
+
             var rim := MeshInstance3D.new()
             var rim_mesh := CylinderMesh.new()
             rim_mesh.top_radius = 0.22
