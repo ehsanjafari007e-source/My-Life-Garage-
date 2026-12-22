@@ -124,6 +124,7 @@ func _style_menu_button(button: Button, accent: bool = false) -> void:
     button.add_theme_color_override("font_hover_color", Color(1.0, 0.82, 0.42))
 
 func _make_main_menu() -> void:
+    # Landscape-first compact menu: all controls stay inside a 960x540 mobile viewport.
     menu_layer = CanvasLayer.new()
     menu_layer.layer = 20
     add_child(menu_layer)
@@ -131,137 +132,147 @@ func _make_main_menu() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
     menu_layer.add_child(root)
+
     var cover := TextureRect.new()
     cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     cover.texture = load("res://assets/game_cover.svg")
     cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
     root.add_child(cover)
+
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.color = Color(0.025, 0.035, 0.045, 0.48)
+    shade.color = Color(0.015, 0.025, 0.035, 0.58)
     root.add_child(shade)
+
     var panel := Panel.new()
-    panel.position = Vector2(48, 54)
-    panel.size = Vector2(390, 610)
-    var style := StyleBoxFlat.new()
-    style.bg_color = Color(0.07, 0.085, 0.09, 0.96)
-    style.border_color = Color(0.88, 0.62, 0.12, 1.0)
-    style.set_border_width_all(3)
-    style.set_corner_radius_all(18)
-    panel.add_theme_stylebox_override("panel", style)
+    panel.position = Vector2(28, 28)
+    panel.size = Vector2(300, 484)
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.045, 0.065, 0.075, 0.97)
+    panel_style.border_color = Color(0.92, 0.62, 0.16, 1.0)
+    panel_style.set_border_width_all(2)
+    panel_style.set_corner_radius_all(18)
+    panel.add_theme_stylebox_override("panel", panel_style)
     root.add_child(panel)
-    var showcase := Panel.new()
-    showcase.position = Vector2(475, 118)
-    showcase.size = Vector2(735, 485)
-    var showcase_style := StyleBoxFlat.new()
-    showcase_style.bg_color = Color(0.055, 0.075, 0.08, 0.88)
-    showcase_style.border_color = Color(0.38, 0.43, 0.40, 0.9)
-    showcase_style.set_border_width_all(2)
-    showcase_style.set_corner_radius_all(20)
-    showcase.add_theme_stylebox_override("panel", showcase_style)
-    root.add_child(showcase)
-    var world_title := Label.new()
-    world_title.text = "زندگی خودت را بساز"
-    world_title.position = Vector2(36, 35)
-    world_title.size = Vector2(660, 58)
-    world_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    world_title.add_theme_font_size_override("font_size", 34)
-    world_title.add_theme_color_override("font_color", Color(0.95, 0.72, 0.28))
-    showcase.add_child(world_title)
-    var world_desc := Label.new()
-    world_desc.text = "در روستا و شهر رانندگی کن، کار کن،\nماشینت را تعمیر کن و آزادانه بگرد."
-    world_desc.position = Vector2(50, 112)
-    world_desc.size = Vector2(635, 92)
-    world_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    world_desc.add_theme_font_size_override("font_size", 23)
-    world_desc.add_theme_color_override("font_color", Color(0.88, 0.91, 0.88))
-    showcase.add_child(world_desc)
-    var features := HBoxContainer.new()
-    features.position = Vector2(38, 255)
-    features.size = Vector2(660, 112)
-    features.add_theme_constant_override("separation", 14)
-    showcase.add_child(features)
-    for feature_text in ["رانندگی آزاد", "کار و درآمد", "تعمیر ماشین"]:
-        var tile := Panel.new()
-        tile.custom_minimum_size = Vector2(205, 100)
-        var tile_style := StyleBoxFlat.new()
-        tile_style.bg_color = Color(0.13, 0.17, 0.17, 1.0)
-        tile_style.border_color = Color(0.48, 0.42, 0.27, 1.0)
-        tile_style.set_border_width_all(1)
-        tile_style.set_corner_radius_all(12)
-        tile.add_theme_stylebox_override("panel", tile_style)
-        var tile_label := Label.new()
-        tile_label.text = feature_text
-        tile_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        tile_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        tile_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-        tile_label.add_theme_font_size_override("font_size", 20)
-        tile.add_child(tile_label)
-        features.add_child(tile)
-    var hardware_note := Label.new()
-    hardware_note.text = "گرافیک سه‌بعدی سبک برای اجرای روان‌تر روی موبایل"
-    hardware_note.position = Vector2(30, 414)
-    hardware_note.size = Vector2(675, 32)
-    hardware_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    hardware_note.add_theme_font_size_override("font_size", 15)
-    hardware_note.add_theme_color_override("font_color", Color(0.68, 0.75, 0.70))
-    showcase.add_child(hardware_note)
+
     var title := Label.new()
-    title.text = "MY LIFE GARAGE"
-    title.position = Vector2(25, 30)
-    title.size = Vector2(340, 62)
+    title.text = "MY LIFE\\nGARAGE"
+    title.position = Vector2(18, 20)
+    title.size = Vector2(264, 94)
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     title.add_theme_font_size_override("font_size", 31)
-    title.add_theme_color_override("font_color", Color(1.0, 0.72, 0.12))
+    title.add_theme_color_override("font_color", Color(1.0, 0.73, 0.25))
     panel.add_child(title)
+
     var subtitle := Label.new()
-    subtitle.text = "زندگی در جاده، تعمیر ماشین و ماجراجویی"
-    subtitle.position = Vector2(18, 94)
-    subtitle.size = Vector2(350, 42)
+    subtitle.text = "زندگی روستایی، ماشین و ماجرا"
+    subtitle.position = Vector2(12, 116)
+    subtitle.size = Vector2(276, 34)
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     subtitle.add_theme_font_size_override("font_size", 16)
+    subtitle.add_theme_color_override("font_color", Color(0.88, 0.91, 0.89))
     panel.add_child(subtitle)
+
     var buttons := VBoxContainer.new()
-    buttons.position = Vector2(42, 165)
-    buttons.size = Vector2(306, 350)
-    buttons.add_theme_constant_override("separation", 18)
+    buttons.position = Vector2(25, 166)
+    buttons.size = Vector2(250, 264)
+    buttons.add_theme_constant_override("separation", 10)
     panel.add_child(buttons)
+
     var start_button := Button.new()
-    start_button.text = "شروع بازی"
-    start_button.custom_minimum_size = Vector2(300, 66)
-    start_button.add_theme_font_size_override("font_size", 23)
+    start_button.text = "▶  شروع بازی"
+    start_button.custom_minimum_size = Vector2(250, 58)
+    start_button.add_theme_font_size_override("font_size", 22)
     buttons.add_child(start_button)
     _style_menu_button(start_button, true)
     start_button.pressed.connect(_start_game)
+
     var continue_button := Button.new()
     continue_button.text = "ادامه بازی"
-    continue_button.custom_minimum_size = Vector2(300, 66)
-    continue_button.add_theme_font_size_override("font_size", 23)
+    continue_button.custom_minimum_size = Vector2(250, 52)
+    continue_button.add_theme_font_size_override("font_size", 20)
     buttons.add_child(continue_button)
     _style_menu_button(continue_button)
     continue_button.pressed.connect(_start_game)
+
     var settings_button := Button.new()
     settings_button.text = "تنظیمات"
-    settings_button.custom_minimum_size = Vector2(300, 66)
-    settings_button.add_theme_font_size_override("font_size", 23)
+    settings_button.custom_minimum_size = Vector2(250, 52)
+    settings_button.add_theme_font_size_override("font_size", 20)
     buttons.add_child(settings_button)
     _style_menu_button(settings_button)
     settings_button.pressed.connect(_show_menu_settings)
+
     var exit_button := Button.new()
     exit_button.text = "خروج"
-    exit_button.custom_minimum_size = Vector2(300, 66)
-    exit_button.add_theme_font_size_override("font_size", 23)
+    exit_button.custom_minimum_size = Vector2(250, 52)
+    exit_button.add_theme_font_size_override("font_size", 20)
     buttons.add_child(exit_button)
     _style_menu_button(exit_button)
     exit_button.pressed.connect(_exit_game)
-    var footer := Label.new()
-    footer.text = "نسخه آزمایشی | گرافیک بهینه برای موبایل"
-    footer.position = Vector2(18, 555)
-    footer.size = Vector2(350, 28)
-    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    footer.add_theme_font_size_override("font_size", 13)
-    panel.add_child(footer)
+
+    var panel_footer := Label.new()
+    panel_footer.text = "نسخه موبایل | کنترل لمسی"
+    panel_footer.position = Vector2(12, 448)
+    panel_footer.size = Vector2(276, 24)
+    panel_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    panel_footer.add_theme_font_size_override("font_size", 13)
+    panel_footer.add_theme_color_override("font_color", Color(0.65, 0.73, 0.70))
+    panel.add_child(panel_footer)
+
+    var showcase := Panel.new()
+    showcase.position = Vector2(350, 48)
+    showcase.size = Vector2(580, 444)
+    var show_style := StyleBoxFlat.new()
+    show_style.bg_color = Color(0.035, 0.055, 0.065, 0.88)
+    show_style.border_color = Color(0.72, 0.58, 0.34, 0.9)
+    show_style.set_border_width_all(1)
+    show_style.set_corner_radius_all(18)
+    showcase.add_theme_stylebox_override("panel", show_style)
+    root.add_child(showcase)
+
+    var welcome := Label.new()
+    welcome.text = "به زندگی خودت خوش آمدی!"
+    welcome.position = Vector2(25, 34)
+    welcome.size = Vector2(530, 55)
+    welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    welcome.add_theme_font_size_override("font_size", 29)
+    welcome.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+    showcase.add_child(welcome)
+
+    var description := Label.new()
+    description.text = "ماشینت را راه بینداز، در روستا و شهر بگرد،\\nکار کن و با آدم‌های عجیب‌وغریب آشنا شو!"
+    description.position = Vector2(30, 112)
+    description.size = Vector2(520, 82)
+    description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    description.add_theme_font_size_override("font_size", 21)
+    description.add_theme_color_override("font_color", Color(0.91, 0.93, 0.91))
+    showcase.add_child(description)
+
+    var features := VBoxContainer.new()
+    features.position = Vector2(76, 226)
+    features.size = Vector2(428, 142)
+    features.add_theme_constant_override("separation", 12)
+    showcase.add_child(features)
+    for feature_text in ["🚗  رانندگی و تعمیر ماشین", "🌲  کار، پول درآوردن و گشت‌وگذار", "😂  اتفاق‌های داستانی و طنز"]:
+        var feature := Label.new()
+        feature.text = feature_text
+        feature.custom_minimum_size = Vector2(428, 38)
+        feature.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        feature.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+        feature.add_theme_font_size_override("font_size", 18)
+        feature.add_theme_color_override("font_color", Color(0.88, 0.90, 0.85))
+        features.add_child(feature)
+
+    var note := Label.new()
+    note.text = "گرافیک بهینه‌شده برای گوشی‌های اندرویدی"
+    note.position = Vector2(30, 398)
+    note.size = Vector2(520, 25)
+    note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    note.add_theme_font_size_override("font_size", 14)
+    note.add_theme_color_override("font_color", Color(0.66, 0.75, 0.70))
+    showcase.add_child(note)
 
 func _start_game() -> void:
     game_started = true
