@@ -969,6 +969,8 @@ func _make_town_people() -> void:
     _make_person("ShopCustomer", Vector3(20.0, 0.0, -1.0), Color(0.22, 0.38, 0.72), Color(0.16, 0.18, 0.22), Color(0.76, 0.55, 0.40), Color(0.12, 0.075, 0.045))
     _make_person("VillageResident", Vector3(8.0, 0.0, 15.0), Color(0.58, 0.25, 0.16), Color(0.25, 0.22, 0.18), Color(0.86, 0.66, 0.50), Color(0.28, 0.16, 0.08))
     _make_person("CityResident", Vector3(43.0, 0.0, 17.0), Color(0.20, 0.48, 0.34), Color(0.12, 0.16, 0.20), Color(0.66, 0.46, 0.34), Color(0.06, 0.045, 0.035))
+    _make_person("FarmWorker", Vector3(13.0, 0.0, 19.0), Color(0.72, 0.30, 0.12), Color(0.18, 0.22, 0.24), Color(0.72, 0.50, 0.34), Color(0.16, 0.10, 0.06))
+    _make_person("TownShopper", Vector3(35.0, 0.0, 8.0), Color(0.48, 0.22, 0.52), Color(0.22, 0.24, 0.32), Color(0.88, 0.68, 0.52), Color(0.20, 0.12, 0.08))
 
 func _make_person(person_name: String, person_position: Vector3, shirt_color: Color, pants_color: Color, skin_color: Color, hair_color: Color) -> void:
     var person := Node3D.new()
@@ -1117,6 +1119,26 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
         hat_top.position = Vector3(0, 2.24, 0)
         hat_top.material_override = hair_mat
         person.add_child(hat_top)
+    elif person_name == "FarmWorker":
+        # A high-visibility farm jacket, reflective bands and a practical cap.
+        _detail_box(person, Vector3(0.50, 0.64, 0.07), Vector3(0.0, 1.12, -0.255), Color(0.92, 0.40, 0.08))
+        _detail_box(person, Vector3(0.52, 0.065, 0.035), Vector3(0.0, 1.22, -0.30), Color(0.92, 0.82, 0.42))
+        _detail_box(person, Vector3(0.52, 0.065, 0.035), Vector3(0.0, 0.98, -0.30), Color(0.92, 0.82, 0.42))
+        var work_cap := MeshInstance3D.new()
+        var work_cap_mesh := CylinderMesh.new()
+        work_cap_mesh.top_radius = 0.18
+        work_cap_mesh.bottom_radius = 0.23
+        work_cap_mesh.height = 0.13
+        work_cap.mesh = work_cap_mesh
+        work_cap.position = Vector3(0, 2.13, 0)
+        work_cap.material_override = shirt_mat
+        person.add_child(work_cap)
+    elif person_name == "TownShopper":
+        # Purple cardigan, pale collar and a small cross-body bag.
+        _detail_box(person, Vector3(0.58, 0.72, 0.08), Vector3(0.0, 1.10, -0.25), Color(0.34, 0.14, 0.40))
+        _detail_box(person, Vector3(0.20, 0.18, 0.035), Vector3(0.0, 1.48, -0.30), Color(0.92, 0.86, 0.70))
+        _detail_box(person, Vector3(0.075, 0.62, 0.055), Vector3(0.19, 1.12, -0.33), Color(0.12, 0.10, 0.09))
+        _detail_box(person, Vector3(0.25, 0.26, 0.16), Vector3(0.34, 0.83, -0.02), Color(0.62, 0.40, 0.18))
     else:
         # City resident wears a dark coat with a bright tie and shoulder bag.
         _detail_box(person, Vector3(0.58, 0.78, 0.10), Vector3(0.0, 1.10, -0.235), Color(0.10, 0.20, 0.19))
