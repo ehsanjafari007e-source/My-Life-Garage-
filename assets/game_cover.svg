@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1978b9"/><stop offset=".62" stop-color="#a9d7df"/><stop offset="1" stop-color="#f5d69a"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#668c46"/><stop offset="1" stop-color="#253e2c"/></linearGradient>
+ <linearGradient id="garage" x2="0" y2="1"><stop stop-color="#697780"/><stop offset="1" stop-color="#26323a"/></linearGradient>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6c58"/><stop offset=".45" stop-color="#d8201c"/><stop offset="1" stop-color="#710b12"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a8d9e8"/><stop offset="1" stop-color="#203c51"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#596168"/><stop offset="1" stop-color="#20252b"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="1280" height="720" fill="url(#sky)"/>
+<circle cx="1030" cy="135" r="72" fill="#ffe7a0" opacity=".9"/>
+<path d="M0 390 Q170 270 330 370 T650 355 T980 365 T1280 320 V720 H0Z" fill="#6e9b65"/>
+<path d="M0 455 Q200 350 390 440 T780 420 T1280 405 V720 H0Z" fill="#3f7047"/>
+<rect y="500" width="1280" height="220" fill="url(#ground)"/>
+<!-- workshop -->
+<path d="M660 290 L910 170 L1165 290 V555 H660Z" fill="url(#garage)" stroke="#17232b" stroke-width="9"/>
+<path d="M625 300 L910 150 L1195 300" fill="none" stroke="#b74a32" stroke-width="28" stroke-linejoin="round"/>
+<rect x="745" y="335" width="310" height="220" rx="5" fill="#111a20" stroke="#9aa7a8" stroke-width="10"/>
+<rect x="765" y="355" width="270" height="200" fill="#27343b"/>
+<path d="M780 520 L780 390 L1020 390 L1020 520" fill="none" stroke="#64747a" stroke-width="8"/>
+<rect x="815" y="265" width="190" height="48" rx="8" fill="#e8e6d7"/>
+<text x="910" y="298" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#26333a">GARAGE</text>
+<!-- trees -->
+<g fill="#214d35"><circle cx="110" cy="390" r="85"/><circle cx="180" cy="370" r="66"/><circle cx="1190" cy="400" r="88"/><circle cx="1080" cy="390" r="65"/></g>
+<g fill="#6c4a2d"><rect x="145" y="400" width="22" height="125"/><rect x="1155" y="420" width="25" height="120"/></g>
+<!-- driveway -->
+<path d="M500 720 L710 555 H1110 L1280 720Z" fill="url(#road)"/>
+<path d="M760 720 L870 570" stroke="#e7d7a2" stroke-width="8" stroke-dasharray="28 24" opacity=".8"/>
+<!-- shadow and car -->
+<ellipse cx="540" cy="615" rx="330" ry="42" fill="#101820" opacity=".6" filter="url(#shadow)"/>
+<path d="M230 540 Q260 500 345 482 L440 410 Q480 378 570 378 H700 Q765 385 815 450 L865 490 Q905 510 915 555 L900 590 H225Z" fill="url(#red)" stroke="#5b1015" stroke-width="8"/>
+<path d="M390 475 L475 405 Q500 390 570 390 H680 Q735 395 780 468Z" fill="url(#glass)" stroke="#171f28" stroke-width="10"/>
+<path d="M585 394 L585 470 M690 397 L750 470" stroke="#25343c" stroke-width="10"/>
+<path d="M250 540 Q370 510 480 510 H840" fill="none" stroke="#ff9c83" stroke-width="7" opacity=".75"/>
+<path d="M260 550 H890 L865 590 H250Z" fill="#7a1118"/>
+<rect x="285" y="515" width="55" height="25" rx="10" fill="#f9e6b0"/>
+<rect x="825" y="515" width="48" height="25" rx="10" fill="#f9e6b0"/>
+<rect x="520" y="535" width="110" height="32" rx="5" fill="#f3f1e5"/>
+<text x="575" y="558" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#1e2c33">MLG</text>
+<g fill="#111820" stroke="#aeb7ba" stroke-width="10"><circle cx="370" cy="585" r="62"/><circle cx="770" cy="585" r="62"/></g>
+<g fill="#c6cdd0" stroke="#5a6469" stroke-width="5"><circle cx="370" cy="585" r="28"/><circle cx="770" cy="585" r="28"/></g>
+<g stroke="#626d72" stroke-width="5"><path d="M370 558 V612 M343 585 H397 M770 558 V612 M743 585 H797"/></g>
+<!-- title plate -->
+<rect x="48" y="45" width="480" height="125" rx="22" fill="#101c27" opacity=".78" stroke="#e7b64f" stroke-width="4"/>
+<text x="78" y="103" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#fff4d2">MY LIFE</text>
+<text x="78" y="151" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#ffbf37">GARAGE</text>
+<text x="53" y="210" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#ffffff" opacity=".95">DRIVE • REPAIR • LIVE YOUR STORY</text>
+</svg>
