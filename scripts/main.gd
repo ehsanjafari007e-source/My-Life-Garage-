@@ -483,6 +483,20 @@ func _make_home_interior() -> void:
     _detail_box(self, Vector3(1.35, 1.65, 0.55), Vector3(-11.1, 1.2, 8.3), Color(0.32, 0.20, 0.13))
     _detail_box(self, Vector3(1.4, 0.10, 0.12), Vector3(-11.1, 1.75, 8.0), Color(0.52, 0.34, 0.20))
     _detail_box(self, Vector3(3.2, 0.035, 2.2), Vector3(-16.0, 0.39, 8.2), Color(0.42, 0.16, 0.10))
+    # Extra lived-in details: kitchen, storage, seating and wall decorations.
+    _detail_box(self, Vector3(1.15, 2.15, 0.95), Vector3(-11.0, 1.38, 6.0), Color(0.68, 0.70, 0.66), 0.48)
+    _detail_box(self, Vector3(1.18, 0.12, 0.98), Vector3(-11.0, 2.50, 6.0), Color(0.78, 0.78, 0.72), 0.35)
+    _detail_box(self, Vector3(1.8, 0.18, 0.85), Vector3(-13.0, 1.05, 9.5), Color(0.30, 0.18, 0.12))
+    _detail_box(self, Vector3(1.8, 0.62, 0.22), Vector3(-13.0, 1.42, 9.83), Color(0.48, 0.25, 0.17))
+    for x in [-13.65, -12.35]:
+        _detail_box(self, Vector3(0.14, 0.62, 0.72), Vector3(x, 0.72, 9.5), Color(0.25, 0.14, 0.09))
+    _detail_box(self, Vector3(2.0, 0.12, 0.35), Vector3(-15.0, 2.55, 2.35), Color(0.30, 0.18, 0.11))
+    for x in [-15.75, -15.0, -14.25]:
+        _detail_box(self, Vector3(0.48, 0.42, 0.22), Vector3(x, 2.82, 2.35), Color(0.55, 0.34, 0.18))
+    _detail_box(self, Vector3(0.9, 0.12, 0.08), Vector3(-12.3, 2.75, 8.7), Color(0.35, 0.22, 0.14))
+    _detail_box(self, Vector3(0.72, 0.52, 0.10), Vector3(-12.3, 3.05, 8.7), Color(0.18, 0.34, 0.42))
+    _detail_box(self, Vector3(0.12, 0.12, 0.12), Vector3(-12.3, 3.05, 8.62), Color(0.82, 0.68, 0.35))
+    _detail_box(self, Vector3(0.55, 0.08, 0.35), Vector3(-14.7, 1.15, 5.0), Color(0.62, 0.18, 0.12))
     var ceiling_lamp := OmniLight3D.new()
     ceiling_lamp.position = Vector3(-16.0, 5.25, 7.0)
     ceiling_lamp.light_color = Color(1.0, 0.82, 0.58)
