@@ -88,7 +88,7 @@ func _make_wheels() -> void:
     for x in [-1.12, 1.12]:
         for z in [-1.28, 1.28]:
             var wheel := Node3D.new()
-            wheel.position = Vector3(x, 0.55, z)
+            wheel.position = Vector3(x, 0.38, z)
             var tire := MeshInstance3D.new()
             var cylinder := CylinderMesh.new()
             cylinder.top_radius = 0.43
