@@ -31,6 +31,12 @@ func _unhandled_input(event: InputEvent) -> void:
         _interact()
     if event.is_action_pressed("drive"):
         _toggle_car()
+    if active_car != null and event.is_action_pressed("engine_toggle"):
+        active_car.toggle_engine()
+    if active_car != null and event.is_action_pressed("gear_up"):
+        active_car.shift_gear(1)
+    if active_car != null and event.is_action_pressed("gear_down"):
+        active_car.shift_gear(-1)
 
 func apply_touch_look(delta: Vector2) -> void:
     rotate_y(-delta.x * look_sensitivity)
