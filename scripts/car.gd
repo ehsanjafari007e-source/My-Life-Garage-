@@ -19,6 +19,7 @@ func _ready() -> void:
     _make_exterior_details()
     _make_extra_details()
     _make_interior()
+    _make_finish_details()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -279,6 +280,90 @@ func _make_interior() -> void:
         seat.position = Vector3(x, 1.12, 0.52)
         seat.material_override = seat_mat
         add_child(seat)
+
+
+func _make_finish_details() -> void:
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color(0.10, 0.20, 0.25, 0.78)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.roughness = 0.16
+    glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var trim := _material(Color(0.12, 0.13, 0.14), 0.25)
+    var chrome := _material(Color(0.68, 0.70, 0.72), 0.82)
+    var body_red := _material(Color(0.62, 0.08, 0.055), 0.25)
+
+    # Side windows and narrow pillars make the cabin read as a real sedan.
+    for side in [-1.0, 1.0]:
+        for z in [-0.36, 0.53]:
+            var side_window := MeshInstance3D.new()
+            var window_mesh := BoxMesh.new()
+            window_mesh.size = Vector3(0.035, 0.43, 0.72)
+            side_window.mesh = window_mesh
+            side_window.position = Vector3(side * 0.835, 1.57, z)
+            side_window.material_override = glass
+            add_child(side_window)
+        for z in [-0.78, 0.02, 0.98]:
+            var pillar := MeshInstance3D.new()
+            var pillar_mesh := BoxMesh.new()
+            pillar_mesh.size = Vector3(0.075, 0.66, 0.09)
+            pillar.mesh = pillar_mesh
+            pillar.position = Vector3(side * 0.84, 1.55, z)
+            pillar.material_override = trim
+            add_child(pillar)
+
+    # Horizontal grille bars, badge and windshield wipers.
+    for y in [0.76, 0.84, 0.92]:
+        var bar := MeshInstance3D.new()
+        var bar_mesh := BoxMesh.new()
+        bar_mesh.size = Vector3(0.72, 0.025, 0.035)
+        bar.mesh = bar_mesh
+        bar.position = Vector3(0, y, -2.105)
+        bar.material_override = chrome
+        add_child(bar)
+    var badge := MeshInstance3D.new()
+    var badge_mesh := SphereMesh.new()
+    badge_mesh.radius = 0.075
+    badge_mesh.height = 0.045
+    badge.mesh = badge_mesh
+    badge.position = Vector3(0, 0.84, -2.13)
+    badge.material_override = chrome
+    add_child(badge)
+    for x in [-0.43, 0.43]:
+        var wiper := MeshInstance3D.new()
+        var wiper_mesh := BoxMesh.new()
+        wiper_mesh.size = Vector3(0.035, 0.025, 0.58)
+        wiper.mesh = wiper_mesh
+        wiper.position = Vector3(x, 1.34, -0.88)
+        wiper.rotation.x = deg_to_rad(-12.0)
+        wiper.material_override = trim
+        add_child(wiper)
+
+    # Subtle red wheel-arch lips and side indicator details.
+    for side in [-1.0, 1.0]:
+        for z in [-1.28, 1.28]:
+            var arch := MeshInstance3D.new()
+            var arch_mesh := BoxMesh.new()
+            arch_mesh.size = Vector3(0.055, 0.12, 1.02)
+            arch.mesh = arch_mesh
+            arch.position = Vector3(side * 1.075, 0.64, z)
+            arch.material_override = body_red
+            add_child(arch)
+        var side_marker := MeshInstance3D.new()
+        var marker_mesh := BoxMesh.new()
+        marker_mesh.size = Vector3(0.045, 0.09, 0.20)
+        side_marker.mesh = marker_mesh
+        side_marker.position = Vector3(side * 1.105, 0.98, -1.0)
+        side_marker.material_override = _material(Color(1.0, 0.58, 0.12))
+        add_child(side_marker)
+
+    # Small rear-view mirror inside the cabin.
+    var rear_mirror := MeshInstance3D.new()
+    var mirror_mesh := BoxMesh.new()
+    mirror_mesh.size = Vector3(0.32, 0.10, 0.07)
+    rear_mirror.mesh = mirror_mesh
+    rear_mirror.position = Vector3(0, 1.78, -0.72)
+    rear_mirror.material_override = chrome
+    add_child(rear_mirror)
 
 func enter_driver(camera: Camera3D) -> void:
     driving = true
