@@ -47,6 +47,9 @@ func _ready() -> void:
     _load_game()
     _refresh_hud()
     _make_main_menu()
+    player.set_physics_process(false)
+    for parked_car in get_tree().get_nodes_in_group("drivable_car"):
+        parked_car.set_physics_process(false)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -59,6 +62,8 @@ func _unhandled_input(event: InputEvent) -> void:
         load_game()
 
 func _process(delta: float) -> void:
+    if not game_started:
+        return
     if car_under_repair != null:
         if repair_timer > 0.0:
             repair_timer = maxf(0.0, repair_timer - delta)
@@ -168,6 +173,10 @@ func _make_main_menu() -> void:
 
 func _start_game() -> void:
     game_started = true
+    if player:
+        player.set_physics_process(true)
+    for parked_car in get_tree().get_nodes_in_group("drivable_car"):
+        parked_car.set_physics_process(true)
     if menu_layer:
         menu_layer.queue_free()
         menu_layer = null
