@@ -1042,13 +1042,13 @@ func _make_ui() -> void:
     layer.add_child(status_label)
 
     wallet_button = Button.new()
-    wallet_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-    wallet_button.offset_left = -205
-    wallet_button.offset_top = 12
-    wallet_button.offset_right = -18
-    wallet_button.offset_bottom = 58
-    wallet_button.text = "💰 کیف پول: %d" % money
-    wallet_button.add_theme_font_size_override("font_size", 19)
+    wallet_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+    wallet_button.offset_left = -142
+    wallet_button.offset_top = -22
+    wallet_button.offset_right = -10
+    wallet_button.offset_bottom = 22
+    wallet_button.text = "💰 %d" % money
+    wallet_button.add_theme_font_size_override("font_size", 17)
     _style_menu_button(wallet_button, true)
     wallet_button.pressed.connect(open_wallet)
     layer.add_child(wallet_button)
@@ -1108,7 +1108,7 @@ func _make_mobile_controls() -> void:
 
 func _refresh_hud() -> void:
     if wallet_button:
-        wallet_button.text = "💰 کیف پول: %d" % money
+        wallet_button.text = "💰 %d" % money
     if status_label:
         var fuel_text := "نامشخص"
         var cars := get_tree().get_nodes_in_group("drivable_car")
