@@ -40,6 +40,8 @@ var job_menu_layer: CanvasLayer
 var wallet_button: Button
 var wallet_layer: CanvasLayer
 var car_dealer_layer: CanvasLayer
+var pause_layer: CanvasLayer
+var pause_button: Button
 var active_job := ""
 var car_owned := true
 var job_last_day := {"delivery": -1, "taxi": -1, "repair": -1}
@@ -1055,6 +1057,15 @@ func _make_car(pos: Vector3) -> void:
 func _make_ui() -> void:
     var layer := CanvasLayer.new()
     add_child(layer)
+    pause_button = Button.new()
+    pause_button.text = "Ⅱ  توقف"
+    pause_button.position = Vector2(18, 54)
+    pause_button.size = Vector2(112, 42)
+    pause_button.add_theme_font_size_override("font_size", 17)
+    _style_menu_button(pause_button, true)
+    pause_button.pressed.connect(_toggle_pause_menu)
+    layer.add_child(pause_button)
+
     status_label = Label.new()
     status_label.position = Vector2(18, 14)
     status_label.add_theme_font_size_override("font_size", 21)
@@ -1151,6 +1162,155 @@ func _make_ui() -> void:
     interaction_label.visible = false
     layer.add_child(interaction_label)
     _refresh_hud()
+
+func _toggle_pause_menu() -> void:
+    if pause_layer != null:
+        _close_pause_menu()
+        return
+    get_tree().paused = true
+    pause_layer = CanvasLayer.new()
+    pause_layer.layer = 60
+    pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+    add_child(pause_layer)
+
+    var shade := ColorRect.new()
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shade.color = Color(0.0, 0.0, 0.0, 0.72)
+    shade.mouse_filter = Control.MOUSE_FILTER_STOP
+    pause_layer.add_child(shade)
+
+    var panel := Panel.new()
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.position = Vector2(-190, -220)
+    panel.size = Vector2(380, 440)
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.99)
+    panel_style.border_color = Color(0.92, 0.66, 0.20, 1.0)
+    panel_style.set_border_width_all(3)
+    panel_style.set_corner_radius_all(20)
+    panel.add_theme_stylebox_override("panel", panel_style)
+    pause_layer.add_child(panel)
+
+    var title := Label.new()
+    title.text = "بازی متوقف شد"
+    title.position = Vector2(20, 18)
+    title.size = Vector2(340, 52)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 28)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+    panel.add_child(title)
+
+    var resume := Button.new()
+    resume.text = "▶  ادامه بازی"
+    resume.position = Vector2(42, 88)
+    resume.size = Vector2(296, 56)
+    resume.add_theme_font_size_override("font_size", 21)
+    _style_menu_button(resume, true)
+    resume.pressed.connect(_close_pause_menu)
+    panel.add_child(resume)
+
+    var settings := Button.new()
+    settings.text = "⚙  تنظیمات"
+    settings.position = Vector2(42, 154)
+    settings.size = Vector2(296, 52)
+    settings.add_theme_font_size_override("font_size", 20)
+    _style_menu_button(settings)
+    settings.pressed.connect(_show_pause_settings)
+    panel.add_child(settings)
+
+    var save := Button.new()
+    save.text = "💾  ذخیره بازی"
+    save.position = Vector2(42, 216)
+    save.size = Vector2(296, 52)
+    save.add_theme_font_size_override("font_size", 20)
+    _style_menu_button(save)
+    save.pressed.connect(_save_from_pause)
+    panel.add_child(save)
+
+    var exit := Button.new()
+    exit.text = "⏻  خروج از بازی"
+    exit.position = Vector2(42, 278)
+    exit.size = Vector2(296, 52)
+    exit.add_theme_font_size_override("font_size", 20)
+    _style_menu_button(exit)
+    exit.pressed.connect(_exit_game)
+    panel.add_child(exit)
+
+    var hint := Label.new()
+    hint.text = "با دکمهٔ توقف، هر وقت خواستی برگرد."
+    hint.position = Vector2(22, 354)
+    hint.size = Vector2(336, 34)
+    hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hint.add_theme_font_size_override("font_size", 14)
+    hint.add_theme_color_override("font_color", Color(0.72, 0.78, 0.76))
+    panel.add_child(hint)
+
+
+func _close_pause_menu() -> void:
+    if pause_layer != null:
+        pause_layer.queue_free()
+        pause_layer = null
+    get_tree().paused = false
+
+
+func _save_from_pause() -> void:
+    save_game()
+    if pause_layer == null:
+        return
+    var notice := Label.new()
+    notice.text = "✓ بازی با موفقیت ذخیره شد"
+    notice.position = Vector2(20, 396)
+    notice.size = Vector2(340, 28)
+    notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    notice.add_theme_font_size_override("font_size", 16)
+    notice.add_theme_color_override("font_color", Color(0.55, 1.0, 0.62))
+    pause_layer.add_child(notice)
+
+
+func _show_pause_settings() -> void:
+    if pause_layer == null:
+        return
+    for child in pause_layer.get_children():
+        if child is Panel:
+            child.queue_free()
+    var panel := Panel.new()
+    panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+    panel.position = Vector2(-190, -180)
+    panel.size = Vector2(380, 360)
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.99)
+    panel_style.border_color = Color(0.92, 0.66, 0.20, 1.0)
+    panel_style.set_border_width_all(3)
+    panel_style.set_corner_radius_all(20)
+    panel.add_theme_stylebox_override("panel", panel_style)
+    pause_layer.add_child(panel)
+    var title := Label.new()
+    title.text = "تنظیمات بازی"
+    title.position = Vector2(20, 24)
+    title.size = Vector2(340, 48)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 26)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+    panel.add_child(title)
+    var info := Label.new()
+    info.text = "حالت نمایش: افقی\nکیفیت گرافیک: سبک و مناسب گوشی\nبرای روان‌تر شدن بازی، سایه‌های سنگین خاموش‌اند."
+    info.position = Vector2(28, 104)
+    info.size = Vector2(324, 128)
+    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    info.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    info.add_theme_font_size_override("font_size", 18)
+    info.add_theme_color_override("font_color", Color(0.9, 0.93, 0.9))
+    panel.add_child(info)
+    var back := Button.new()
+    back.text = "بازگشت"
+    back.position = Vector2(42, 260)
+    back.size = Vector2(296, 54)
+    back.add_theme_font_size_override("font_size", 20)
+    _style_menu_button(back, true)
+    back.pressed.connect(_toggle_pause_menu)
+    panel.add_child(back)
+
 
 func _make_mobile_controls() -> void:
     var controls := Control.new()
