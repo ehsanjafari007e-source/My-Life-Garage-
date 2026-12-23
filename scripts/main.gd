@@ -586,6 +586,7 @@ func _make_home_interior() -> void:
     for leg_x in [-12.8, -11.6]:
         for leg_z in [3.65, 4.35]:
             _detail_box(self, Vector3(0.12, 0.85, 0.12), Vector3(leg_x, 0.48, leg_z), Color(0.24, 0.14, 0.08))
+    _add_furniture_collision(Vector3(1.5, 0.95, 0.9), Vector3(-12.2, 0.92, 4.0))
     _detail_box(self, Vector3(1.35, 1.65, 0.55), Vector3(-11.1, 1.2, 8.3), Color(0.32, 0.20, 0.13))
     _detail_box(self, Vector3(1.4, 0.10, 0.12), Vector3(-11.1, 1.75, 8.0), Color(0.52, 0.34, 0.20))
     # Persian-style living-room carpet: a single base with a few flat decorative strips.

@@ -16,10 +16,12 @@ func _process(delta: float) -> void:
     position.z += travel_speed * direction * delta
     for wheel in wheel_nodes:
         wheel.rotate_x(travel_speed * direction * delta * 0.9)
-    if direction > 0.0 and position.z > end_z:
-        position.z = start_z
-    elif direction < 0.0 and position.z < start_z:
-        position.z = end_z
+    if direction > 0.0 and position.z >= end_z:
+        direction = -1.0
+        rotation.y = 0.0
+    elif direction < 0.0 and position.z <= start_z:
+        direction = 1.0
+        rotation.y = PI
 
 func _part(size: Vector3, pos: Vector3, color: Color) -> void:
     var mesh_instance := MeshInstance3D.new()
