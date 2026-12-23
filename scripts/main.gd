@@ -722,7 +722,6 @@ func _make_interactables() -> void:
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
-    _add_interactable("mechanic", Vector3(-24, 0, -7))
     _add_interactable("story", Vector3(8, 0, 15))
     _add_interactable("story", Vector3(20, 0, -1))
     _add_interactable("story", Vector3(35, 0, 8))
@@ -1000,7 +999,7 @@ func _update_interaction_hint() -> void:
     for point in get_tree().get_nodes_in_group("world_interactables"):
         var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
-        var limit := 2.4 if kind == "house_door" else 3.6
+        var limit := 2.4 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
         if distance < limit and distance < best:
             best = distance
             nearest_kind = kind
@@ -1401,7 +1400,7 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
 func _make_mechanic() -> void:
     var npc := Node3D.new()
     npc.name = "GarageMechanic"
-    npc.position = Vector3(-24, 0, -7)
+    npc.position = Vector3(-19, 0, -5)
     var body := MeshInstance3D.new()
     var body_mesh := CapsuleMesh.new()
     body_mesh.radius = 0.38
