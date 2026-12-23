@@ -6,7 +6,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -62,6 +62,15 @@ jobs:
           use_preset_export_path: true
           cache: true
           verbose: true
+
+      - name: Publish public APK release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" build/Android/MyLifeGarage.apk \\
+            --title "My Life Garage Android build ${GITHUB_RUN_NUMBER}" \\
+            --notes "Automatic Android APK build from commit ${GITHUB_SHA}."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
