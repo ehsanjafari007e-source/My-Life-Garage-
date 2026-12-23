@@ -170,7 +170,7 @@ func _make_main_menu() -> void:
     panel.add_child(title)
 
     var subtitle := Label.new()
-    subtitle.text = "زندگی روستایی، ماشین و ماجرا"
+    subtitle.text = "یه زندگی معمولی؟ عمراً! 😂"
     subtitle.position = Vector2(12, 116)
     subtitle.size = Vector2(276, 34)
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -217,7 +217,7 @@ func _make_main_menu() -> void:
     exit_button.pressed.connect(_exit_game)
 
     var panel_footer := Label.new()
-    panel_footer.text = "نسخه موبایل | کنترل لمسی"
+    panel_footer.text = "زندگی کن، خرابکاری کن، درستش کن!"
     panel_footer.position = Vector2(12, 448)
     panel_footer.size = Vector2(276, 24)
     panel_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -239,7 +239,7 @@ func _make_main_menu() -> void:
     root.add_child(showcase)
 
     var welcome := Label.new()
-    welcome.text = "به زندگی خودت خوش آمدی!"
+    welcome.text = "به دهکدهٔ دردسرها خوش اومدی!"
     welcome.position = Vector2(25, 34)
     welcome.size = Vector2(530, 55)
     welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -254,7 +254,7 @@ func _make_main_menu() -> void:
     showcase.add_child(accent_line)
 
     var description := Label.new()
-    description.text = "ماشینت را راه بینداز، در روستا و شهر بگرد،\nکار کن و با آدم‌های عجیب‌وغریب آشنا شو!"
+    description.text = "اینجا هر روز یه خرابکاری تازه‌ست!\nماشینت قهر می‌کنه، مرغت آچار می‌دزده و حاجی آچار\nقول می‌ده فقط این بار چیزی رو بدتر نکنه!"
     description.position = Vector2(30, 112)
     description.size = Vector2(520, 82)
     description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -267,7 +267,7 @@ func _make_main_menu() -> void:
     features.size = Vector2(428, 142)
     features.add_theme_constant_override("separation", 12)
     showcase.add_child(features)
-    for feature_text in ["🚗  رانندگی و تعمیر ماشین", "🌲  کار، پول درآوردن و گشت‌وگذار", "😂  اتفاق‌های داستانی و طنز"]:
+    for feature_text in ["🎬  داستان چندمرحله‌ای با شخصیت‌های بامزه", "🔧  ماجرای آچار گمشده و تعمیرگاه حاجی آچار", "🐔  دردسرهای روستا، کار و رانندگی"]:
         var feature := Label.new()
         feature.text = feature_text
         feature.custom_minimum_size = Vector2(428, 38)
@@ -278,7 +278,7 @@ func _make_main_menu() -> void:
         features.add_child(feature)
 
     var note := Label.new()
-    note.text = "نسخه روستایی | ماجراجویی و رانندگی"
+    note.text = "فصل اول: آچار گمشده و مرغِ خلافکار!"
 
     note.position = Vector2(30, 398)
     note.size = Vector2(520, 25)
@@ -741,30 +741,41 @@ func _make_story_points() -> void:
 func talk_to_mechanic() -> void:
     match story_step:
         0:
-            show_message("حاجی آچار: بالاخره پیدات شد! ماشینت رو دیدم؛ قیافه‌ش می‌گه سه ساله روغن ندیده. اول برو از همسایه یه آچار قرض بگیر. البته بهش نگو من فرستادمت؛ هنوز پول قبلیمو نداده!")
+            show_message("حاجی آچار: بالاخره صاحب ماشین پیداش شد! این ماشین انقدر خاک خورده که فکر کردم انبار سیب‌زمینیه. برو از همسایه آچار بگیر؛ فقط نگو من فرستادمت، هنوز بابت پنچرگیری دوچرخه‌ش طلبکارم!")
             story_step = 1
-        1:
-            show_message("حاجی آچار: آچار رو پیدا کردی؟ نه؟ پس چرا دست خالی اومدی؟ برو با همسایه حرف بزن، شاید این بار از گاوش کمک نگرفته باشه!")
         2:
-            show_message("حاجی آچار: آفرین! حالا بیا ماشین رو با هم بررسی کنیم. فقط اگه صدای عجیب داد، نترس؛ این صدای عادی ماشینای منه!")
+            show_message("حاجی آچار: آچار رو آوردی؟ عجب! پس هنوز امیدی به این روستا هست. حالا باید بفهمیم چرا ماشین روشن نمی‌شه. اول یه دور دورش بچرخ؛ شاید خودش خجالت کشید روشن شد!")
             story_step = 3
+        4:
+            show_message("حاجی آچار: خبر فوری! مرغ همسایه وارد تعمیرگاه شده و ادعا کرده مکانیک ارشدِ بخش تخم‌مرغه. فعلاً ازش دوری کن؛ مدرک فنی‌حرفه‌ای نداره!")
+            story_step = 5
+        6:
+            show_message("حاجی آچار: تبریک! ماشینت بالاخره یه صدایی داد. نمی‌دونم روشن شد یا عطسه کرد، ولی پیشرفته! برو به همسایه خبر بده.")
+            story_step = 7
+        8:
+            show_message("حاجی آچار: پروندهٔ آچار گمشده فعلاً بسته شد! حالا وقتشه پول دربیاری، ماشین رو سر و سامون بدی و مراقب باشی مرغ دوباره استخدام نشه. این تازه اول ماجراست!")
+            story_step = 9
         _:
-            show_message("حاجی آچار: فعلاً همین‌قدر کار داریم. اول برو یه پولی دربیار؛ ابزار مفت نیست، حتی اگه اسمش آچار باشه!")
+            show_message("حاجی آچار: فعلاً برو توی دهکده بگرد؛ هرکی رو ببینی یه دردسر تازه برات داره!")
 
 func talk_to_villager() -> void:
     match story_step:
         0:
-            show_message("همسایه: سلام! دنبال چی می‌گردی؟ آچار؟ من دادمش به مرغ که از تخم‌مرغ‌ها مراقبت کنه. مرغ هم الان خودش رو رئیس تعمیرگاه می‌دونه!")
+            show_message("همسایه: دنبال آچاری؟ دادمش به مرغ! از وقتی ماشینت بوق زده، مرغ فکر می‌کنه رانندهٔ تاکسیه و برای خودش ایستگاه زده.")
         1:
-            show_message("همسایه: آهان، حاجی آچار فرستادت؟ بفرما آچار! فقط قول بده دیگه ماشینتو کنار مرغ پارک نکنی. از وقتی بوق زدی، مرغ فکر می‌کنه تاکسیه!")
+            show_message("همسایه: حاجی آچار فرستادت؟ بفرما آچار! فقط مواظب باش، مرغ هنوز فکر می‌کنه این آچار مال اونه. دیروز باهاش درِ لونه رو باز کرد و کرایه گرفت!")
             story_step = 2
-        2:
-            show_message("همسایه: آچار رو بردی؟ خوبه! فقط اگه حاجی گفت من بدهکارشم، بگو اشتباه گرفته؛ من فقط به گاوش بدهکارم!")
         3:
-            show_message("همسایه: شنیدم ماشینت روشن شده! به‌به! حالا فقط باید یاد بگیری باهاش رانندگی کنی، نه اینکه مثل تراکتور وارد مغازه بشی!")
+            show_message("همسایه: ماشین روشن نشد؟ بهش قول دادی ببریش مسافرت؟ ماشین من فقط وقتی روشن می‌شه که بهش بگم بنزین گرون نشده!")
+            story_step = 4
+        5:
+            show_message("همسایه: مرغ رو دیدی؟ از امروز اسمش شده مهندس جوجه‌مکانیک! گفته اگه حقوقش رو با ذرت بدی، ماشینتو تعمیر می‌کنه.")
+            story_step = 6
+        7:
+            show_message("همسایه: صدای ماشین اومد تا اینجا! من فکر کردم زلزله‌ست، بعد دیدم فقط ماشین تو داره تلاش می‌کنه روشن شه. موفق باشی قهرمان!")
+            story_step = 8
         _:
-            story_step = 0
-            show_message("همسایه: داستان بعدی فردا! امروز باید برم به مرغ توضیح بدم که گواهینامه نداره.")
+            show_message("همسایه: برو سراغ حاجی آچار؛ من دیگه وسط دعوای تو و مرغ داوری نمی‌کنم!")
 
 func _add_interactable(kind: String, pos: Vector3) -> void:
     var point := Node3D.new()
