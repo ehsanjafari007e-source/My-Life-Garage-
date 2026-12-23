@@ -970,19 +970,45 @@ func _make_ui() -> void:
     status_label.position = Vector2(18, 14)
     status_label.add_theme_font_size_override("font_size", 21)
     layer.add_child(status_label)
+
+    var dialogue_panel := PanelContainer.new()
+    dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+    dialogue_panel.offset_left = 22
+    dialogue_panel.offset_right = -22
+    dialogue_panel.offset_top = -142
+    dialogue_panel.offset_bottom = -22
+    var dialogue_style := StyleBoxFlat.new()
+    dialogue_style.bg_color = Color(0.025, 0.035, 0.045, 0.91)
+    dialogue_style.border_color = Color(1.0, 0.68, 0.20, 0.95)
+    dialogue_style.set_border_width_all(2)
+    dialogue_style.set_corner_radius_all(12)
+    dialogue_style.content_margin_left = 16
+    dialogue_style.content_margin_right = 16
+    dialogue_style.content_margin_top = 10
+    dialogue_style.content_margin_bottom = 10
+    dialogue_panel.add_theme_stylebox_override("panel", dialogue_style)
+    dialogue_panel.visible = false
+    layer.add_child(dialogue_panel)
+
     help_label = Label.new()
-    help_label.position = Vector2(18, 72)
-    help_label.add_theme_font_size_override("font_size", 16)
-    help_label.text = "به خانه، فروشگاه و گاراژ برو. نزدیک آدم‌ها یا در بایست و دکمه تعامل را بزن."
-    layer.add_child(help_label)
+    help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    help_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    help_label.add_theme_font_size_override("font_size", 18)
+    help_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
+    help_label.custom_minimum_size = Vector2(0, 76)
+    dialogue_panel.add_child(help_label)
+    dialogue_panel.set_meta("dialogue_label", true)
+    set_meta("dialogue_panel", dialogue_panel)
+
     interaction_label = Label.new()
     interaction_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
     interaction_label.offset_left = 0
     interaction_label.offset_right = 0
-    interaction_label.offset_top = -76
-    interaction_label.offset_bottom = -24
+    interaction_label.offset_top = -174
+    interaction_label.offset_bottom = -148
     interaction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    interaction_label.add_theme_font_size_override("font_size", 20)
+    interaction_label.add_theme_font_size_override("font_size", 16)
     interaction_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
     interaction_label.visible = false
     layer.add_child(interaction_label)
@@ -1045,7 +1071,10 @@ func _update_interaction_hint() -> void:
 func show_message(message: String) -> void:
     if help_label:
         help_label.text = message
-        message_time = 3.5
+        var dialogue_panel = get_meta("dialogue_panel", null)
+        if dialogue_panel:
+            dialogue_panel.visible = true
+        message_time = 5.5
 
 func earn_money(amount: int) -> void:
     money += amount
