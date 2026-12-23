@@ -1708,6 +1708,7 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
     hair_mat.roughness = 0.95
 
     var torso := MeshInstance3D.new()
+    torso.name = "Torso"
     var torso_mesh := CapsuleMesh.new()
     torso_mesh.radius = 0.31
     torso_mesh.height = 0.88
@@ -1727,6 +1728,7 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
     person.add_child(neck)
 
     var head := MeshInstance3D.new()
+    head.name = "Head"
     var head_mesh := SphereMesh.new()
     head_mesh.radius = 0.255
     head_mesh.height = 0.52
@@ -1748,6 +1750,7 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
     eye_mat.albedo_color = Color(0.035, 0.025, 0.02)
     for side in [-1.0, 1.0]:
         var arm := MeshInstance3D.new()
+        arm.name = "ArmLeft" if side < 0.0 else "ArmRight"
         var arm_mesh := CapsuleMesh.new()
         arm_mesh.radius = 0.105
         arm_mesh.height = 0.70
@@ -1767,6 +1770,7 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
         person.add_child(hand)
 
         var leg := MeshInstance3D.new()
+        leg.name = "LegLeft" if side < 0.0 else "LegRight"
         var leg_mesh := CapsuleMesh.new()
         leg_mesh.radius = 0.14
         leg_mesh.height = 0.78
