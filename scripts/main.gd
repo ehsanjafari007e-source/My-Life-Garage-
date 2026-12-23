@@ -13,6 +13,11 @@ var interaction_label: Label
 var money := 120
 var day := 1
 var hunger := 100
+var thirst := 100
+var thirst_timer := 0.0
+var hunger_label: Label
+var thirst_label: Label
+var vehicle_status_label: Label
 var message_time := 0.0
 var world_clock := 8.0
 var weather_state := 0
@@ -104,10 +109,18 @@ func _process(delta: float) -> void:
         _refresh_hud()
     _update_daylight()
     hunger_timer += delta
+    thirst_timer += delta
     autosave_timer += delta
+    var needs_changed := false
     if hunger_timer >= 60.0:
         hunger = maxi(0, hunger - 1)
         hunger_timer = 0.0
+        needs_changed = true
+    if thirst_timer >= 45.0:
+        thirst = maxi(0, thirst - 1)
+        thirst_timer = 0.0
+        needs_changed = true
+    if needs_changed:
         _refresh_hud()
     if autosave_timer >= 30.0:
         save_game()
@@ -1044,14 +1057,51 @@ func _make_ui() -> void:
     wallet_button = Button.new()
     wallet_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
     wallet_button.offset_left = -142
-    wallet_button.offset_top = -22
+    wallet_button.offset_top = -112
     wallet_button.offset_right = -10
-    wallet_button.offset_bottom = 22
+    wallet_button.offset_bottom = -72
     wallet_button.text = "💰 %d" % money
     wallet_button.add_theme_font_size_override("font_size", 17)
     _style_menu_button(wallet_button, true)
     wallet_button.pressed.connect(open_wallet)
     layer.add_child(wallet_button)
+
+    hunger_label = Label.new()
+    hunger_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+    hunger_label.offset_left = -142
+    hunger_label.offset_top = -64
+    hunger_label.offset_right = -10
+    hunger_label.offset_bottom = -28
+    hunger_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    hunger_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    hunger_label.add_theme_font_size_override("font_size", 16)
+    hunger_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.48))
+    layer.add_child(hunger_label)
+
+    thirst_label = Label.new()
+    thirst_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+    thirst_label.offset_left = -142
+    thirst_label.offset_top = -24
+    thirst_label.offset_right = -10
+    thirst_label.offset_bottom = 12
+    thirst_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    thirst_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    thirst_label.add_theme_font_size_override("font_size", 16)
+    thirst_label.add_theme_color_override("font_color", Color(0.52, 0.82, 1.0))
+    layer.add_child(thirst_label)
+
+    vehicle_status_label = Label.new()
+    vehicle_status_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+    vehicle_status_label.offset_left = -166
+    vehicle_status_label.offset_top = 18
+    vehicle_status_label.offset_right = -10
+    vehicle_status_label.offset_bottom = 66
+    vehicle_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    vehicle_status_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    vehicle_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    vehicle_status_label.add_theme_font_size_override("font_size", 15)
+    vehicle_status_label.add_theme_color_override("font_color", Color(0.72, 1.0, 0.76))
+    layer.add_child(vehicle_status_label)
 
     var dialogue_panel := PanelContainer.new()
     dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -1109,20 +1159,16 @@ func _make_mobile_controls() -> void:
 func _refresh_hud() -> void:
     if wallet_button:
         wallet_button.text = "💰 %d" % money
+    if hunger_label:
+        hunger_label.text = "🍔 %d%%" % hunger
+    if thirst_label:
+        thirst_label.text = "💧 %d%%" % thirst
+    if vehicle_status_label:
+        var active_car = player.active_car if player != null else null
+        vehicle_status_label.visible = active_car != null
+        if active_car != null:
+            vehicle_status_label.text = "⛽ %d%%\n🚗 %d%%" % [int(active_car.fuel), int(active_car.condition)]
     if status_label:
-        var fuel_text := "نامشخص"
-        var cars := get_tree().get_nodes_in_group("drivable_car")
-        if not cars.is_empty():
-            fuel_text = "%d%%" % int(cars[0].fuel)
-        var condition_text := "نامشخص" if cars.is_empty() else "%d%%" % int(cars[0].condition)
-        var drive_text := ""
-        if not cars.is_empty():
-            var current_car = cars[0]
-            var gear_name := "خلاص" if current_car.gear == 0 else ("عقب" if current_car.gear == -1 else str(current_car.gear))
-            drive_text = "   |   موتور: %s   |   دنده: %s" % ["روشن" if current_car.engine_running else "خاموش", gear_name]
-        var repair_text := ""
-        if car_under_repair != null:
-            repair_text = "   |   تعمیرگاه: %d ثانیه" % int(ceil(maxf(0.0, repair_timer))) if repair_timer > 0.0 else "   |   تعمیر تمام شد؛ با E تحویل بگیر"
         var job_text := ""
         match active_job:
             "delivery":
@@ -1131,7 +1177,7 @@ func _refresh_hud() -> void:
                 job_text = "   |   مأموریت: مسافرکشی"
             "repair":
                 job_text = "   |   مأموریت: مشتری تعمیرگاه"
-        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s%s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, drive_text, repair_text, job_text]
+        status_label.text = "روز: %d   |   ساعت: %02d:00%s" % [day, int(world_clock), job_text]
 
 func open_wallet() -> void:
     if wallet_layer != null:
@@ -1471,6 +1517,7 @@ func save_game() -> void:
     data.set_value("player", "money", money)
     data.set_value("player", "day", day)
     data.set_value("player", "hunger", hunger)
+    data.set_value("player", "thirst", thirst)
     data.set_value("jobs", "active_job", active_job)
     data.set_value("jobs", "last_day", job_last_day)
     data.set_value("car", "owned", car_owned)
@@ -1508,6 +1555,7 @@ func load_game() -> void:
     money = int(data.get_value("player", "money", money))
     day = int(data.get_value("player", "day", day))
     hunger = int(data.get_value("player", "hunger", hunger))
+    thirst = int(data.get_value("player", "thirst", thirst))
     active_job = str(data.get_value("jobs", "active_job", active_job))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
     _restore_car_state(data)
