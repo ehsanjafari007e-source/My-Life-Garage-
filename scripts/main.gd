@@ -1293,8 +1293,6 @@ func load_game() -> void:
     hunger = int(data.get_value("player", "hunger", hunger))
     active_job = str(data.get_value("jobs", "active_job", active_job))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
-    active_job = str(data.get_value("jobs", "active_job", active_job))
-    job_last_day = data.get_value("jobs", "last_day", job_last_day)
     var cars := get_tree().get_nodes_in_group("drivable_car")
     if not cars.is_empty():
         cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
@@ -1312,6 +1310,8 @@ func _load_game() -> void:
     money = int(data.get_value("player", "money", money))
     day = int(data.get_value("player", "day", day))
     hunger = int(data.get_value("player", "hunger", hunger))
+    active_job = str(data.get_value("jobs", "active_job", active_job))
+    job_last_day = data.get_value("jobs", "last_day", job_last_day)
     var cars := get_tree().get_nodes_in_group("drivable_car")
     if not cars.is_empty():
         cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
