@@ -60,12 +60,15 @@ func _physics_process(delta: float) -> void:
         velocity.z = move_toward(velocity.z, 0, SPEED)
     move_and_slide()
 
+func interact_now() -> void:
+    _interact()
+
 func _interact() -> void:
     var nearest: Node3D
-    var best := 2.8
+    var best := 3.6
     for point in get_tree().get_nodes_in_group("world_interactables"):
-        var distance := global_position.distance_to(point.global_position)
-        var limit := 1.9 if str(point.get_meta("kind", "")) == "house_door" else 2.8
+        var distance := Vector2(global_position.x, global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
+        var limit := 2.4 if str(point.get_meta("kind", "")) == "house_door" else 3.6
         if distance < limit and distance < best:
             best = distance
             nearest = point
