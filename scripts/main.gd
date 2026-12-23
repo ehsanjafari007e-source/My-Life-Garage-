@@ -133,13 +133,17 @@ func _finish_story() -> void:
     black_screen.mouse_filter = Control.MOUSE_FILTER_STOP
     ending_layer.add_child(black_screen)
     var credit := Label.new()
-    credit.text = "طراح کننده مهدی جعفری"
+    credit.text = "طراح کننده مهدی جعفری کرده ده"
     credit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     credit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     credit.add_theme_font_size_override("font_size", 30)
     credit.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
     black_screen.add_child(credit)
+    # Keep the ending card visible briefly, then return to the main menu.
+    await get_tree().create_timer(4.0).timeout
+    ending_layer.queue_free()
+    _make_main_menu()
 
 func _style_menu_button(button: Button, accent: bool = false) -> void:
     var normal := StyleBoxFlat.new()
@@ -322,6 +326,9 @@ func _make_main_menu() -> void:
     showcase.add_child(note)
 
 func _start_game() -> void:
+    story_elapsed = 0.0
+    story_step = 0
+    story_finished = false
     game_started = true
     if player:
         player.set_physics_process(true)
