@@ -87,7 +87,13 @@ func _interact() -> void:
         "city_home":
             root.rest_at_city_home()
         "work":
-            root.do_small_job()
+            root.open_job_board()
+        "job_delivery_drop":
+            root.complete_job("delivery")
+        "job_taxi_drop":
+            root.complete_job("taxi")
+        "job_repair_drop":
+            root.complete_job("repair")
         "weather":
             root.change_weather()
         "gas_station":

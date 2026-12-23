@@ -29,6 +29,9 @@ var story_elapsed := 0.0
 var story_finished := false
 var house_door: Node3D
 var house_door_open := false
+var job_menu_layer: CanvasLayer
+var active_job := ""
+var job_last_day := {"delivery": -1, "taxi": -1, "repair": -1}
 
 func _ready() -> void:
     _setup_input()
@@ -767,6 +770,9 @@ func _make_interactables() -> void:
     _add_interactable("city_home", Vector3(49, 0, 29))
     _add_interactable("shop", Vector3(49, 0, 8.0))
     _add_interactable("work", Vector3(2, 0, 18))
+    _add_interactable("job_delivery_drop", Vector3(20, 0, -4))
+    _add_interactable("job_taxi_drop", Vector3(55, 0, 28))
+    _add_interactable("job_repair_drop", Vector3(-24, 0, -5))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
     _add_interactable("story", Vector3(8, 0, 15))
@@ -1139,8 +1145,106 @@ func rest_at_city_home() -> void:
     _refresh_hud()
 
 func do_small_job() -> void:
-    money += 35
-    show_message("کار روزانه را انجام دادی و ۳۵ سکه گرفتی.")
+    open_job_board()
+
+func open_job_board() -> void:
+    if job_menu_layer != null:
+        job_menu_layer.queue_free()
+    job_menu_layer = CanvasLayer.new()
+    job_menu_layer.layer = 30
+    add_child(job_menu_layer)
+    var panel := Panel.new()
+    panel.position = Vector2(70, 55)
+    panel.size = Vector2(500, 410)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.035, 0.055, 0.065, 0.98)
+    style.border_color = Color(1.0, 0.68, 0.20, 1.0)
+    style.set_border_width_all(3)
+    style.set_corner_radius_all(18)
+    panel.add_theme_stylebox_override("panel", style)
+    job_menu_layer.add_child(panel)
+    var title := Label.new()
+    title.text = "تابلوی کارهای دهکده"
+    title.position = Vector2(20, 16)
+    title.size = Vector2(460, 48)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 26)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+    panel.add_child(title)
+    var info := Label.new()
+    info.text = "یک مأموریت انتخاب کن؛ مقصد را پیدا کن و دستمزد بگیر!"
+    info.position = Vector2(20, 65)
+    info.size = Vector2(460, 34)
+    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    info.add_theme_font_size_override("font_size", 16)
+    panel.add_child(info)
+    var jobs := [
+        ["تحویل بسته به مغازه‌دار  +۴۵ سکه", "delivery"],
+        ["مسافرکشی تا خانه شهر  +۶۰ سکه", "taxi"],
+        ["تعمیر ماشین مشتری  +۷۵ سکه", "repair"]
+    ]
+    var y := 115
+    for job in jobs:
+        var button := Button.new()
+        button.text = job[0]
+        button.position = Vector2(45, y)
+        button.size = Vector2(410, 58)
+        button.add_theme_font_size_override("font_size", 19)
+        panel.add_child(button)
+        var job_id: String = job[1]
+        button.pressed.connect(func(): start_job(job_id))
+        y += 72
+    var close_button := Button.new()
+    close_button.text = "بستن"
+    close_button.position = Vector2(155, 340)
+    close_button.size = Vector2(190, 48)
+    panel.add_child(close_button)
+    close_button.pressed.connect(close_job_board)
+
+func close_job_board() -> void:
+    if job_menu_layer != null:
+        job_menu_layer.queue_free()
+        job_menu_layer = null
+
+func start_job(job_id: String) -> void:
+    if not active_job.is_empty():
+        show_message("اول مأموریت فعلی را تمام کن؛ کارفرماها صف کشیده‌اند!")
+        return
+    if int(job_last_day.get(job_id, -1)) == day:
+        show_message("این مأموریت را امروز انجام داده‌ای. فردا دوباره سر بزن!")
+        return
+    active_job = job_id
+    close_job_board()
+    match job_id:
+        "delivery":
+            show_message("بسته را بردار و به مغازه‌دارِ نزدیک سوپرمارکت شهر تحویل بده. مراقب باش بسته را با ساندویچ اشتباه نگیری!")
+        "taxi":
+            show_message("مسافر منتظر است! به ایستگاه کنار خانه شهر برو و کرایه ۶۰ سکه‌ای را بگیر.")
+        "repair":
+            show_message("یک مشتری کنار تعمیرگاه منتظر است. برو پیش او تا ماشینش را تحویل بگیری؛ دستمزد ۷۵ سکه است.")
+    _refresh_hud()
+    save_game()
+
+func complete_job(job_id: String) -> void:
+    if active_job != job_id:
+        show_message("اینجا فعلاً کاری برای تحویل دادن نداری.")
+        return
+    var reward := 0
+    var result_text := ""
+    match job_id:
+        "delivery":
+            reward = 45
+            result_text = "بسته سالم رسید! مغازه‌دار گفت حتی پستچی اداره هم این‌قدر سریع نیست."
+        "taxi":
+            reward = 60
+            result_text = "مسافر رسید و ۶۰ سکه کرایه داد؛ فقط گفت دفعه بعد آرام‌تر از دست‌اندازها رد شو!"
+        "repair":
+            reward = 75
+            result_text = "ماشین مشتری را تحویل دادی و ۷۵ سکه گرفتی. حاجی آچار از حسادت آچار را قورت داد!"
+    money += reward
+    job_last_day[job_id] = day
+    active_job = ""
+    show_message(result_text)
     save_game()
     _refresh_hud()
 
@@ -1166,6 +1270,8 @@ func save_game() -> void:
     data.set_value("player", "money", money)
     data.set_value("player", "day", day)
     data.set_value("player", "hunger", hunger)
+    data.set_value("jobs", "active_job", active_job)
+    data.set_value("jobs", "last_day", job_last_day)
     var cars := get_tree().get_nodes_in_group("drivable_car")
     if not cars.is_empty():
         data.set_value("car", "fuel", cars[0].fuel)
@@ -1185,6 +1291,10 @@ func load_game() -> void:
     money = int(data.get_value("player", "money", money))
     day = int(data.get_value("player", "day", day))
     hunger = int(data.get_value("player", "hunger", hunger))
+    active_job = str(data.get_value("jobs", "active_job", active_job))
+    job_last_day = data.get_value("jobs", "last_day", job_last_day)
+    active_job = str(data.get_value("jobs", "active_job", active_job))
+    job_last_day = data.get_value("jobs", "last_day", job_last_day)
     var cars := get_tree().get_nodes_in_group("drivable_car")
     if not cars.is_empty():
         cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
