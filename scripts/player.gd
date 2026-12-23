@@ -6,6 +6,8 @@ var look_sensitivity := 0.0022
 var camera: Camera3D
 var pitch := 0.0
 var active_car: Node3D
+var camera_base_position := Vector3(0, 1.58, 0)
+var camera_bob_time := 0.0
 
 func _ready() -> void:
     var capsule := CollisionShape3D.new()
@@ -16,9 +18,20 @@ func _ready() -> void:
     capsule.position.y = 0.9
     add_child(capsule)
     camera = Camera3D.new()
-    camera.position = Vector3(0, 1.58, 0)
+    camera.position = camera_base_position
     camera.current = true
     add_child(camera)
+
+func _process(delta: float) -> void:
+    if camera == null or active_car != null:
+        return
+    var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+    if is_on_floor() and horizontal_speed > 0.35:
+        camera_bob_time += delta * clampf(horizontal_speed * 1.8, 3.0, 10.0)
+        camera.position = camera_base_position + Vector3(0.0, sin(camera_bob_time * 2.0) * 0.025, cos(camera_bob_time) * 0.012)
+    else:
+        camera_bob_time = 0.0
+        camera.position = camera.position.lerp(camera_base_position, minf(1.0, delta * 8.0))
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

@@ -1863,6 +1863,10 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
         _detail_box(person, Vector3(0.09, 0.42, 0.035), Vector3(0.0, 1.22, -0.30), Color(0.76, 0.25, 0.16))
         _detail_box(person, Vector3(0.24, 0.32, 0.16), Vector3(0.43, 0.91, 0.06), Color(0.48, 0.30, 0.12))
         _detail_box(person, Vector3(0.07, 0.42, 0.07), Vector3(0.35, 1.10, 0.02), Color(0.28, 0.17, 0.08))
+    var idle_animation := Node.new()
+    idle_animation.name = "IdleAnimation"
+    idle_animation.set_script(PERSON_ANIMATION_SCRIPT)
+    person.add_child(idle_animation)
     add_child(person)
 
 func _make_mechanic() -> void:
