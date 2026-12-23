@@ -100,6 +100,14 @@ func _interact() -> void:
 func toggle_drive_now() -> void:
     _toggle_car()
 
+func toggle_engine_now() -> void:
+    if active_car != null:
+        active_car.toggle_engine()
+
+func shift_gear_now(direction: int) -> void:
+    if active_car != null:
+        active_car.shift_gear(direction)
+
 func _toggle_car() -> void:
     if active_car != null:
         active_car.exit_driver(self)
