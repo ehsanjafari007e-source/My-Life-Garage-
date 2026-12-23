@@ -1,0 +1,127 @@
+extends CharacterBody3D
+
+const SPEED := 5.2
+const JUMP_VELOCITY := 4.2
+var look_sensitivity := 0.0022
+var camera: Camera3D
+var pitch := 0.0
+var active_car: Node3D
+
+func _ready() -> void:
+    var capsule := CollisionShape3D.new()
+    var shape := CapsuleShape3D.new()
+    shape.radius = 0.38
+    shape.height = 1.8
+    capsule.shape = shape
+    capsule.position.y = 0.9
+    add_child(capsule)
+    camera = Camera3D.new()
+    camera.position = Vector3(0, 1.58, 0)
+    camera.current = true
+    add_child(camera)
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+        apply_touch_look(event.relative)
+    if event.is_action_pressed("ui_cancel"):
+        Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+    if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+        Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+    if event.is_action_pressed("interact"):
+        _interact()
+    if event.is_action_pressed("drive"):
+        toggle_drive_now()
+    if active_car != null and event.is_action_pressed("engine_toggle"):
+        active_car.toggle_engine()
+    if active_car != null and event.is_action_pressed("gear_up"):
+        active_car.shift_gear(1)
+    if active_car != null and event.is_action_pressed("gear_down"):
+        active_car.shift_gear(-1)
+
+func apply_touch_look(delta: Vector2) -> void:
+    rotate_y(-delta.x * look_sensitivity)
+    pitch = clamp(pitch - delta.y * look_sensitivity, -1.35, 1.35)
+    camera.rotation.x = pitch
+
+func _physics_process(delta: float) -> void:
+    if active_car != null:
+        return
+    if not is_on_floor():
+        velocity.y -= 18.0 * delta
+    elif Input.is_action_just_pressed("jump"):
+        velocity.y = JUMP_VELOCITY
+    var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
+    if direction:
+        velocity.x = direction.x * SPEED
+        velocity.z = direction.z * SPEED
+    else:
+        velocity.x = move_toward(velocity.x, 0, SPEED)
+        velocity.z = move_toward(velocity.z, 0, SPEED)
+    move_and_slide()
+
+func interact_now() -> void:
+    _interact()
+
+func _interact() -> void:
+    var nearest: Node3D
+    var best := INF
+    for point in get_tree().get_nodes_in_group("world_interactables"):
+        var distance := Vector2(global_position.x, global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
+        var kind := str(point.get_meta("kind", ""))
+        var limit := 1.15 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
+        if distance < limit and distance < best:
+            best = distance
+            nearest = point
+    if nearest == null:
+        get_tree().current_scene.show_message("چیزی برای تعامل نزدیکت نیست.")
+        return
+    var root := get_tree().current_scene
+    match str(nearest.get_meta("kind", "")):
+        "shop":
+            root.buy_snack()
+        "home":
+            root.rest_at_home()
+        "house_door":
+            root.toggle_house_door()
+        "city_home":
+            root.rest_at_city_home()
+        "work":
+            root.do_small_job()
+        "weather":
+            root.change_weather()
+        "gas_station":
+            root.refuel_car()
+        "mechanic":
+            root.talk_to_mechanic()
+        "story":
+            root.talk_to_villager()
+
+func toggle_drive_now() -> void:
+    _toggle_car()
+
+func toggle_engine_now() -> void:
+    if active_car != null:
+        active_car.toggle_engine()
+
+func shift_gear_now(direction: int) -> void:
+    if active_car != null:
+        active_car.shift_gear(direction)
+
+func _toggle_car() -> void:
+    if active_car != null:
+        active_car.exit_driver(self)
+        active_car = null
+        camera.current = true
+        return
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    var nearest: Node3D
+    var best := 5.5
+    for car in cars:
+        var d := Vector2(global_position.x, global_position.z).distance_to(Vector2(car.global_position.x, car.global_position.z))
+        if d < best:
+            best = d
+            nearest = car
+    if nearest:
+        active_car = nearest
+        nearest.enter_driver(camera, self)
