@@ -1233,7 +1233,7 @@ func _toggle_pause_menu() -> void:
     exit.size = Vector2(296, 52)
     exit.add_theme_font_size_override("font_size", 20)
     _style_menu_button(exit)
-    exit.pressed.connect(_exit_game)
+    exit.pressed.connect(_save_and_exit_game)
     panel.add_child(exit)
 
     var hint := Label.new()
@@ -1244,6 +1244,20 @@ func _toggle_pause_menu() -> void:
     hint.add_theme_font_size_override("font_size", 14)
     hint.add_theme_color_override("font_color", Color(0.72, 0.78, 0.76))
     panel.add_child(hint)
+
+
+func _return_pause_menu() -> void:
+    if pause_layer != null:
+        pause_layer.queue_free()
+        pause_layer = null
+    get_tree().paused = false
+    _toggle_pause_menu()
+
+
+func _save_and_exit_game() -> void:
+    save_game()
+    get_tree().paused = false
+    get_tree().quit()
 
 
 func _close_pause_menu() -> void:
@@ -1308,7 +1322,7 @@ func _show_pause_settings() -> void:
     back.size = Vector2(296, 54)
     back.add_theme_font_size_override("font_size", 20)
     _style_menu_button(back, true)
-    back.pressed.connect(_toggle_pause_menu)
+    back.pressed.connect(_return_pause_menu)
     panel.add_child(back)
 
 
