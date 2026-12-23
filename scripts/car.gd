@@ -103,8 +103,8 @@ func _make_wheels() -> void:
 
             # Raised tread blocks around the tyre shoulder: lightweight low-poly detail.
             var tread_mat := _material(Color(0.018, 0.019, 0.021))
-            for tread_index in range(28):
-                var angle := TAU * float(tread_index) / 28.0
+            for tread_index in range(12):
+                var angle := TAU * float(tread_index) / 12.0
                 var tread := MeshInstance3D.new()
                 var tread_mesh := BoxMesh.new()
                 tread_mesh.size = Vector3(0.205, 0.075, 0.045)
