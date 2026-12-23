@@ -590,13 +590,13 @@ func _make_home_interior() -> void:
     _detail_box(self, Vector3(1.35, 1.65, 0.55), Vector3(-11.1, 1.2, 8.3), Color(0.32, 0.20, 0.13))
     _detail_box(self, Vector3(1.4, 0.10, 0.12), Vector3(-11.1, 1.75, 8.0), Color(0.52, 0.34, 0.20))
     # Persian-style living-room carpet: a single base with a few flat decorative strips.
-    _detail_box(self, Vector3(5.0, 0.035, 3.5), Vector3(-16.0, 0.39, 8.0), Color(0.42, 0.12, 0.10), 0.98)
-    _detail_box(self, Vector3(4.76, 0.012, 0.07), Vector3(-16.0, 0.414, 6.32), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(4.76, 0.012, 0.07), Vector3(-16.0, 0.414, 9.68), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(0.07, 0.012, 3.36), Vector3(-18.38, 0.414, 8.0), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(0.07, 0.012, 3.36), Vector3(-13.62, 0.414, 8.0), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(0.12, 0.014, 2.1), Vector3(-16.0, 0.416, 8.0), Color(0.90, 0.72, 0.42), 0.98)
-    _detail_box(self, Vector3(1.5, 0.014, 0.12), Vector3(-16.0, 0.416, 8.0), Color(0.90, 0.72, 0.42), 0.98)
+    _detail_box(self, Vector3(6.8, 0.035, 4.8), Vector3(-16.0, 0.39, 8.0), Color(0.42, 0.12, 0.10), 0.98)
+    _detail_box(self, Vector3(6.56, 0.012, 0.07), Vector3(-16.0, 0.414, 5.66), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(6.56, 0.012, 0.07), Vector3(-16.0, 0.414, 10.34), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.07, 0.012, 4.66), Vector3(-19.36, 0.414, 8.0), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.07, 0.012, 4.66), Vector3(-12.64, 0.414, 8.0), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.12, 0.014, 3.2), Vector3(-16.0, 0.416, 8.0), Color(0.90, 0.72, 0.42), 0.98)
+    _detail_box(self, Vector3(2.2, 0.014, 0.12), Vector3(-16.0, 0.416, 8.0), Color(0.90, 0.72, 0.42), 0.98)
     # Extra lived-in details: kitchen, storage, seating and wall decorations.
     _detail_box(self, Vector3(1.15, 2.15, 0.95), Vector3(-11.0, 1.38, 6.0), Color(0.68, 0.70, 0.66), 0.48)
     _detail_box(self, Vector3(1.18, 0.12, 0.98), Vector3(-11.0, 2.50, 6.0), Color(0.78, 0.78, 0.72), 0.35)
@@ -722,7 +722,7 @@ func _make_interactables() -> void:
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
-    _add_interactable("mechanic", Vector3(-29, 0, -5))
+    _add_interactable("mechanic", Vector3(-24, 0, -7))
     _add_interactable("story", Vector3(8, 0, 15))
     _add_interactable("story", Vector3(20, 0, -1))
     _add_interactable("story", Vector3(35, 0, 8))
@@ -996,11 +996,11 @@ func _update_interaction_hint() -> void:
     if interaction_label == null or player == null or not game_started:
         return
     var nearest_kind := ""
-    var best := 2.8
+    var best := 3.6
     for point in get_tree().get_nodes_in_group("world_interactables"):
-        var distance := player.global_position.distance_to(point.global_position)
+        var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
-        var limit := 1.9 if kind == "house_door" else 2.8
+        var limit := 2.4 if kind == "house_door" else 3.6
         if distance < limit and distance < best:
             best = distance
             nearest_kind = kind
@@ -1401,7 +1401,7 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
 func _make_mechanic() -> void:
     var npc := Node3D.new()
     npc.name = "GarageMechanic"
-    npc.position = Vector3(-29, 0, -5)
+    npc.position = Vector3(-24, 0, -7)
     var body := MeshInstance3D.new()
     var body_mesh := CapsuleMesh.new()
     body_mesh.radius = 0.38
