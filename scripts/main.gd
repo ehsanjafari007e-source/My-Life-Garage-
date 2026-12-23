@@ -855,6 +855,24 @@ func _add_interactable(kind: String, pos: Vector3) -> void:
     point.position = pos
     point.set_meta("kind", kind)
     point.add_to_group("world_interactables")
+    var marker_text := ""
+    match kind:
+        "job_delivery_drop":
+            marker_text = "تحویل بسته"
+        "job_taxi_drop":
+            marker_text = "ایستگاه مسافر"
+        "job_repair_drop":
+            marker_text = "مشتری تعمیرگاه"
+        "car_dealer":
+            marker_text = "نمایشگاه خودرو"
+    if not marker_text.is_empty():
+        var marker := Label3D.new()
+        marker.text = marker_text
+        marker.position = Vector3(0, 2.4, 0)
+        marker.font_size = 42
+        marker.pixel_size = 0.012
+        marker.modulate = Color(1.0, 0.82, 0.42)
+        point.add_child(marker)
     add_child(point)
 
 func _make_trees() -> void:
@@ -1089,7 +1107,15 @@ func _refresh_hud() -> void:
         var repair_text := ""
         if car_under_repair != null:
             repair_text = "   |   تعمیرگاه: %d ثانیه" % int(ceil(maxf(0.0, repair_timer))) if repair_timer > 0.0 else "   |   تعمیر تمام شد؛ با E تحویل بگیر"
-        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, drive_text, repair_text]
+        var job_text := ""
+        match active_job:
+            "delivery":
+                job_text = "   |   مأموریت: تحویل بسته"
+            "taxi":
+                job_text = "   |   مأموریت: مسافرکشی"
+            "repair":
+                job_text = "   |   مأموریت: مشتری تعمیرگاه"
+        status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s%s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, drive_text, repair_text, job_text]
 
 func _update_interaction_hint() -> void:
     if interaction_label == null or player == null or not game_started:
