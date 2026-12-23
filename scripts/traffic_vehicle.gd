@@ -1,8 +1,8 @@
 extends Node3D
 
 @export var travel_speed := 4.0
-@export var start_z := -48.0
-@export var end_z := 48.0
+@export var start_z := -96.0
+@export var end_z := 96.0
 @export var direction := 1.0
 
 var wheel_nodes: Array[Node3D] = []

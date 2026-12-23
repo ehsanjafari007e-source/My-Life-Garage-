@@ -9,6 +9,7 @@ const ANIMAL_SCRIPT = preload("res://scripts/animal.gd")
 var player: CharacterBody3D
 var status_label: Label
 var help_label: Label
+var interaction_label: Label
 var money := 120
 var day := 1
 var hunger := 100
@@ -102,6 +103,7 @@ func _process(delta: float) -> void:
         message_time -= delta
         if message_time <= 0.0:
             _refresh_hud()
+    _update_interaction_hint()
 
 
 
@@ -421,11 +423,11 @@ func _make_ground() -> void:
 
 func _make_road() -> void:
     # Gravel shoulders and thin road-edge markings add depth without heavy textures.
-    _box(self, Vector3(15.5, 0.08, 160), Vector3(0, -0.02, 0), Color(0.34, 0.32, 0.25))
-    _box(self, Vector3(12, 0.12, 160), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
+    _box(self, Vector3(15.5, 0.08, 200), Vector3(0, -0.02, 0), Color(0.34, 0.32, 0.25))
+    _box(self, Vector3(12, 0.12, 200), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
     for edge_x in [-5.65, 5.65]:
-        _box(self, Vector3(0.10, 0.035, 100), Vector3(edge_x, 0.105, 0), Color(0.78, 0.76, 0.65))
-    for z in range(-76, 82, 8):
+        _box(self, Vector3(0.10, 0.035, 180), Vector3(edge_x, 0.105, 0), Color(0.78, 0.76, 0.65))
+    for z in range(-96, 102, 8):
         _box(self, Vector3(0.22, 0.03, 3.2), Vector3(0, 0.1, z), Color(0.92, 0.88, 0.68))
 
 func _make_buildings() -> void:
@@ -438,11 +440,22 @@ func _make_buildings() -> void:
     _building(Vector3(49, 0, 23), Vector3(13, 6, 11), Color(0.68, 0.48, 0.34), "خانه شهر")
     _make_house_exterior(Vector3(-16, 0, 7), Vector3(12, 6, 10), Color(0.72, 0.55, 0.35), false)
     _make_house_exterior(Vector3(49, 0, 23), Vector3(13, 6, 11), Color(0.68, 0.48, 0.34), true)
+    _make_city_supermarket()
     _box(self, Vector3(2.0, 2.5, 0.16), Vector3(49, 1.25, 28.58), Color(0.20, 0.32, 0.48))
     _box(self, Vector3(1.6, 1.2, 0.12), Vector3(45.2, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(1.6, 1.2, 0.12), Vector3(52.8, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
     _make_garage_details()
+
+func _add_furniture_collision(size: Vector3, pos: Vector3) -> void:
+    var body := StaticBody3D.new()
+    body.position = pos
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = size
+    collision.shape = shape
+    body.add_child(collision)
+    add_child(body)
 
 func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roughness := 0.72, metallic := 0.0) -> MeshInstance3D:
     var item := MeshInstance3D.new()
@@ -568,6 +581,7 @@ func _make_home_interior() -> void:
     _detail_box(self, Vector3(2.65, 0.38, 3.65), Vector3(-19.0, 0.96, 4.2), Color(0.72, 0.66, 0.54))
     _detail_box(self, Vector3(2.45, 0.14, 2.1), Vector3(-19.0, 1.22, 4.75), Color(0.55, 0.12, 0.10))
     _detail_box(self, Vector3(1.0, 0.18, 0.72), Vector3(-19.0, 1.25, 2.72), Color(0.88, 0.82, 0.68))
+    _add_furniture_collision(Vector3(2.8, 1.0, 3.8), Vector3(-19.0, 0.72, 4.2))
     _detail_box(self, Vector3(1.5, 0.12, 0.9), Vector3(-12.2, 0.92, 4.0), Color(0.34, 0.20, 0.12))
     for leg_x in [-12.8, -11.6]:
         for leg_z in [3.65, 4.35]:
@@ -575,20 +589,22 @@ func _make_home_interior() -> void:
     _detail_box(self, Vector3(1.35, 1.65, 0.55), Vector3(-11.1, 1.2, 8.3), Color(0.32, 0.20, 0.13))
     _detail_box(self, Vector3(1.4, 0.10, 0.12), Vector3(-11.1, 1.75, 8.0), Color(0.52, 0.34, 0.20))
     # Persian-style living-room carpet: a single base with a few flat decorative strips.
-    _detail_box(self, Vector3(3.35, 0.035, 2.35), Vector3(-16.0, 0.39, 8.2), Color(0.42, 0.12, 0.10), 0.98)
-    _detail_box(self, Vector3(3.12, 0.012, 0.055), Vector3(-16.0, 0.414, 7.10), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(3.12, 0.012, 0.055), Vector3(-16.0, 0.414, 9.30), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(0.055, 0.012, 2.20), Vector3(-17.53, 0.414, 8.2), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(0.055, 0.012, 2.20), Vector3(-14.47, 0.414, 8.2), Color(0.88, 0.68, 0.34), 0.98)
-    _detail_box(self, Vector3(0.11, 0.014, 1.35), Vector3(-16.0, 0.416, 8.2), Color(0.90, 0.72, 0.42), 0.98)
-    _detail_box(self, Vector3(0.85, 0.014, 0.10), Vector3(-16.0, 0.416, 8.2), Color(0.90, 0.72, 0.42), 0.98)
+    _detail_box(self, Vector3(5.0, 0.035, 3.5), Vector3(-16.0, 0.39, 8.0), Color(0.42, 0.12, 0.10), 0.98)
+    _detail_box(self, Vector3(4.76, 0.012, 0.07), Vector3(-16.0, 0.414, 6.32), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(4.76, 0.012, 0.07), Vector3(-16.0, 0.414, 9.68), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.07, 0.012, 3.36), Vector3(-18.38, 0.414, 8.0), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.07, 0.012, 3.36), Vector3(-13.62, 0.414, 8.0), Color(0.88, 0.68, 0.34), 0.98)
+    _detail_box(self, Vector3(0.12, 0.014, 2.1), Vector3(-16.0, 0.416, 8.0), Color(0.90, 0.72, 0.42), 0.98)
+    _detail_box(self, Vector3(1.5, 0.014, 0.12), Vector3(-16.0, 0.416, 8.0), Color(0.90, 0.72, 0.42), 0.98)
     # Extra lived-in details: kitchen, storage, seating and wall decorations.
     _detail_box(self, Vector3(1.15, 2.15, 0.95), Vector3(-11.0, 1.38, 6.0), Color(0.68, 0.70, 0.66), 0.48)
     _detail_box(self, Vector3(1.18, 0.12, 0.98), Vector3(-11.0, 2.50, 6.0), Color(0.78, 0.78, 0.72), 0.35)
+    _add_furniture_collision(Vector3(1.15, 2.15, 0.95), Vector3(-11.0, 1.38, 6.0))
     _detail_box(self, Vector3(1.8, 0.18, 0.85), Vector3(-13.0, 1.05, 9.5), Color(0.30, 0.18, 0.12))
     _detail_box(self, Vector3(1.8, 0.62, 0.22), Vector3(-13.0, 1.42, 9.83), Color(0.48, 0.25, 0.17))
     for x in [-13.65, -12.35]:
         _detail_box(self, Vector3(0.14, 0.62, 0.72), Vector3(x, 0.72, 9.5), Color(0.25, 0.14, 0.09))
+    _add_furniture_collision(Vector3(1.8, 1.0, 0.85), Vector3(-13.0, 1.05, 9.5))
     _detail_box(self, Vector3(2.0, 0.12, 0.35), Vector3(-15.0, 2.55, 2.35), Color(0.30, 0.18, 0.11))
     for x in [-15.75, -15.0, -14.25]:
         _detail_box(self, Vector3(0.48, 0.42, 0.22), Vector3(x, 2.82, 2.35), Color(0.55, 0.34, 0.18))
@@ -701,6 +717,7 @@ func _make_interactables() -> void:
     _add_interactable("home", Vector3(-16, 0, 5.0))
     _add_interactable("house_door", Vector3(-16, 0, 12.2))
     _add_interactable("city_home", Vector3(49, 0, 29))
+    _add_interactable("shop", Vector3(49, 0, 8.0))
     _add_interactable("work", Vector3(2, 0, 18))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
@@ -908,8 +925,19 @@ func _make_ui() -> void:
     help_label = Label.new()
     help_label.position = Vector2(18, 72)
     help_label.add_theme_font_size_override("font_size", 16)
-    help_label.text = "به خانه، فروشگاه و گاراژ برو. پیست مسابقه در شرق روستا است."
+    help_label.text = "به خانه، فروشگاه و گاراژ برو. نزدیک آدم‌ها یا در بایست و دکمه تعامل را بزن."
     layer.add_child(help_label)
+    interaction_label = Label.new()
+    interaction_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+    interaction_label.offset_left = 0
+    interaction_label.offset_right = 0
+    interaction_label.offset_top = -76
+    interaction_label.offset_bottom = -24
+    interaction_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    interaction_label.add_theme_font_size_override("font_size", 20)
+    interaction_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+    interaction_label.visible = false
+    layer.add_child(interaction_label)
     _refresh_hud()
 
 func _make_mobile_controls() -> void:
@@ -938,6 +966,31 @@ func _refresh_hud() -> void:
         if car_under_repair != null:
             repair_text = "   |   تعمیرگاه: %d ثانیه" % int(ceil(maxf(0.0, repair_timer))) if repair_timer > 0.0 else "   |   تعمیر تمام شد؛ با E تحویل بگیر"
         status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, drive_text, repair_text]
+
+func _update_interaction_hint() -> void:
+    if interaction_label == null or player == null or not game_started:
+        return
+    var nearest_kind := ""
+    var best := 2.8
+    for point in get_tree().get_nodes_in_group("world_interactables"):
+        var distance := player.global_position.distance_to(point.global_position)
+        var kind := str(point.get_meta("kind", ""))
+        var limit := 1.9 if kind == "house_door" else 2.8
+        if distance < limit and distance < best:
+            best = distance
+            nearest_kind = kind
+    if nearest_kind.is_empty():
+        interaction_label.visible = false
+        return
+    var prompt := "برای تعامل دکمه E را بزن"
+    if nearest_kind == "story":
+        prompt = "برای صحبت با این شخص، دکمه تعامل را بزن (E)"
+    elif nearest_kind == "house_door":
+        prompt = "برای باز یا بسته کردن در، نزدیک‌تر شو و E بزن"
+    elif nearest_kind == "shop":
+        prompt = "برای خرید خوراکی، دکمه تعامل را بزن (E)"
+    interaction_label.text = prompt
+    interaction_label.visible = true
 
 func show_message(message: String) -> void:
     if help_label:
@@ -1036,6 +1089,33 @@ func _load_game() -> void:
     world_clock = float(data.get_value("world", "clock", world_clock))
     weather_state = int(data.get_value("world", "weather", weather_state))
 
+func _make_city_supermarket() -> void:
+    # Separate walk-in supermarket in the town district.
+    var center := Vector3(49.0, 0.0, 2.0)
+    var size := Vector3(12.0, 5.0, 10.0)
+    _box(self, Vector3(size.x, 0.28, size.z), center + Vector3(0, 0.14, 0), Color(0.34, 0.34, 0.31))
+    _box(self, Vector3(0.28, size.y, size.z), center + Vector3(-size.x * 0.5 + 0.14, size.y * 0.5, 0), Color(0.70, 0.72, 0.68))
+    _box(self, Vector3(0.28, size.y, size.z), center + Vector3(size.x * 0.5 - 0.14, size.y * 0.5, 0), Color(0.70, 0.72, 0.68))
+    _box(self, Vector3(size.x, size.y, 0.28), center + Vector3(0, size.y * 0.5, -size.z * 0.5 + 0.14), Color(0.70, 0.72, 0.68))
+    # Front wall split into two sections leaves a real entrance opening.
+    _box(self, Vector3(4.8, size.y, 0.28), center + Vector3(-3.6, size.y * 0.5, size.z * 0.5 - 0.14), Color(0.70, 0.72, 0.68))
+    _box(self, Vector3(4.8, size.y, 0.28), center + Vector3(3.6, size.y * 0.5, size.z * 0.5 - 0.14), Color(0.70, 0.72, 0.68))
+    _detail_box(self, Vector3(2.35, 3.0, 0.10), center + Vector3(0, 1.5, size.z * 0.5 + 0.06), Color(0.12, 0.32, 0.40), 0.22, 0.1)
+    _detail_box(self, Vector3(size.x + 0.8, 0.22, size.z + 0.8), center + Vector3(0, size.y + 0.12, 0), Color(0.16, 0.22, 0.25), 0.8)
+    _detail_box(self, Vector3(12.2, 0.34, 0.32), center + Vector3(0, 4.2, size.z * 0.5 + 0.28), Color(0.78, 0.12, 0.08), 0.75)
+    var sign := Label3D.new()
+    sign.text = "سوپرمارکت شهر"
+    sign.position = center + Vector3(0, 4.28, size.z * 0.5 + 0.48)
+    sign.font_size = 64
+    sign.pixel_size = 0.012
+    sign.modulate = Color(1.0, 0.9, 0.55)
+    add_child(sign)
+    # Interior shelves are visual-only to keep the narrow entrance clear.
+    for shelf_x in [45.0, 49.0, 53.0]:
+        _detail_box(self, Vector3(0.65, 1.8, 3.8), Vector3(shelf_x, 1.0, 1.2), Color(0.38, 0.25, 0.14))
+        for shelf_y in [0.55, 1.05, 1.55]:
+            _detail_box(self, Vector3(0.72, 0.08, 3.9), Vector3(shelf_x, shelf_y, 1.2), Color(0.72, 0.65, 0.48))
+
 func _make_traffic() -> void:
     var traffic_positions := [
         Vector3(-3.0, 0.0, -30.0),
@@ -1051,6 +1131,8 @@ func _make_traffic() -> void:
         # (roughly 22, 29 and 32 km/h), varied by vehicle type.
         var traffic_speeds := [8.5, 7.0, 6.0]
         vehicle.set("travel_speed", traffic_speeds[i])
+        vehicle.set("start_z", -96.0)
+        vehicle.set("end_z", 96.0)
         vehicle.set("direction", 1.0 if i % 2 == 0 else -1.0)
         add_child(vehicle)
 
