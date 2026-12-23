@@ -15,6 +15,7 @@ var day := 1
 var hunger := 100
 var thirst := 100
 var thirst_timer := 0.0
+var hud_refresh_timer := 0.0
 var hunger_label: Label
 var thirst_label: Label
 var vehicle_status_label: Label
@@ -87,6 +88,10 @@ func _process(delta: float) -> void:
     if not game_started:
         return
     story_elapsed += delta
+    hud_refresh_timer += delta
+    if hud_refresh_timer >= 0.35:
+        hud_refresh_timer = 0.0
+        _refresh_hud()
     if story_elapsed >= 1800.0 and story_step >= 15:
         _finish_story()
         return
