@@ -1437,10 +1437,7 @@ func _load_game() -> void:
     hunger = int(data.get_value("player", "hunger", hunger))
     active_job = str(data.get_value("jobs", "active_job", active_job))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
-    var cars := get_tree().get_nodes_in_group("drivable_car")
-    if not cars.is_empty():
-        cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
-        cars[0].condition = clampf(float(data.get_value("car", "condition", cars[0].condition)), 0.0, 100.0)
+    _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
     weather_state = int(data.get_value("world", "weather", weather_state))
 
