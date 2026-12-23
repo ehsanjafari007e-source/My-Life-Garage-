@@ -30,7 +30,7 @@ func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("interact"):
         _interact()
     if event.is_action_pressed("drive"):
-        _toggle_car()
+        toggle_drive_now()
     if active_car != null and event.is_action_pressed("engine_toggle"):
         active_car.toggle_engine()
     if active_car != null and event.is_action_pressed("gear_up"):
@@ -97,15 +97,18 @@ func _interact() -> void:
         "story":
             root.talk_to_villager()
 
+func toggle_drive_now() -> void:
+    _toggle_car()
+
 func _toggle_car() -> void:
     if active_car != null:
-        active_car.exit_driver()
+        active_car.exit_driver(self)
         active_car = null
         camera.current = true
         return
     var cars := get_tree().get_nodes_in_group("drivable_car")
     var nearest: Node3D
-    var best := 3.0
+    var best := 5.5
     for car in cars:
         var d := Vector2(global_position.x, global_position.z).distance_to(Vector2(car.global_position.x, car.global_position.z))
         if d < best:
@@ -113,4 +116,4 @@ func _toggle_car() -> void:
             nearest = car
     if nearest:
         active_car = nearest
-        nearest.enter_driver(camera)
+        nearest.enter_driver(camera, self)
