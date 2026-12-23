@@ -65,7 +65,7 @@ func interact_now() -> void:
 
 func _interact() -> void:
     var nearest: Node3D
-    var best := 3.6
+    var best := INF
     for point in get_tree().get_nodes_in_group("world_interactables"):
         var distance := Vector2(global_position.x, global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
