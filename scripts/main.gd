@@ -30,6 +30,8 @@ var story_finished := false
 var house_door: Node3D
 var house_door_open := false
 var job_menu_layer: CanvasLayer
+var wallet_button: Button
+var wallet_layer: CanvasLayer
 var car_dealer_layer: CanvasLayer
 var active_job := ""
 var car_owned := true
@@ -1039,6 +1041,18 @@ func _make_ui() -> void:
     status_label.add_theme_font_size_override("font_size", 21)
     layer.add_child(status_label)
 
+    wallet_button = Button.new()
+    wallet_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    wallet_button.offset_left = -205
+    wallet_button.offset_top = 12
+    wallet_button.offset_right = -18
+    wallet_button.offset_bottom = 58
+    wallet_button.text = "💰 کیف پول: %d" % money
+    wallet_button.add_theme_font_size_override("font_size", 19)
+    _style_menu_button(wallet_button, true)
+    wallet_button.pressed.connect(open_wallet)
+    layer.add_child(wallet_button)
+
     var dialogue_panel := PanelContainer.new()
     dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
     dialogue_panel.offset_left = 22
@@ -1093,6 +1107,8 @@ func _make_mobile_controls() -> void:
     overlay.add_child(controls)
 
 func _refresh_hud() -> void:
+    if wallet_button:
+        wallet_button.text = "💰 کیف پول: %d" % money
     if status_label:
         var fuel_text := "نامشخص"
         var cars := get_tree().get_nodes_in_group("drivable_car")
@@ -1116,6 +1132,79 @@ func _refresh_hud() -> void:
             "repair":
                 job_text = "   |   مأموریت: مشتری تعمیرگاه"
         status_label.text = "My Life Garage   |   پول: %d   |   روز: %d   |   ساعت: %02d:00   |   گرسنگی: %d%%   |   بنزین: %s   |   سلامت ماشین: %s%s%s%s" % [money, day, int(world_clock), hunger, fuel_text, condition_text, drive_text, repair_text, job_text]
+
+func open_wallet() -> void:
+    if wallet_layer != null:
+        wallet_layer.queue_free()
+    wallet_layer = CanvasLayer.new()
+    wallet_layer.layer = 35
+    add_child(wallet_layer)
+
+    var dim := ColorRect.new()
+    dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    dim.color = Color(0.0, 0.0, 0.0, 0.62)
+    dim.mouse_filter = Control.MOUSE_FILTER_STOP
+    wallet_layer.add_child(dim)
+
+    var panel := Panel.new()
+    panel.position = Vector2(265, 105)
+    panel.size = Vector2(430, 330)
+    var panel_style := StyleBoxFlat.new()
+    panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.99)
+    panel_style.border_color = Color(1.0, 0.70, 0.20, 1.0)
+    panel_style.set_border_width_all(3)
+    panel_style.set_corner_radius_all(20)
+    panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.5)
+    panel_style.shadow_size = 12
+    panel.add_theme_stylebox_override("panel", panel_style)
+    wallet_layer.add_child(panel)
+
+    var title := Label.new()
+    title.text = "کیف پول من"
+    title.position = Vector2(20, 18)
+    title.size = Vector2(390, 48)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 29)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.30))
+    panel.add_child(title)
+
+    var balance := Label.new()
+    balance.text = "موجودی فعلی:  %d  سکه" % money
+    balance.position = Vector2(25, 88)
+    balance.size = Vector2(380, 62)
+    balance.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    balance.add_theme_font_size_override("font_size", 26)
+    balance.add_theme_color_override("font_color", Color(0.55, 1.0, 0.62))
+    panel.add_child(balance)
+
+    var separator := ColorRect.new()
+    separator.position = Vector2(42, 164)
+    separator.size = Vector2(346, 2)
+    separator.color = Color(1.0, 0.70, 0.20, 0.75)
+    panel.add_child(separator)
+
+    var info := Label.new()
+    info.text = "راه‌های درآمد:\nتحویل بسته: ۴۵ سکه\nمسافرکشی: ۶۰ سکه\nتعمیر ماشین مشتری: ۷۵ سکه"
+    info.position = Vector2(30, 180)
+    info.size = Vector2(370, 105)
+    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    info.add_theme_font_size_override("font_size", 19)
+    info.add_theme_color_override("font_color", Color(0.92, 0.94, 0.90))
+    panel.add_child(info)
+
+    var close_button := Button.new()
+    close_button.text = "بستن"
+    close_button.position = Vector2(125, 282)
+    close_button.size = Vector2(180, 38)
+    close_button.add_theme_font_size_override("font_size", 18)
+    _style_menu_button(close_button)
+    panel.add_child(close_button)
+    close_button.pressed.connect(close_wallet)
+
+func close_wallet() -> void:
+    if wallet_layer != null:
+        wallet_layer.queue_free()
+        wallet_layer = null
 
 func _update_interaction_hint() -> void:
     if interaction_label == null or player == null or not game_started:
