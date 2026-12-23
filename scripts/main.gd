@@ -404,11 +404,17 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBo
     mat.roughness = 0.92
     mesh.material_override = mat
     body.add_child(mesh)
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = size
-    collision.shape = shape
-    body.add_child(collision)
+    # Tiny decorative props should not become invisible ankle-high blockers.
+    var collider_volume := size.x * size.y * size.z
+    if collider_volume >= 0.85 or (size.x >= 1.0 and size.z >= 0.65):
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = size
+        collision.shape = shape
+        body.add_child(collision)
+    else:
+        body.collision_layer = 0
+        body.collision_mask = 0
     parent.add_child(body)
     return body
 
@@ -995,7 +1001,7 @@ func _update_interaction_hint() -> void:
     if interaction_label == null or player == null or not game_started:
         return
     var nearest_kind := ""
-    var best := 3.6
+    var best := INF
     for point in get_tree().get_nodes_in_group("world_interactables"):
         var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
@@ -1006,15 +1012,15 @@ func _update_interaction_hint() -> void:
     if nearest_kind.is_empty():
         interaction_label.visible = false
         return
-    var prompt := "برای تعامل دکمه E را بزن"
+    var prompt := "برای تعامل، دکمه «تعامل» را بزن"
     if nearest_kind == "story":
-        prompt = "برای صحبت با این شخص، دکمه تعامل را بزن (E)"
+        prompt = "برای صحبت، دکمه «تعامل» را بزن"
     elif nearest_kind == "house_door":
-        prompt = "برای باز یا بسته کردن در، نزدیک‌تر شو و E بزن"
+        prompt = "برای باز یا بسته کردن در، نزدیک شو و «تعامل» را بزن"
     elif nearest_kind == "shop":
-        prompt = "برای خرید خوراکی، دکمه تعامل را بزن (E)"
+        prompt = "برای خرید خوراکی، دکمه «تعامل» را بزن"
     elif nearest_kind == "mechanic":
-        prompt = "برای صحبت با حاجی آچار، دکمه تعامل را بزن (E)"
+        prompt = "برای صحبت با حاجی آچار، دکمه «تعامل» را بزن"
     interaction_label.text = prompt
     interaction_label.visible = true
 
@@ -1401,6 +1407,8 @@ func _make_mechanic() -> void:
     var npc := Node3D.new()
     npc.name = "GarageMechanic"
     npc.position = Vector3(-19, 0, -5)
+    npc.set_meta("kind", "mechanic")
+    npc.add_to_group("world_interactables")
     var body := MeshInstance3D.new()
     var body_mesh := CapsuleMesh.new()
     body_mesh.radius = 0.38
