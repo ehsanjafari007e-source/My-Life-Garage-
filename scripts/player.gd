@@ -69,7 +69,7 @@ func _interact() -> void:
     for point in get_tree().get_nodes_in_group("world_interactables"):
         var distance := Vector2(global_position.x, global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
-        var limit := 2.4 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
+        var limit := 1.15 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
         if distance < limit and distance < best:
             best = distance
             nearest = point
@@ -105,9 +105,9 @@ func _toggle_car() -> void:
         return
     var cars := get_tree().get_nodes_in_group("drivable_car")
     var nearest: Node3D
-    var best := 5.0
+    var best := 3.0
     for car in cars:
-        var d := global_position.distance_to(car.global_position)
+        var d := Vector2(global_position.x, global_position.z).distance_to(Vector2(car.global_position.x, car.global_position.z))
         if d < best:
             best = d
             nearest = car
