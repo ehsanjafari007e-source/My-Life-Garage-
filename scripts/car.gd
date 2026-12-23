@@ -12,6 +12,7 @@ var clutch_pressed := false
 var driver_camera: Camera3D
 var wheel_nodes: Array[Node3D] = []
 var steering_wheel: MeshInstance3D
+var driver_door_pivot: Node3D
 const ACCEL := 7.0
 const MAX_SPEED := 15.0
 const DRAG := 2.2
@@ -28,6 +29,7 @@ func _ready() -> void:
     _make_finish_details()
     _make_front_face()
     _make_body_shape_details()
+    _make_driver_door()
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -492,7 +494,36 @@ func _make_front_face() -> void:
     front_lip.material_override = dark
     add_child(front_lip)
 
+
+func _make_driver_door() -> void:
+    driver_door_pivot = Node3D.new()
+    driver_door_pivot.position = Vector3(-1.04, 0.88, -0.42)
+    add_child(driver_door_pivot)
+    var panel := MeshInstance3D.new()
+    var panel_mesh := BoxMesh.new()
+    panel_mesh.size = Vector3(0.10, 0.66, 1.02)
+    panel.mesh = panel_mesh
+    panel.position = Vector3(-0.02, 0.0, 0.48)
+    panel.material_override = _material(Color(0.62, 0.08, 0.055), 0.25)
+    driver_door_pivot.add_child(panel)
+    var window := MeshInstance3D.new()
+    var window_mesh := BoxMesh.new()
+    window_mesh.size = Vector3(0.045, 0.40, 0.94)
+    window.mesh = window_mesh
+    window.position = Vector3(-0.02, 0.52, 0.48)
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color(0.12, 0.22, 0.27, 0.55)
+    glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    glass.cull_mode = BaseMaterial3D.CULL_DISABLED
+    window.material_override = glass
+    driver_door_pivot.add_child(window)
+
+func _set_driver_door(open: bool) -> void:
+    if driver_door_pivot:
+        driver_door_pivot.rotation.y = deg_to_rad(-68.0 if open else 0.0)
+
 func enter_driver(camera: Camera3D) -> void:
+    _set_driver_door(true)
     driving = true
     driver_camera = camera
     camera.reparent(self)
@@ -501,6 +532,7 @@ func enter_driver(camera: Camera3D) -> void:
 
 func exit_driver() -> void:
     driving = false
+    _set_driver_door(false)
     if driver_camera:
         var old_parent := get_parent()
         driver_camera.reparent(old_parent)
