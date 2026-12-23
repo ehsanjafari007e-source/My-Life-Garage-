@@ -37,7 +37,9 @@ func _input(event: InputEvent) -> void:
                 get_viewport().set_input_as_handled()
             elif event.position.x < screen.x * 0.48 and active_finger == -1:
                 active_finger = event.index
-                joystick_center = Vector2(92, screen.y - 92)
+                # Use a floating joystick: begin at the finger's first touch so
+                # taps anywhere in the left control area do not force full-speed movement.
+                joystick_center = event.position
                 _update_joystick(event.position)
             elif event.position.x >= screen.x * 0.48 and look_finger == -1:
                 look_finger = event.index
@@ -116,7 +118,7 @@ func _draw() -> void:
     if not touch_mode:
         return
     var screen := get_viewport_rect().size
-    var center := Vector2(92, screen.y - 92)
+    var center := joystick_center if active_finger != -1 else Vector2(92, screen.y - 92)
     draw_circle(center, 59, Color(0.02, 0.03, 0.04, 0.72))
     draw_arc(center, 59, 0.0, TAU, 48, Color(0.92, 0.92, 0.88, 0.85), 2.5)
     draw_circle(center + joystick_vector * 42.0, 24, Color(0.82, 0.88, 0.94, 0.88))
