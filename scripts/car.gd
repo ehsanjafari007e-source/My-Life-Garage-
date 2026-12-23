@@ -522,7 +522,7 @@ func _set_driver_door(open: bool) -> void:
     if driver_door_pivot:
         driver_door_pivot.rotation.y = deg_to_rad(-68.0 if open else 0.0)
 
-func enter_driver(camera: Camera3D) -> void:
+func enter_driver(camera: Camera3D, player: CharacterBody3D) -> void:
     _set_driver_door(true)
     driving = true
     driver_camera = camera
@@ -530,13 +530,14 @@ func enter_driver(camera: Camera3D) -> void:
     camera.position = Vector3(0, 1.58, -0.05)
     camera.rotation = Vector3.ZERO
 
-func exit_driver() -> void:
+func exit_driver(player: CharacterBody3D) -> void:
     driving = false
     _set_driver_door(false)
-    if driver_camera:
-        var old_parent := get_parent()
-        driver_camera.reparent(old_parent)
-        driver_camera.position = Vector3(0, 1.6, 0)
+    if driver_camera and is_instance_valid(player):
+        var exit_offset := global_transform.basis.x * 2.0 + global_transform.basis.z * 0.6
+        player.global_position = global_position + exit_offset
+        driver_camera.reparent(player)
+        driver_camera.position = Vector3(0, 1.58, 0)
         driver_camera.rotation = Vector3.ZERO
 
 func toggle_engine() -> void:
