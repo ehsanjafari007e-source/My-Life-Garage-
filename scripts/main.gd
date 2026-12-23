@@ -999,7 +999,7 @@ func _update_interaction_hint() -> void:
     for point in get_tree().get_nodes_in_group("world_interactables"):
         var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
-        var limit := 2.4 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
+        var limit := 1.15 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
         if distance < limit and distance < best:
             best = distance
             nearest_kind = kind
