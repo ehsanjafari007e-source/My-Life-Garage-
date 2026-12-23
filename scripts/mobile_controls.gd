@@ -84,6 +84,9 @@ func _gui_input(event: InputEvent) -> void:
         accept_event()
 
 func _tap_action(action: String) -> void:
+    if action == "interact" and player and player.has_method("interact_now"):
+        player.interact_now()
+        return
     Input.action_press(action)
     Input.action_release(action)
 
@@ -100,7 +103,7 @@ func _draw() -> void:
     draw_circle(center, 66, Color(0.08, 0.08, 0.08, 0.24))
     draw_circle(center + joystick_vector * 48.0, 27, Color(0.85, 0.9, 0.95, 0.48))
     _draw_button(Vector2(screen.x - 76, screen.y - 80), "F")
-    _draw_button(Vector2(screen.x - 76, screen.y - 140), "E")
+    _draw_button(Vector2(screen.x - 76, screen.y - 140), "تعامل")
     _draw_button(Vector2(screen.x - 76, screen.y - 200), "↑")
     _draw_button(Vector2(screen.x - 76, screen.y - 260), "G")
     _draw_button(Vector2(screen.x - 76, screen.y - 320), "+")
