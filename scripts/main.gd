@@ -62,7 +62,7 @@ func _ready() -> void:
     _make_landscape_detail()
     _make_player()
     # Park the player's own car in the open driveway beside the home, clearly visible at spawn.
-    _make_car(Vector3(-24.5, 0.0, 16.5))
+    _make_car(Vector3(-20.5, 0.0, 16.0))
     _make_traffic()
     _make_animals()
     _make_ui()
