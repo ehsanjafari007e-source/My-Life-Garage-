@@ -51,6 +51,8 @@ func _input(event: InputEvent) -> void:
             if event.index == active_finger:
                 active_finger = -1
                 joystick_vector = Vector2.ZERO
+                if player != null:
+                    player.mobile_move_vector = Vector2.ZERO
                 _release_movement()
                 queue_redraw()
             if event.index == look_finger:
@@ -76,6 +78,8 @@ func _button_at(pos: Vector2, screen: Vector2) -> int:
 func _update_joystick(pos: Vector2) -> void:
     var delta: Vector2 = (pos - joystick_center).limit_length(58.0)
     joystick_vector = delta / 58.0
+    if player != null:
+        player.mobile_move_vector = joystick_vector
     _set_action("move_left", joystick_vector.x < -0.25)
     _set_action("move_right", joystick_vector.x > 0.25)
     _set_action("move_forward", joystick_vector.y < -0.25)

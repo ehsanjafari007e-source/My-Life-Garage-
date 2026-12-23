@@ -8,6 +8,7 @@ var pitch := 0.0
 var active_car: Node3D
 var camera_base_position := Vector3(0, 1.58, 0)
 var camera_bob_time := 0.0
+var mobile_move_vector := Vector2.ZERO
 
 func _ready() -> void:
     var capsule := CollisionShape3D.new()
@@ -64,6 +65,9 @@ func _physics_process(delta: float) -> void:
     elif Input.is_action_just_pressed("jump"):
         velocity.y = JUMP_VELOCITY
     var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+    # Read the virtual joystick directly for reliable Android touch movement.
+    if mobile_move_vector.length() > 0.1:
+        input_dir = mobile_move_vector
     var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
     if direction:
         velocity.x = direction.x * SPEED
