@@ -30,6 +30,7 @@ var story_finished := false
 var house_door: Node3D
 var house_door_open := false
 var job_menu_layer: CanvasLayer
+var car_dealer_layer: CanvasLayer
 var active_job := ""
 var job_last_day := {"delivery": -1, "taxi": -1, "repair": -1}
 
@@ -773,6 +774,7 @@ func _make_interactables() -> void:
     _add_interactable("job_delivery_drop", Vector3(20, 0, -4))
     _add_interactable("job_taxi_drop", Vector3(55, 0, 28))
     _add_interactable("job_repair_drop", Vector3(-24, 0, -5))
+    _add_interactable("car_dealer", Vector3(43, 0, -12))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
     _add_interactable("story", Vector3(8, 0, 15))
@@ -1205,6 +1207,87 @@ func close_job_board() -> void:
     if job_menu_layer != null:
         job_menu_layer.queue_free()
         job_menu_layer = null
+
+func open_car_dealer() -> void:
+    if car_dealer_layer != null:
+        car_dealer_layer.queue_free()
+    car_dealer_layer = CanvasLayer.new()
+    car_dealer_layer.layer = 30
+    add_child(car_dealer_layer)
+    var panel := Panel.new()
+    panel.position = Vector2(90, 85)
+    panel.size = Vector2(460, 330)
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.035, 0.055, 0.065, 0.98)
+    style.border_color = Color(0.92, 0.62, 0.16, 1.0)
+    style.set_border_width_all(3)
+    style.set_corner_radius_all(18)
+    panel.add_theme_stylebox_override("panel", style)
+    car_dealer_layer.add_child(panel)
+    var title := Label.new()
+    title.text = "نمایشگاه ماشین‌های دست‌دوم"
+    title.position = Vector2(15, 18)
+    title.size = Vector2(430, 48)
+    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 23)
+    title.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
+    panel.add_child(title)
+    var sell_button := Button.new()
+    sell_button.text = "فروش ماشین فعلی  +۱۸۰ سکه"
+    sell_button.position = Vector2(35, 95)
+    sell_button.size = Vector2(390, 58)
+    sell_button.add_theme_font_size_override("font_size", 19)
+    panel.add_child(sell_button)
+    sell_button.pressed.connect(sell_current_car)
+    var buy_button := Button.new()
+    buy_button.text = "خرید ماشین کارکرده  ۳۲۰ سکه"
+    buy_button.position = Vector2(35, 170)
+    buy_button.size = Vector2(390, 58)
+    buy_button.add_theme_font_size_override("font_size", 19)
+    panel.add_child(buy_button)
+    buy_button.pressed.connect(buy_used_car)
+    var close_button := Button.new()
+    close_button.text = "بستن"
+    close_button.position = Vector2(145, 255)
+    close_button.size = Vector2(170, 45)
+    panel.add_child(close_button)
+    close_button.pressed.connect(close_car_dealer)
+
+func close_car_dealer() -> void:
+    if car_dealer_layer != null:
+        car_dealer_layer.queue_free()
+        car_dealer_layer = null
+
+func sell_current_car() -> void:
+    if player != null and player.active_car != null:
+        show_message("اول از ماشین پیاده شو تا نمایشگاه‌دار بتونه معامله کنه!")
+        return
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    if cars.is_empty():
+        show_message("ماشینی نداری که بفروشی؛ اول یک ماشین بخر!")
+        return
+    var car := cars[0]
+    car.remove_from_group("drivable_car")
+    car.queue_free()
+    money += 180
+    close_car_dealer()
+    show_message("ماشین را ۱۸۰ سکه فروختی. نمایشگاه‌دار گفت: «قول می‌دم صاحب بعدیش کمتر باهاش دعوا کنه!»")
+    save_game()
+    _refresh_hud()
+
+func buy_used_car() -> void:
+    if not get_tree().get_nodes_in_group("drivable_car").is_empty():
+        show_message("هنوز ماشین داری! اول ماشین فعلی را بفروش.")
+        return
+    if money < 320:
+        show_message("برای خرید ماشین کارکرده ۳۲۰ سکه لازم داری.")
+        return
+    money -= 320
+    _make_car(Vector3(-24.5, 0.0, 8.0))
+    close_car_dealer()
+    show_message("ماشین کارکرده خریدی! فروشنده گفت فقط سه بار تصادف داشته؛ سه بارِ خیلی بزرگ!")
+    save_game()
+    _refresh_hud()
 
 func start_job(job_id: String) -> void:
     if not active_job.is_empty():

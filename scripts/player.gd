@@ -94,6 +94,8 @@ func _interact() -> void:
             root.complete_job("taxi")
         "job_repair_drop":
             root.complete_job("repair")
+        "car_dealer":
+            root.open_car_dealer()
         "weather":
             root.change_weather()
         "gas_station":
