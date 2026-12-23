@@ -90,6 +90,9 @@ func _tap_action(action: String) -> void:
     if action == "interact" and player and player.has_method("interact_now"):
         player.interact_now()
         return
+    if action == "drive" and player and player.has_method("toggle_drive_now"):
+        player.toggle_drive_now()
+        return
     Input.action_press(action)
     Input.action_release(action)
 
