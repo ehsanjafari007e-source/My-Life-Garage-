@@ -98,13 +98,19 @@ func _tap_action(action: String) -> void:
         player.interact_now()
     elif action == "drive" and player and player.has_method("toggle_drive_now"):
         player.toggle_drive_now()
+    elif action == "engine_toggle" and player and player.has_method("toggle_engine_now"):
+        player.toggle_engine_now()
+    elif action == "gear_up" and player and player.has_method("shift_gear_now"):
+        player.shift_gear_now(1)
+    elif action == "gear_down" and player and player.has_method("shift_gear_now"):
+        player.shift_gear_now(-1)
     elif action == "door":
         var scene := get_tree().current_scene
         if scene and scene.has_method("toggle_house_door"):
             scene.toggle_house_door()
-    else:
-        Input.action_press(action)
-        Input.action_release(action)
+    elif action == "jump":
+        Input.action_press("jump")
+        Input.action_release("jump")
 
 func _draw() -> void:
     if not touch_mode:
