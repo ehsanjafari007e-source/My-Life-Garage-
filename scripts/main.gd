@@ -62,7 +62,7 @@ func _ready() -> void:
     _make_landscape_detail()
     _make_player()
     # Park the player's own car in the open driveway beside the home, clearly visible at spawn.
-    _make_car(Vector3(-24.5, 0.0, 8.0))
+    _make_car(Vector3(-24.5, 0.0, 16.5))
     _make_traffic()
     _make_animals()
     _make_ui()
@@ -1042,8 +1042,8 @@ func _make_player() -> void:
     player = CharacterBody3D.new()
     player.set_script(PLAYER_SCRIPT)
     # Start just outside the front door of the player's village home.
-    player.position = Vector3(-16, 1.2, 7)
-    player.rotation.y = PI # Face the front entrance when the game begins.
+    player.position = Vector3(-16, 1.2, 14.0)
+    player.rotation.y = 0.0 # Stand outside the front door and face the house.
     add_child(player)
 
 func _make_car(pos: Vector3) -> void:
@@ -1165,12 +1165,14 @@ func _make_mobile_controls() -> void:
 func _refresh_hud() -> void:
     if wallet_button:
         wallet_button.text = "💰 %d" % money
+    var active_car = player.active_car if player != null else null
     if hunger_label:
         hunger_label.text = "🍔 %d%%" % hunger
+        hunger_label.visible = active_car == null
     if thirst_label:
         thirst_label.text = "💧 %d%%" % thirst
+        thirst_label.visible = active_car == null
     if vehicle_status_label:
-        var active_car = player.active_car if player != null else null
         vehicle_status_label.visible = active_car != null
         if active_car != null:
             vehicle_status_label.text = "⛽ %d%%\n🚗 %d%%" % [int(active_car.fuel), int(active_car.condition)]
