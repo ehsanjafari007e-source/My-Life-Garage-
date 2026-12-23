@@ -25,6 +25,8 @@ var car_under_repair: Node3D = null
 var menu_layer: CanvasLayer
 var game_started := false
 var story_step := 0
+var story_elapsed := 0.0
+var story_finished := false
 var house_door: Node3D
 var house_door_open := false
 
@@ -72,6 +74,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
     if not game_started:
         return
+    story_elapsed += delta
+    if story_elapsed >= 1800.0 and story_step >= 15:
+        _finish_story()
+        return
     if car_under_repair != null:
         if repair_timer > 0.0:
             repair_timer = maxf(0.0, repair_timer - delta)
@@ -106,6 +112,34 @@ func _process(delta: float) -> void:
     _update_interaction_hint()
 
 
+
+func _finish_story() -> void:
+    if story_finished:
+        return
+    story_finished = true
+    game_started = false
+    save_game()
+    if player:
+        player.set_physics_process(false)
+        player.set_process_unhandled_input(false)
+    for vehicle in get_tree().get_nodes_in_group("drivable_car"):
+        vehicle.set_physics_process(false)
+    var ending_layer := CanvasLayer.new()
+    ending_layer.layer = 1000
+    add_child(ending_layer)
+    var black_screen := ColorRect.new()
+    black_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    black_screen.color = Color.BLACK
+    black_screen.mouse_filter = Control.MOUSE_FILTER_STOP
+    ending_layer.add_child(black_screen)
+    var credit := Label.new()
+    credit.text = "طراح کننده مهدی جعفری"
+    credit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    credit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    credit.add_theme_font_size_override("font_size", 30)
+    credit.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
+    black_screen.add_child(credit)
 
 func _style_menu_button(button: Button, accent: bool = false) -> void:
     var normal := StyleBoxFlat.new()
