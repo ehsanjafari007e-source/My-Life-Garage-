@@ -32,6 +32,7 @@ var house_door_open := false
 var job_menu_layer: CanvasLayer
 var car_dealer_layer: CanvasLayer
 var active_job := ""
+var car_owned := true
 var job_last_day := {"delivery": -1, "taxi": -1, "repair": -1}
 
 func _ready() -> void:
@@ -1267,6 +1268,7 @@ func sell_current_car() -> void:
         show_message("ماشینی نداری که بفروشی؛ اول یک ماشین بخر!")
         return
     var car := cars[0]
+    car_owned = false
     car.remove_from_group("drivable_car")
     car.queue_free()
     money += 180
@@ -1283,6 +1285,7 @@ func buy_used_car() -> void:
         show_message("برای خرید ماشین کارکرده ۳۲۰ سکه لازم داری.")
         return
     money -= 320
+    car_owned = true
     _make_car(Vector3(-24.5, 0.0, 8.0))
     close_car_dealer()
     show_message("ماشین کارکرده خریدی! فروشنده گفت فقط سه بار تصادف داشته؛ سه بارِ خیلی بزرگ!")
@@ -1355,6 +1358,7 @@ func save_game() -> void:
     data.set_value("player", "hunger", hunger)
     data.set_value("jobs", "active_job", active_job)
     data.set_value("jobs", "last_day", job_last_day)
+    data.set_value("car", "owned", car_owned)
     var cars := get_tree().get_nodes_in_group("drivable_car")
     if not cars.is_empty():
         data.set_value("car", "fuel", cars[0].fuel)
@@ -1364,6 +1368,21 @@ func save_game() -> void:
     var result := data.save("user://garage_save.cfg")
     if result != OK:
         push_warning("Could not save game: %s" % error_string(result))
+
+func _restore_car_state(data: ConfigFile) -> void:
+    car_owned = bool(data.get_value("car", "owned", true))
+    var cars := get_tree().get_nodes_in_group("drivable_car")
+    if not car_owned:
+        for car in cars:
+            car.remove_from_group("drivable_car")
+            car.queue_free()
+        return
+    if cars.is_empty():
+        _make_car(Vector3(-24.5, 0.0, 8.0))
+        cars = get_tree().get_nodes_in_group("drivable_car")
+    if not cars.is_empty():
+        cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
+        cars[0].condition = clampf(float(data.get_value("car", "condition", cars[0].condition)), 0.0, 100.0)
 
 func load_game() -> void:
     var data := ConfigFile.new()
@@ -1376,10 +1395,7 @@ func load_game() -> void:
     hunger = int(data.get_value("player", "hunger", hunger))
     active_job = str(data.get_value("jobs", "active_job", active_job))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
-    var cars := get_tree().get_nodes_in_group("drivable_car")
-    if not cars.is_empty():
-        cars[0].fuel = clampf(float(data.get_value("car", "fuel", cars[0].fuel)), 0.0, 100.0)
-        cars[0].condition = clampf(float(data.get_value("car", "condition", cars[0].condition)), 0.0, 100.0)
+    _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
     weather_state = int(data.get_value("world", "weather", weather_state))
     _update_daylight()
