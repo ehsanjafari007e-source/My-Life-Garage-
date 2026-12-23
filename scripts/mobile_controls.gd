@@ -106,10 +106,8 @@ func _tap_action(action: String) -> void:
         player.shift_gear_now(1)
     elif action == "gear_down" and player and player.has_method("shift_gear_now"):
         player.shift_gear_now(-1)
-    elif action == "door":
-        var scene := get_tree().current_scene
-        if scene and scene.has_method("toggle_house_door"):
-            scene.toggle_house_door()
+    elif action == "door" and player and player.has_method("toggle_house_door_now"):
+        player.toggle_house_door_now()
     elif action == "jump":
         Input.action_press("jump")
         Input.action_release("jump")
