@@ -89,7 +89,7 @@ func _interact() -> void:
         "gas_station":
             root.refuel_car()
         "mechanic":
-            root.repair_car()
+            root.talk_to_mechanic()
         "story":
             root.talk_to_villager()
 

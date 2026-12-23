@@ -45,8 +45,8 @@ func _ready() -> void:
     _make_village_details()
     _make_landscape_detail()
     _make_player()
-    # Personal car is parked beside the player's home, with its wheels at ground level.
-    _make_car(Vector3(-22.7, 0.0, -12.8))
+    # Park the player's own car in the open driveway beside the home, clearly visible at spawn.
+    _make_car(Vector3(-24.5, 0.0, 8.0))
     _make_traffic()
     _make_animals()
     _make_ui()
@@ -738,6 +738,9 @@ func _make_story_points() -> void:
     garage_note.modulate = Color(1.0, 0.82, 0.42)
     add_child(garage_note)
 
+func talk_to_mechanic() -> void:
+    show_message("حاجی آچار: سلام رفیق! ماشینت رو کنار خونه گذاشتم که راحت پیداش کنی. اول بیا گپ بزنیم، بعد اگر خواستی تعمیرش می‌کنیم!")
+
 func talk_to_villager() -> void:
     story_step += 1
     match story_step:
@@ -990,6 +993,8 @@ func _update_interaction_hint() -> void:
         prompt = "برای باز یا بسته کردن در، نزدیک‌تر شو و E بزن"
     elif nearest_kind == "shop":
         prompt = "برای خرید خوراکی، دکمه تعامل را بزن (E)"
+    elif nearest_kind == "mechanic":
+        prompt = "برای صحبت با حاجی آچار، دکمه تعامل را بزن (E)"
     interaction_label.text = prompt
     interaction_label.visible = true
 
@@ -1448,6 +1453,13 @@ func _make_mechanic() -> void:
     cap.position = Vector3(0, 1.88, 0)
     cap.material_override = body_mat
     npc.add_child(cap)
+    var name_tag := Label3D.new()
+    name_tag.text = "حاجی آچار"
+    name_tag.position = Vector3(0, 2.45, 0)
+    name_tag.font_size = 48
+    name_tag.pixel_size = 0.012
+    name_tag.modulate = Color(1.0, 0.86, 0.42)
+    npc.add_child(name_tag)
 
     # Mechanic workbench
     var bench := MeshInstance3D.new()
