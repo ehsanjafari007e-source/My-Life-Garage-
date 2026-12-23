@@ -68,9 +68,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" build/Android/MyLifeGarage.apk \\
-            --title "My Life Garage Android build ${GITHUB_RUN_NUMBER}" \\
-            --notes "Automatic Android APK build from commit ${GITHUB_SHA}."
+          gh release create "$TAG" build/Android/MyLifeGarage.apk --title "My Life Garage Android build ${GITHUB_RUN_NUMBER}" --notes "Automatic Android APK build from commit ${GITHUB_SHA}."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
