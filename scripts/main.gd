@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const PERSON_ANIMATION_SCRIPT = preload("res://scripts/person_animation.gd")
 const CAR_SCRIPT = preload("res://scripts/car.gd")
 const MOBILE_SCRIPT = preload("res://scripts/mobile_controls.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_vehicle.gd")
