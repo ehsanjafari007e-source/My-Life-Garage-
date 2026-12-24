@@ -2248,7 +2248,7 @@ func _update_chicken_story(delta: float) -> void:
             story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
         story_neighbor.position = story_neighbor.position.move_toward(Vector3(-30.0, 0.0, -8.0), delta * 2.8)
         if story_neighbor.position.distance_to(Vector3(-30.0, 0.0, -8.0)) > 0.35:
-            story_neighbor.look_at(Vector3(-30.0, story_neighbor.position.y + 1.0, -8.0), Vector3.UP)
+            story_neighbor.look_at(Vector3(-30.0, story_neighbor.position.y, -8.0), Vector3.UP)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
             show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
