@@ -77,9 +77,9 @@ jobs:
           disable-animations: true
           script: |
             set -eu
-            APK="build/Android/MyLifeGarage.apk"
+            APK="$HOME/.local/share/godot/builds/Android/MyLifeGarage.apk"
             test -f "$APK"
-            PKG="$( "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p" )"
+            PKG="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
             test -n "$PKG"
             adb install "$APK"
             adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
