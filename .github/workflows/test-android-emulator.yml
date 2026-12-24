@@ -76,22 +76,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           disable-animations: true
           script: |
-            set -eu
-            APK="$GITHUB_WORKSPACE/build/Android/MyLifeGarage.apk"
-            if [ ! -f "$APK" ]; then
-              echo "APK not found at expected path; searching workspace"
-              find "$GITHUB_WORKSPACE" -type f -name '*.apk' -print
-              exit 1
-            fi
-            PKG="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
-            test -n "$PKG"
-            adb install "$APK"
-            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-            sleep 30
-            adb shell pidof "$PKG"
-            adb shell screencap -p /sdcard/my-life-garage-screen.png
-            adb pull /sdcard/my-life-garage-screen.png my-life-garage-screen.png
-            adb logcat -d -t 4000 > my-life-garage-logcat.txt
+            set -eu; APK="$GITHUB_WORKSPACE/build/Android/MyLifeGarage.apk"; if [ ! -f "$APK" ]; then echo "APK not found at expected path; searching workspace"; find "$GITHUB_WORKSPACE" -type f -name '*.apk' -print; exit 1; fi; PKG="$("$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging "$APK" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"; test -n "$PKG"; adb install "$APK"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1; sleep 30; adb shell pidof "$PKG"; adb shell screencap -p /sdcard/my-life-garage-screen.png; adb pull /sdcard/my-life-garage-screen.png my-life-garage-screen.png; adb logcat -d -t 4000 > my-life-garage-logcat.txt
 
       - name: Upload emulator evidence
         if: always()
