@@ -91,6 +91,9 @@ func _process(delta: float) -> void:
     if not game_started:
         return
     story_elapsed += delta
+    if story_elapsed >= 1800.0:
+        _finish_story()
+        return
     hud_refresh_timer += delta
     if hud_refresh_timer >= 0.35:
         hud_refresh_timer = 0.0
@@ -158,17 +161,14 @@ func _finish_story() -> void:
     black_screen.mouse_filter = Control.MOUSE_FILTER_STOP
     ending_layer.add_child(black_screen)
     var credit := Label.new()
-    credit.text = "طراح کننده مهدی جعفری کرده ده"
+    credit.text = "طراح بازی: مهدی جعفری"
     credit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     credit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     credit.add_theme_font_size_override("font_size", 30)
     credit.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
     black_screen.add_child(credit)
-    # Keep the ending card visible briefly, then return to the main menu.
-    await get_tree().create_timer(4.0).timeout
-    ending_layer.queue_free()
-    _make_main_menu()
+    # پایان داستان روی صفحه باقی می‌ماند و بازی خودکار به منو برنمی‌گردد.
 
 func _style_menu_button(button: Button, accent: bool = false) -> void:
     var normal := StyleBoxFlat.new()
