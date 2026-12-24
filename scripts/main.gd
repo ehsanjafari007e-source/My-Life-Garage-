@@ -21,6 +21,7 @@ var hunger_label: Label
 var thirst_label: Label
 var vehicle_status_label: Label
 var message_time := 0.0
+var dialogue_queue: Array[String] = []
 var world_clock := 8.0
 var weather_state := 0
 var sun_light: DirectionalLight3D
@@ -142,6 +143,8 @@ func _process(delta: float) -> void:
                 dialogue_panel.visible = false
             if help_label:
                 help_label.text = ""
+            if not dialogue_queue.is_empty():
+                _display_next_character_dialogue()
             _refresh_hud()
     _update_chicken_story(delta)
     _update_interaction_hint()
@@ -1680,17 +1683,33 @@ func _update_interaction_hint() -> void:
     interaction_label.visible = true
 
 func show_character_dialogue(message: String) -> void:
-    # Character dialogue is shown briefly; ordinary gameplay notices stay hidden.
+    # Split multi-speaker dialogue into readable, sequential speech bubbles.
     if help_label == null:
         return
-    help_label.text = message
-    message_time = 8.0 if message.length() < 150 else 11.0
+    for raw_line in message.split("\n", false):
+        var line := raw_line.strip_edges()
+        if not line.is_empty():
+            dialogue_queue.append(line)
+    if message_time <= 0.0:
+        _display_next_character_dialogue()
+
+func _display_next_character_dialogue() -> void:
+    if help_label == null or dialogue_queue.is_empty():
+        return
+    var line: String = dialogue_queue.pop_front()
+    help_label.text = line
+    help_label.text_direction = Control.TEXT_DIRECTION_RTL
+    help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT.CENTER
+    help_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    message_time = clampf(2.8 + float(line.length()) * 0.045, 3.5, 6.5)
     var dialogue_panel = get_meta("dialogue_panel", null)
     if dialogue_panel:
         dialogue_panel.visible = true
 
 func show_message(_message: String) -> void:
     # Keep non-character gameplay popups disabled as requested.
+    dialogue_queue.clear()
     message_time = 0.0
     if help_label:
         help_label.text = ""
