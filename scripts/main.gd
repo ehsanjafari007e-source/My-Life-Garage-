@@ -2102,15 +2102,57 @@ func _make_chicken_story() -> void:
         arm.rotation.z = side * -0.18
         arm.material_override = shirt
         story_neighbor.add_child(arm)
-    var face := MeshInstance3D.new()
-    var face_mesh := SphereMesh.new()
-    face_mesh.radius = 0.19
-    face.mesh = face_mesh
-    face.position = Vector3(0, 1.58, -0.015)
     var skin := StandardMaterial3D.new()
     skin.albedo_color = Color(0.79, 0.57, 0.42)
+    var face := MeshInstance3D.new()
+    var face_mesh := SphereMesh.new()
+    face_mesh.radius = 0.16
+    face.mesh = face_mesh
+    face.position = Vector3(0, 1.57, -0.015)
     face.material_override = skin
     story_neighbor.add_child(face)
+    var hair := MeshInstance3D.new()
+    var hair_mesh := SphereMesh.new()
+    hair_mesh.radius = 0.17
+    hair_mesh.height = 0.18
+    hair.mesh = hair_mesh
+    hair.position = Vector3(0, 1.69, 0.015)
+    hair.material_override = _make_simple_material(Color(0.16, 0.10, 0.06))
+    story_neighbor.add_child(hair)
+    var eyes := _make_simple_material(Color(0.025, 0.02, 0.015))
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.025
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.065, 1.59, -0.158)
+        eye.material_override = eyes
+        story_neighbor.add_child(eye)
+        var boot := MeshInstance3D.new()
+        var boot_mesh := BoxMesh.new()
+        boot_mesh.size = Vector3(0.28, 0.14, 0.38)
+        boot.mesh = boot_mesh
+        boot.position = Vector3(side * 0.14, 0.08, -0.06)
+        boot.material_override = neighbor_pants
+        story_neighbor.add_child(boot)
+    var hat_brim := MeshInstance3D.new()
+    var brim_mesh := CylinderMesh.new()
+    brim_mesh.top_radius = 0.28
+    brim_mesh.bottom_radius = 0.28
+    brim_mesh.height = 0.06
+    hat_brim.mesh = brim_mesh
+    hat_brim.position = Vector3(0, 1.77, 0)
+    hat_brim.material_override = _make_simple_material(Color(0.18, 0.11, 0.06))
+    story_neighbor.add_child(hat_brim)
+    var hat_top := MeshInstance3D.new()
+    var top_mesh := CylinderMesh.new()
+    top_mesh.top_radius = 0.18
+    top_mesh.bottom_radius = 0.20
+    top_mesh.height = 0.20
+    hat_top.mesh = top_mesh
+    hat_top.position = Vector3(0, 1.88, 0)
+    hat_top.material_override = _make_simple_material(Color(0.18, 0.11, 0.06))
+    story_neighbor.add_child(hat_top)
     var neighbor_name := Label3D.new()
     neighbor_name.text = "همسایه"
     neighbor_name.position.y = 2.08
@@ -2205,6 +2247,8 @@ func _update_chicken_story(delta: float) -> void:
         else:
             story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
         story_neighbor.position = story_neighbor.position.move_toward(Vector3(-30.0, 0.0, -8.0), delta * 2.8)
+        if story_neighbor.position.distance_to(Vector3(-30.0, 0.0, -8.0)) > 0.35:
+            story_neighbor.look_at(Vector3(-30.0, story_neighbor.position.y + 1.0, -8.0), Vector3.UP)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
             show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
