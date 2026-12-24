@@ -519,6 +519,7 @@ func _make_buildings() -> void:
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
     _make_garage_details()
     _make_garage_interior()
+    _make_garage_polish()
 
 func _add_furniture_collision(size: Vector3, pos: Vector3) -> void:
     var body := StaticBody3D.new()
@@ -786,6 +787,72 @@ func _make_garage_details() -> void:
         tire.material_override = tire_mat
         add_child(tire)
 
+func _make_garage_polish() -> void:
+    # Compact workshop props: red rolling tool chest, engine stand, safety gear and service signs.
+    var red := Color(0.68, 0.12, 0.08)
+    var dark := Color(0.12, 0.14, 0.16)
+    var steel := Color(0.42, 0.46, 0.48)
+    var yellow := Color(0.95, 0.68, 0.12)
+
+    # Rolling tool cabinet along the right wall, outside the vehicle lane.
+    _detail_box(self, Vector3(1.05, 1.15, 0.72), Vector3(-12.15, 0.92, -11.0), red)
+    for y in [0.62, 0.94, 1.26]:
+        _detail_box(self, Vector3(0.88, 0.045, 0.035), Vector3(-12.15, y, -10.62), dark)
+        _detail_box(self, Vector3(0.18, 0.055, 0.06), Vector3(-12.15, y, -10.57), steel)
+    for x in [-12.52, -11.78]:
+        var wheel := MeshInstance3D.new()
+        var wheel_mesh := CylinderMesh.new()
+        wheel_mesh.top_radius = 0.11
+        wheel_mesh.bottom_radius = 0.11
+        wheel_mesh.height = 0.08
+        wheel.mesh = wheel_mesh
+        wheel.position = Vector3(x, 0.18, -10.78)
+        wheel.rotation_degrees.z = 90
+        wheel.material_override = _make_simple_material(dark)
+        add_child(wheel)
+
+    # Engine block on a stand beside the tool chest.
+    _detail_box(self, Vector3(0.95, 0.78, 0.72), Vector3(-14.1, 1.15, -16.3), steel, 0.5, 0.35)
+    _detail_box(self, Vector3(1.12, 0.12, 0.82), Vector3(-14.1, 0.68, -16.3), dark, 0.55, 0.25)
+    for x in [-14.45, -13.75]:
+        _detail_box(self, Vector3(0.10, 0.88, 0.10), Vector3(x, 0.38, -16.3), dark)
+
+    # Wall-mounted safety cabinet and fire extinguisher.
+    _detail_box(self, Vector3(0.72, 0.92, 0.16), Vector3(-12.05, 2.55, -18.35), Color(0.84, 0.82, 0.72))
+    _detail_box(self, Vector3(0.52, 0.70, 0.10), Vector3(-12.05, 2.55, -18.24), red)
+    _detail_box(self, Vector3(0.22, 0.68, 0.22), Vector3(-26.1, 0.62, -10.2), red)
+    _detail_box(self, Vector3(0.28, 0.10, 0.26), Vector3(-26.1, 1.0, -10.2), dark)
+
+    # Yellow-and-black safety stripe at the edge of the service area.
+    for i in range(8):
+        _detail_box(self, Vector3(0.32, 0.035, 0.12), Vector3(-23.8 + float(i) * 0.62, 0.34, -8.35), yellow if i % 2 == 0 else dark)
+
+    # Large service clock and workshop wall plaque.
+    var clock := MeshInstance3D.new()
+    var clock_mesh := CylinderMesh.new()
+    clock_mesh.top_radius = 0.48
+    clock_mesh.bottom_radius = 0.48
+    clock_mesh.height = 0.10
+    clock.mesh = clock_mesh
+    clock.position = Vector3(-15.0, 3.35, -18.45)
+    clock.rotation_degrees.x = 90
+    clock.material_override = _make_simple_material(Color(0.92, 0.88, 0.72))
+    add_child(clock)
+    _detail_box(self, Vector3(2.4, 0.42, 0.12), Vector3(-19.0, 3.45, -18.42), Color(0.10, 0.16, 0.18))
+    var plaque := Label3D.new()
+    plaque.text = "تعمیر، تنظیم، سرویس"
+    plaque.position = Vector3(-19.0, 3.42, -18.30)
+    plaque.font_size = 34
+    plaque.pixel_size = 0.012
+    plaque.modulate = Color(1.0, 0.82, 0.42)
+    add_child(plaque)
+
+func _make_simple_material(color: Color) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = 0.78
+    return material
+
 func _make_garage_interior() -> void:
     # Detailed, walkable repair workshop: keep the central vehicle bay clear.
     var floor_mark := StandardMaterial3D.new()
@@ -992,7 +1059,7 @@ func _make_trees() -> void:
         if x >= -25.0 and x <= -7.0 and z >= -1.0 and z <= 16.0:
             continue
         # Keep the garage interior and driveway free of tree trunks and crowns.
-        if x >= -31.0 and x <= -7.0 and z >= -24.0 and z <= -2.0:
+        if x >= -35.0 and x <= -5.0 and z >= -30.0 and z <= 4.0:
             continue
         _box(self, Vector3(0.7, 3.2, 0.7), Vector3(x, 1.6, z), Color(0.28, 0.16, 0.08))
         var crown := MeshInstance3D.new()
@@ -2122,7 +2189,7 @@ func _restore_chicken_story_state() -> void:
         story_neighbor.position = Vector3(-12.0, 0.0, 15.0)
     elif chicken_story_stage >= 2:
         story_chicken.position = Vector3(-19.0, 0.0, -10.0)
-        story_neighbor.position = Vector3(-9.0, 0.0, -8.0)
+        story_neighbor.position = Vector3(-30.0, 0.0, -8.0)
     if chicken_story_stage == 5:
         story_chicken.position = Vector3(-30.0, 0.0, -12.0)
     if corn_pickup_visual:
@@ -2137,7 +2204,7 @@ func _update_chicken_story(delta: float) -> void:
             story_chicken.position = story_chicken.position.move_toward(chicken_waypoint, delta * 3.2)
         else:
             story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
-        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-9.0, 0.0, -8.0), delta * 2.8)
+        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-30.0, 0.0, -8.0), delta * 2.8)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
             show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
