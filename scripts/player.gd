@@ -136,6 +136,14 @@ func _interact() -> void:
             root.refuel_car()
         "mechanic":
             root.talk_to_mechanic()
+        "story_start":
+            root.begin_chicken_chase()
+        "corn_pickup":
+            root.pick_up_story_corn()
+        "corn_drop":
+            root.place_story_corn()
+        "chicken_boss":
+            root.talk_to_story_chicken()
         "story":
             root.talk_to_villager()
 
