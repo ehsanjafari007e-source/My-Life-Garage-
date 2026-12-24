@@ -2240,7 +2240,7 @@ func talk_to_story_chicken() -> void:
     if chicken_story_stage == 1 or chicken_story_stage == 0:
         show_message("مرغ: قوقولی‌قوقو! جلسه هیئت‌مدیره دارم؛ مزاحم نشو!")
     elif chicken_story_stage == 2 or chicken_story_stage == 3:
-        show_message("مرغ: من مدیرعامل اینجام! بدون ذرت درجه‌یک از دفترم تکون نمی‌خورم!\\nحاجی آچار: فقط لطفاً حقوقت رو با تخم‌مرغ نده؛ انبارمون جا نداره!")
+        show_message("مرغ: من مدیرعامل اینجام! بدون ذرت درجه‌یک از دفترم تکون نمی‌خورم!\nحاجی آچار: فقط لطفاً حقوقت رو با تخم‌مرغ نده؛ انبارمون جا نداره!")
     elif chicken_story_stage == 4:
         chicken_story_stage = 6
         show_message("مرغ: ذرت؟! جلسه تموم شد! من رفتم دنبال ناهار؛ تعمیرگاه آزاد شد!")
@@ -2279,14 +2279,14 @@ func _update_chicken_story(delta: float) -> void:
             story_neighbor.look_at(Vector3(-30.0, story_neighbor.position.y, -8.0), Vector3.UP)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
-            show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده!\\nهمسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
+            show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده!\nهمسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
             save_game()
     elif chicken_story_stage == 6 and story_chicken:
         story_chicken.position = story_chicken.position.move_toward(Vector3(-30.0, 0.0, -12.0), delta * 3.0)
         if story_chicken.position.x < -29.5:
             chicken_story_stage = 5
             story_step = 0
-            show_message("حاجی آچار: بالاخره مرغ رفت! حالا بیا سراغ ماشینت؛ اول آچار رو پیدا کنیم.\\nمرغ از دور: آچار رو پس می‌دم، ولی حق مدیریت من محفوظ بمونه!")
+            show_message("حاجی آچار: بالاخره مرغ رفت! حالا بیا سراغ ماشینت؛ اول آچار رو پیدا کنیم.\nمرغ از دور: آچار رو پس می‌دم، ولی حق مدیریت من محفوظ بمونه!")
             save_game()
 
 func repair_car() -> void:
