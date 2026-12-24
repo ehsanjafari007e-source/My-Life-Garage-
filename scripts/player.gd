@@ -75,7 +75,23 @@ func _physics_process(delta: float) -> void:
     else:
         velocity.x = move_toward(velocity.x, 0, SPEED)
         velocity.z = move_toward(velocity.z, 0, SPEED)
-    move_and_slide()
+
+    # Small step assist: lift over low curbs/thresholds instead of getting stuck.
+    var horizontal_motion := Vector3(velocity.x, 0.0, velocity.z) * delta
+    var stepped := false
+    if is_on_floor() and horizontal_motion.length() > 0.001 and test_move(global_transform, horizontal_motion):
+        var step_height := 0.38
+        var raised := global_transform.translated(Vector3.UP * step_height)
+        if not test_move(raised, horizontal_motion):
+            global_position.y += step_height
+            var step_collision := move_and_collide(horizontal_motion)
+            if step_collision == null:
+                var down_collision := move_and_collide(Vector3.DOWN * (step_height + 0.12))
+                stepped = down_collision != null
+            if not stepped:
+                global_position.y -= step_height
+    if not stepped:
+        move_and_slide()
 
 func interact_now() -> void:
     _interact()
@@ -83,8 +99,9 @@ func interact_now() -> void:
 func _interact() -> void:
     var nearest: Node3D
     var best := INF
+    var actor_position: Vector3 = active_car.global_position if active_car != null else global_position
     for point in get_tree().get_nodes_in_group("world_interactables"):
-        var distance := Vector2(global_position.x, global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
+        var distance := Vector2(actor_position.x, actor_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
         var limit := 2.4 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
         if distance < limit and distance < best:
