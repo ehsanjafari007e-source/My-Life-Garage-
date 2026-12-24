@@ -90,10 +90,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
     if not game_started:
         return
-    story_elapsed += delta
-    if story_elapsed >= 1800.0:
-        _finish_story()
-        return
     hud_refresh_timer += delta
     if hud_refresh_timer >= 0.35:
         hud_refresh_timer = 0.0
@@ -168,7 +164,10 @@ func _finish_story() -> void:
     credit.add_theme_font_size_override("font_size", 30)
     credit.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
     black_screen.add_child(credit)
-    # پایان داستان روی صفحه باقی می‌ماند و بازی خودکار به منو برنمی‌گردد.
+    await get_tree().create_timer(4.0).timeout
+    if is_instance_valid(ending_layer):
+        ending_layer.queue_free()
+    _make_main_menu()
 
 func _style_menu_button(button: Button, accent: bool = false) -> void:
     var normal := StyleBoxFlat.new()
@@ -262,6 +261,7 @@ func _make_main_menu() -> void:
     buttons.add_child(continue_button)
     _style_menu_button(continue_button)
     continue_button.pressed.connect(_continue_game)
+    continue_button.disabled = story_finished
 
     var settings_button := Button.new()
     settings_button.text = "تنظیمات"
@@ -822,6 +822,7 @@ func talk_to_mechanic() -> void:
         14:
             show_message("حاجی آچار: قهرمان! تو از پس ماشین، همسایه و مرغ بر اومدی. از این به بعد دهکده پر از ماجراست؛ کار کن، رانندگی کن و هر وقت صدای «قوقولی‌قوقو» شنیدی، بدون رئیس جدید تعمیرگاه برگشته!")
             story_step = 15
+            _finish_story()
         _:
             show_message("حاجی آچار: من امروز مرخصی‌ام؛ دارم به مرغ شکایت می‌کنم که چرا آچارم رو بیمه نکرده! برو توی دهکده بگرد، شاید ماجرای تازه‌ای پیدا کردی.")
 
@@ -1684,6 +1685,7 @@ func save_game() -> void:
     data.set_value("jobs", "active_job", active_job)
     data.set_value("story", "step", story_step)
     data.set_value("story", "elapsed", story_elapsed)
+    data.set_value("story", "finished", story_finished)
     data.set_value("jobs", "last_day", job_last_day)
     data.set_value("car", "owned", car_owned)
     var cars := get_tree().get_nodes_in_group("drivable_car")
@@ -1724,6 +1726,8 @@ func load_game() -> void:
     active_job = str(data.get_value("jobs", "active_job", active_job))
     story_step = int(data.get_value("story", "step", story_step))
     story_elapsed = float(data.get_value("story", "elapsed", story_elapsed))
+    story_finished = bool(data.get_value("story", "finished", story_finished))
+    story_finished = bool(data.get_value("story", "finished", story_finished))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
     _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
