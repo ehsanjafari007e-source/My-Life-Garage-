@@ -877,7 +877,7 @@ func _make_interactables() -> void:
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
     _add_interactable("mechanic", Vector3(-19, 0, -5))
-    _add_interactable("story_start", Vector3(8, 0, 15))
+    _add_interactable("story_start", Vector3(-10, 0, 15))
     _add_interactable("corn_pickup", Vector3(-26, 0, -8))
     _add_interactable("corn_drop", Vector3(-21, 0, -8))
     _add_interactable("chicken_boss", Vector3(-19, 0, -10))
@@ -992,7 +992,7 @@ func _make_trees() -> void:
         if x >= -25.0 and x <= -7.0 and z >= -1.0 and z <= 16.0:
             continue
         # Keep the garage interior and driveway free of tree trunks and crowns.
-        if x >= -28.0 and x <= -10.0 and z >= -21.0 and z <= -5.0:
+        if x >= -31.0 and x <= -7.0 and z >= -24.0 and z <= -2.0:
             continue
         _box(self, Vector3(0.7, 3.2, 0.7), Vector3(x, 1.6, z), Color(0.28, 0.16, 0.08))
         var crown := MeshInstance3D.new()
@@ -1944,7 +1944,7 @@ func _make_animals() -> void:
 func _make_chicken_story() -> void:
     story_chicken = Node3D.new()
     story_chicken.name = "StoryChicken"
-    story_chicken.position = Vector3(8.0, 0.0, 15.0)
+    story_chicken.position = Vector3(-9.0, 0.0, 15.0)
     var feather := StandardMaterial3D.new()
     feather.albedo_color = Color(0.94, 0.88, 0.66)
     var body := MeshInstance3D.new()
@@ -2004,7 +2004,7 @@ func _make_chicken_story() -> void:
 
     story_neighbor = Node3D.new()
     story_neighbor.name = "ChickenOwnerNeighbor"
-    story_neighbor.position = Vector3(10.0, 0.0, 15.0)
+    story_neighbor.position = Vector3(-12.0, 0.0, 15.0)
     var shirt := StandardMaterial3D.new()
     shirt.albedo_color = Color(0.55, 0.22, 0.13)
     var torso := MeshInstance3D.new()
@@ -2118,11 +2118,11 @@ func _restore_chicken_story_state() -> void:
     story_chicken.visible = chicken_story_stage != 5
     story_neighbor.visible = chicken_story_stage < 5
     if chicken_story_stage == 0 or chicken_story_stage == 1:
-        story_chicken.position = Vector3(8.0, 0.0, 15.0)
-        story_neighbor.position = Vector3(10.0, 0.0, 15.0)
+        story_chicken.position = Vector3(-9.0, 0.0, 15.0)
+        story_neighbor.position = Vector3(-12.0, 0.0, 15.0)
     elif chicken_story_stage >= 2:
         story_chicken.position = Vector3(-19.0, 0.0, -10.0)
-        story_neighbor.position = Vector3(-32.0, 0.0, -12.0)
+        story_neighbor.position = Vector3(-9.0, 0.0, -8.0)
     if chicken_story_stage == 5:
         story_chicken.position = Vector3(-30.0, 0.0, -12.0)
     if corn_pickup_visual:
@@ -2130,9 +2130,14 @@ func _restore_chicken_story_state() -> void:
 
 func _update_chicken_story(delta: float) -> void:
     if chicken_story_stage == 1 and story_chicken and story_neighbor:
+        # Keep the chase on the west-side grass, never across the main road.
         var garage_target := Vector3(-19.0, 0.0, -10.0)
-        story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
-        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-32.0, 0.0, -12.0), delta * 2.8)
+        var chicken_waypoint := Vector3(-9.0, 0.0, -10.0)
+        if story_chicken.position.z > -10.15:
+            story_chicken.position = story_chicken.position.move_toward(chicken_waypoint, delta * 3.2)
+        else:
+            story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
+        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-9.0, 0.0, -8.0), delta * 2.8)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
             show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
@@ -2177,7 +2182,7 @@ func repair_car() -> void:
 func _make_town_people() -> void:
     # Three lightweight, detailed 3D villagers with distinct clothes and faces.
     _make_person("ShopCustomer", Vector3(20.0, 0.0, -1.0), Color(0.22, 0.38, 0.72), Color(0.16, 0.18, 0.22), Color(0.76, 0.55, 0.40), Color(0.12, 0.075, 0.045))
-    _make_person("VillageResident", Vector3(3.0, 0.0, 17.0), Color(0.58, 0.25, 0.16), Color(0.25, 0.22, 0.18), Color(0.86, 0.66, 0.50), Color(0.28, 0.16, 0.08))
+    _make_person("VillageResident", Vector3(-10.0, 0.0, 24.0), Color(0.58, 0.25, 0.16), Color(0.25, 0.22, 0.18), Color(0.86, 0.66, 0.50), Color(0.28, 0.16, 0.08))
     _make_person("CityResident", Vector3(43.0, 0.0, 17.0), Color(0.20, 0.48, 0.34), Color(0.12, 0.16, 0.20), Color(0.66, 0.46, 0.34), Color(0.06, 0.045, 0.035))
     _make_person("FarmWorker", Vector3(13.0, 0.0, 19.0), Color(0.72, 0.30, 0.12), Color(0.18, 0.22, 0.24), Color(0.72, 0.50, 0.34), Color(0.16, 0.10, 0.06))
     _make_person("TownShopper", Vector3(35.0, 0.0, 8.0), Color(0.48, 0.22, 0.52), Color(0.22, 0.24, 0.32), Color(0.88, 0.68, 0.52), Color(0.20, 0.12, 0.08))
