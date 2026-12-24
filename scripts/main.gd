@@ -148,6 +148,8 @@ func _finish_story() -> void:
         player.set_process_unhandled_input(false)
     for vehicle in get_tree().get_nodes_in_group("drivable_car"):
         vehicle.set_physics_process(false)
+    # Let the final story dialogue remain visible before the credits screen.
+    await get_tree().create_timer(4.0).timeout
     var ending_layer := CanvasLayer.new()
     ending_layer.layer = 1000
     add_child(ending_layer)
