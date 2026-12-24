@@ -64,7 +64,7 @@ func _ready() -> void:
     _make_landscape_detail()
     _make_player()
     # Park the player's own car in the open driveway beside the home, clearly visible at spawn.
-    _make_car(Vector3(-20.5, 0.0, 16.0))
+    _make_car(Vector3(-24.0, 0.0, -4.5))
     _make_traffic()
     _make_animals()
     _make_ui()
@@ -206,11 +206,13 @@ func _make_main_menu() -> void:
     cover.texture = load("res://assets/game_cover.svg")
     cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(cover)
 
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     shade.color = Color(0.015, 0.025, 0.035, 0.58)
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(shade)
 
     var panel := Panel.new()
