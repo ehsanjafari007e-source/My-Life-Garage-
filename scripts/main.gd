@@ -342,10 +342,10 @@ func _start_game() -> void:
         menu_layer = null
     chicken_story_stage = 0
     if story_chicken:
-        story_chicken.position = Vector3(8.0, 0.0, 15.0)
+        story_chicken.position = Vector3(8.0, 0.0, 18.0)
         story_chicken.visible = true
     if story_neighbor:
-        story_neighbor.position = Vector3(10.0, 0.0, 15.0)
+        story_neighbor.position = Vector3(13.0, 0.0, 19.0)
         story_neighbor.visible = true
     if corn_pickup_visual:
         corn_pickup_visual.visible = true
@@ -990,6 +990,9 @@ func _make_trees() -> void:
             continue
         # Keep trees clear of the starting house and yard.
         if x >= -25.0 and x <= -7.0 and z >= -1.0 and z <= 16.0:
+            continue
+        # Keep the garage interior and driveway free of tree trunks and crowns.
+        if x >= -28.0 and x <= -10.0 and z >= -21.0 and z <= -5.0:
             continue
         _box(self, Vector3(0.7, 3.2, 0.7), Vector3(x, 1.6, z), Color(0.28, 0.16, 0.08))
         var crown := MeshInstance3D.new()
@@ -1996,6 +1999,7 @@ func _make_chicken_story() -> void:
     title.pixel_size = 0.012
     title.modulate = Color(1.0, 0.78, 0.28)
     story_chicken.add_child(title)
+    story_chicken.scale = Vector3(0.78, 0.78, 0.78)
     add_child(story_chicken)
 
     story_neighbor = Node3D.new()
@@ -2005,24 +2009,44 @@ func _make_chicken_story() -> void:
     shirt.albedo_color = Color(0.55, 0.22, 0.13)
     var torso := MeshInstance3D.new()
     var torso_mesh := CapsuleMesh.new()
-    torso_mesh.radius = 0.32
-    torso_mesh.height = 0.95
+    torso_mesh.radius = 0.25
+    torso_mesh.height = 0.82
     torso.mesh = torso_mesh
-    torso.position.y = 1.0
+    torso.position.y = 0.92
     torso.material_override = shirt
     story_neighbor.add_child(torso)
+    var neighbor_pants := StandardMaterial3D.new()
+    neighbor_pants.albedo_color = Color(0.16, 0.18, 0.20)
+    for side in [-1.0, 1.0]:
+        var leg := MeshInstance3D.new()
+        var leg_mesh := CapsuleMesh.new()
+        leg_mesh.radius = 0.105
+        leg_mesh.height = 0.66
+        leg.mesh = leg_mesh
+        leg.position = Vector3(side * 0.14, 0.34, 0.0)
+        leg.material_override = neighbor_pants
+        story_neighbor.add_child(leg)
+        var arm := MeshInstance3D.new()
+        var arm_mesh := CapsuleMesh.new()
+        arm_mesh.radius = 0.085
+        arm_mesh.height = 0.58
+        arm.mesh = arm_mesh
+        arm.position = Vector3(side * 0.34, 0.98, 0.0)
+        arm.rotation.z = side * -0.18
+        arm.material_override = shirt
+        story_neighbor.add_child(arm)
     var face := MeshInstance3D.new()
     var face_mesh := SphereMesh.new()
-    face_mesh.radius = 0.25
+    face_mesh.radius = 0.19
     face.mesh = face_mesh
-    face.position.y = 1.72
+    face.position = Vector3(0, 1.58, -0.015)
     var skin := StandardMaterial3D.new()
     skin.albedo_color = Color(0.79, 0.57, 0.42)
     face.material_override = skin
     story_neighbor.add_child(face)
     var neighbor_name := Label3D.new()
     neighbor_name.text = "همسایه"
-    neighbor_name.position.y = 2.2
+    neighbor_name.position.y = 2.08
     neighbor_name.font_size = 36
     neighbor_name.pixel_size = 0.012
     story_neighbor.add_child(neighbor_name)
@@ -2098,7 +2122,7 @@ func _restore_chicken_story_state() -> void:
         story_neighbor.position = Vector3(10.0, 0.0, 15.0)
     elif chicken_story_stage >= 2:
         story_chicken.position = Vector3(-19.0, 0.0, -10.0)
-        story_neighbor.position = Vector3(-28.0, 0.0, -11.5)
+        story_neighbor.position = Vector3(-32.0, 0.0, -12.0)
     if chicken_story_stage == 5:
         story_chicken.position = Vector3(-30.0, 0.0, -12.0)
     if corn_pickup_visual:
@@ -2108,7 +2132,7 @@ func _update_chicken_story(delta: float) -> void:
     if chicken_story_stage == 1 and story_chicken and story_neighbor:
         var garage_target := Vector3(-19.0, 0.0, -10.0)
         story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
-        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-28.0, 0.0, -11.5), delta * 2.8)
+        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-32.0, 0.0, -12.0), delta * 2.8)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
             show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
