@@ -2013,7 +2013,7 @@ func talk_to_story_chicken() -> void:
 func _restore_chicken_story_state() -> void:
     if story_chicken == null:
         return
-    story_chicken.visible = chicken_story_stage < 5
+    story_chicken.visible = chicken_story_stage != 5
     story_neighbor.visible = chicken_story_stage < 5
     if chicken_story_stage == 0 or chicken_story_stage == 1:
         story_chicken.position = Vector3(8.0, 0.0, 15.0)
