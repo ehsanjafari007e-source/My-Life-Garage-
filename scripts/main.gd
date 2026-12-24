@@ -363,7 +363,6 @@ func _continue_game() -> void:
     if menu_layer:
         menu_layer.queue_free()
         menu_layer = null
-    chicken_story_stage = int(ConfigFile.new().get_value("story", "chicken_stage", 0))
     show_message("ادامه داستان: از همان مرحله و مأموریت ذخیره‌شده ادامه می‌دهیم.")
 
 func _show_menu_settings() -> void:
@@ -799,6 +798,7 @@ func _make_interactables() -> void:
     _add_interactable("car_dealer", Vector3(43, 0, -12))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
+    _add_interactable("mechanic", Vector3(-19, 0, -5))
     _add_interactable("story_start", Vector3(8, 0, 15))
     _add_interactable("corn_pickup", Vector3(-26, 0, -8))
     _add_interactable("corn_drop", Vector3(-21, 0, -8))
@@ -1777,6 +1777,9 @@ func _load_game() -> void:
     money = int(data.get_value("player", "money", money))
     day = int(data.get_value("player", "day", day))
     hunger = int(data.get_value("player", "hunger", hunger))
+    story_step = int(data.get_value("story", "step", story_step))
+    story_finished = bool(data.get_value("story", "finished", story_finished))
+    chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
     active_job = str(data.get_value("jobs", "active_job", active_job))
     chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
