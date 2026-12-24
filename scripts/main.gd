@@ -450,7 +450,7 @@ func _make_environment() -> void:
     env.adjustment_enabled = true
     env.adjustment_contrast = 1.12
     env.adjustment_saturation = 0.82
-    env.ssao_enabled = true
+    env.ssao_enabled = false
     env.ssao_radius = 1.2
     env.ssao_intensity = 1.15
     world_env.environment = env
@@ -459,7 +459,7 @@ func _make_environment() -> void:
     sun.rotation_degrees = Vector3(-38, -28, 0)
     sun.light_color = Color(1.0, 0.91, 0.78)
     sun.light_energy = 1.35
-    sun.shadow_enabled = true
+    sun.shadow_enabled = false
     sun.shadow_bias = 0.035
     sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     sun.directional_shadow_max_distance = 75.0
@@ -1306,7 +1306,7 @@ func _make_ui() -> void:
     dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
     dialogue_panel.offset_left = 22
     dialogue_panel.offset_right = -22
-    dialogue_panel.offset_top = -88
+    dialogue_panel.offset_top = -132
     dialogue_panel.offset_bottom = -18
     var dialogue_style := StyleBoxFlat.new()
     dialogue_style.bg_color = Color(0.025, 0.035, 0.045, 0.91)
@@ -1327,7 +1327,7 @@ func _make_ui() -> void:
     help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     help_label.add_theme_font_size_override("font_size", 15)
     help_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
-    help_label.custom_minimum_size = Vector2(0, 48)
+    help_label.custom_minimum_size = Vector2(0, 92)
     dialogue_panel.add_child(help_label)
     dialogue_panel.set_meta("dialogue_label", true)
     set_meta("dialogue_panel", dialogue_panel)
@@ -1658,7 +1658,7 @@ func show_message(message: String) -> void:
         var dialogue_panel = get_meta("dialogue_panel", null)
         if dialogue_panel:
             dialogue_panel.visible = true
-        message_time = 5.5
+        message_time = 8.0
 
 func earn_money(amount: int) -> void:
     money += amount
@@ -2240,7 +2240,7 @@ func talk_to_story_chicken() -> void:
     if chicken_story_stage == 1 or chicken_story_stage == 0:
         show_message("مرغ: قوقولی‌قوقو! جلسه هیئت‌مدیره دارم؛ مزاحم نشو!")
     elif chicken_story_stage == 2 or chicken_story_stage == 3:
-        show_message("مرغ: من مدیرعامل اینجام! بدون ذرت درجه‌یک از دفترم تکون نمی‌خورم!")
+        show_message("مرغ: من مدیرعامل اینجام! بدون ذرت درجه‌یک از دفترم تکون نمی‌خورم!\\nحاجی آچار: فقط لطفاً حقوقت رو با تخم‌مرغ نده؛ انبارمون جا نداره!")
     elif chicken_story_stage == 4:
         chicken_story_stage = 6
         show_message("مرغ: ذرت؟! جلسه تموم شد! من رفتم دنبال ناهار؛ تعمیرگاه آزاد شد!")
@@ -2279,14 +2279,14 @@ func _update_chicken_story(delta: float) -> void:
             story_neighbor.look_at(Vector3(-30.0, story_neighbor.position.y, -8.0), Vector3.UP)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
-            show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
+            show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده!\\nهمسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
             save_game()
     elif chicken_story_stage == 6 and story_chicken:
         story_chicken.position = story_chicken.position.move_toward(Vector3(-30.0, 0.0, -12.0), delta * 3.0)
         if story_chicken.position.x < -29.5:
             chicken_story_stage = 5
             story_step = 0
-            show_message("حاجی آچار: بالاخره مرغ رفت! حالا بیا سراغ ماشینت؛ اول آچار رو پیدا کنیم.")
+            show_message("حاجی آچار: بالاخره مرغ رفت! حالا بیا سراغ ماشینت؛ اول آچار رو پیدا کنیم.\\nمرغ از دور: آچار رو پس می‌دم، ولی حق مدیریت من محفوظ بمونه!")
             save_game()
 
 func repair_car() -> void:
