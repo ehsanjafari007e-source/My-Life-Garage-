@@ -1,4 +1,4 @@
-extends Node3D
+extends AnimatableBody3D
 
 @export var travel_speed := 4.0
 @export var start_z := -96.0
@@ -8,11 +8,19 @@ extends Node3D
 var wheel_nodes: Array[Node3D] = []
 
 func _ready() -> void:
+    # A real physics collider keeps traffic from ghosting through the player.
+    sync_to_physics = true
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(1.95, 1.75, 4.1)
+    collision.shape = shape
+    collision.position.y = 0.88
+    add_child(collision)
     # The front of the model faces local -Z; turn it around for +Z traffic.
     rotation.y = PI if direction > 0.0 else 0.0
     _build_vehicle()
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
     position.z += travel_speed * direction * delta
     for wheel in wheel_nodes:
         wheel.rotate_x(travel_speed * direction * delta * 0.9)
