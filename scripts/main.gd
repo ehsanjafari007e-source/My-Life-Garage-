@@ -34,6 +34,10 @@ var game_started := false
 var story_step := 0
 var story_elapsed := 0.0
 var story_finished := false
+var chicken_story_stage := 0
+var story_chicken: Node3D
+var story_neighbor: Node3D
+var corn_pickup_visual: Node3D
 var house_door: Node3D
 var house_door_open := false
 var job_menu_layer: CanvasLayer
@@ -67,6 +71,7 @@ func _ready() -> void:
     _make_car(Vector3(-24.0, 0.0, -4.5))
     _make_traffic()
     _make_animals()
+    _make_chicken_story()
     _make_ui()
     _make_mobile_controls()
     _load_game()
@@ -133,6 +138,7 @@ func _process(delta: float) -> void:
         message_time -= delta
         if message_time <= 0.0:
             _refresh_hud()
+    _update_chicken_story(delta)
     _update_interaction_hint()
 
 
@@ -334,7 +340,16 @@ func _start_game() -> void:
     if menu_layer:
         menu_layer.queue_free()
         menu_layer = null
-    show_message("فصل اول شروع شد: آچار گمشده، ماشین بدقلق و مرغی که فکر می‌کند مدیرعامل است! اول برو حاجی آچار را پیدا کن.")
+    chicken_story_stage = 0
+    if story_chicken:
+        story_chicken.position = Vector3(8.0, 0.0, 15.0)
+        story_chicken.visible = true
+    if story_neighbor:
+        story_neighbor.position = Vector3(10.0, 0.0, 15.0)
+        story_neighbor.visible = true
+    if corn_pickup_visual:
+        corn_pickup_visual.visible = true
+    show_message("فصل اول: اول برو پیش همسایه؛ مرغش دوباره فرار کرده!")
 
 func _continue_game() -> void:
     _load_game()
@@ -348,6 +363,7 @@ func _continue_game() -> void:
     if menu_layer:
         menu_layer.queue_free()
         menu_layer = null
+    chicken_story_stage = int(ConfigFile.new().get_value("story", "chicken_stage", 0))
     show_message("ادامه داستان: از همان مرحله و مأموریت ذخیره‌شده ادامه می‌دهیم.")
 
 func _show_menu_settings() -> void:
@@ -783,6 +799,10 @@ func _make_interactables() -> void:
     _add_interactable("car_dealer", Vector3(43, 0, -12))
     _add_interactable("weather", Vector3(7, 0, 20))
     _add_interactable("gas_station", Vector3(25, 0, 29))
+    _add_interactable("story_start", Vector3(8, 0, 15))
+    _add_interactable("corn_pickup", Vector3(-26, 0, -8))
+    _add_interactable("corn_drop", Vector3(-21, 0, -8))
+    _add_interactable("chicken_boss", Vector3(-19, 0, -10))
     _add_interactable("story", Vector3(8, 0, 15))
     _add_interactable("story", Vector3(20, 0, -1))
     _add_interactable("story", Vector3(35, 0, 8))
@@ -799,6 +819,9 @@ func _make_story_points() -> void:
     add_child(garage_note)
 
 func talk_to_mechanic() -> void:
+    if chicken_story_stage < 5:
+        show_message("حاجی آچار: اول اون مرغ مدیرعامل رو از تعمیرگاه بیرون کن؛ بعد می‌رسیم به ماشین!")
+        return
     match story_step:
         0:
             show_message("حاجی آچار: به‌به! صاحب ماشین افسانه‌ای رسید! این ماشین رو که دیدم، اول فکر کردم یخچال فریزرِ چرخ‌دارِ عموته! برو از همسایه آچار بگیر؛ فقط نگو من فرستادمت، هنوز بابت پنچرگیری دوچرخه‌ش قسط می‌دم!")
@@ -1442,6 +1465,14 @@ func _update_interaction_hint() -> void:
         prompt = "برای خرید خوراکی، دکمه «تعامل» را بزن"
     elif nearest_kind == "mechanic":
         prompt = "برای صحبت با حاجی آچار، دکمه «تعامل» را بزن"
+    elif nearest_kind == "story_start":
+        prompt = "برای شروع ماجرای مرغ، تعامل را بزن"
+    elif nearest_kind == "corn_pickup":
+        prompt = "برای برداشتن ذرت، تعامل را بزن"
+    elif nearest_kind == "corn_drop":
+        prompt = "برای گذاشتن ذرت، تعامل را بزن"
+    elif nearest_kind == "chicken_boss":
+        prompt = "برای صحبت با رئیس مرغی، تعامل را بزن"
     interaction_label.text = prompt
     interaction_label.visible = true
 
@@ -1688,6 +1719,7 @@ func save_game() -> void:
     data.set_value("story", "step", story_step)
     data.set_value("story", "elapsed", story_elapsed)
     data.set_value("story", "finished", story_finished)
+    data.set_value("story", "chicken_stage", chicken_story_stage)
     data.set_value("jobs", "last_day", job_last_day)
     data.set_value("car", "owned", car_owned)
     var cars := get_tree().get_nodes_in_group("drivable_car")
@@ -1729,7 +1761,7 @@ func load_game() -> void:
     story_step = int(data.get_value("story", "step", story_step))
     story_elapsed = float(data.get_value("story", "elapsed", story_elapsed))
     story_finished = bool(data.get_value("story", "finished", story_finished))
-    story_finished = bool(data.get_value("story", "finished", story_finished))
+    chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
     _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
@@ -1746,6 +1778,7 @@ func _load_game() -> void:
     day = int(data.get_value("player", "day", day))
     hunger = int(data.get_value("player", "hunger", hunger))
     active_job = str(data.get_value("jobs", "active_job", active_job))
+    chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
     _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
@@ -1820,6 +1853,173 @@ func _make_animals() -> void:
     chicken_b.set("wander_speed", 0.7)
     chicken_b.position = Vector3(25, 0, 17)
     add_child(chicken_b)
+
+
+func _make_chicken_story() -> void:
+    story_chicken = Node3D.new()
+    story_chicken.name = "StoryChicken"
+    story_chicken.position = Vector3(8.0, 0.0, 15.0)
+    var feather := StandardMaterial3D.new()
+    feather.albedo_color = Color(0.94, 0.88, 0.66)
+    var body := MeshInstance3D.new()
+    var body_mesh := SphereMesh.new()
+    body_mesh.radius = 0.48
+    body_mesh.height = 0.78
+    body.mesh = body_mesh
+    body.position = Vector3(0, 0.58, 0)
+    body.material_override = feather
+    story_chicken.add_child(body)
+    var head := MeshInstance3D.new()
+    var head_mesh := SphereMesh.new()
+    head_mesh.radius = 0.28
+    head_mesh.height = 0.48
+    head.mesh = head_mesh
+    head.position = Vector3(0, 1.08, -0.30)
+    head.material_override = feather
+    story_chicken.add_child(head)
+    var beak := MeshInstance3D.new()
+    var beak_mesh := BoxMesh.new()
+    beak_mesh.size = Vector3(0.22, 0.12, 0.22)
+    beak.mesh = beak_mesh
+    beak.position = Vector3(0, 1.03, -0.58)
+    var beak_mat := StandardMaterial3D.new()
+    beak_mat.albedo_color = Color(0.95, 0.48, 0.08)
+    beak.material_override = beak_mat
+    story_chicken.add_child(beak)
+    var comb := MeshInstance3D.new()
+    var comb_mesh := SphereMesh.new()
+    comb_mesh.radius = 0.13
+    comb_mesh.height = 0.22
+    comb.mesh = comb_mesh
+    comb.position = Vector3(0, 1.38, -0.28)
+    var comb_mat := StandardMaterial3D.new()
+    comb_mat.albedo_color = Color(0.78, 0.12, 0.10)
+    comb.material_override = comb_mat
+    story_chicken.add_child(comb)
+    for side in [-1.0, 1.0]:
+        var eye := MeshInstance3D.new()
+        var eye_mesh := SphereMesh.new()
+        eye_mesh.radius = 0.045
+        eye.mesh = eye_mesh
+        eye.position = Vector3(side * 0.16, 1.12, -0.53)
+        var eye_mat := StandardMaterial3D.new()
+        eye_mat.albedo_color = Color(0.04, 0.035, 0.025)
+        eye.material_override = eye_mat
+        story_chicken.add_child(eye)
+    var title := Label3D.new()
+    title.text = "مدیرعامل مرغی!"
+    title.position = Vector3(0, 1.8, 0)
+    title.font_size = 34
+    title.pixel_size = 0.012
+    title.modulate = Color(1.0, 0.78, 0.28)
+    story_chicken.add_child(title)
+    add_child(story_chicken)
+
+    story_neighbor = Node3D.new()
+    story_neighbor.name = "ChickenOwnerNeighbor"
+    story_neighbor.position = Vector3(10.0, 0.0, 15.0)
+    var shirt := StandardMaterial3D.new()
+    shirt.albedo_color = Color(0.55, 0.22, 0.13)
+    var torso := MeshInstance3D.new()
+    var torso_mesh := CapsuleMesh.new()
+    torso_mesh.radius = 0.32
+    torso_mesh.height = 0.95
+    torso.mesh = torso_mesh
+    torso.position.y = 1.0
+    torso.material_override = shirt
+    story_neighbor.add_child(torso)
+    var face := MeshInstance3D.new()
+    var face_mesh := SphereMesh.new()
+    face_mesh.radius = 0.25
+    face.mesh = face_mesh
+    face.position.y = 1.72
+    var skin := StandardMaterial3D.new()
+    skin.albedo_color = Color(0.79, 0.57, 0.42)
+    face.material_override = skin
+    story_neighbor.add_child(face)
+    var neighbor_name := Label3D.new()
+    neighbor_name.text = "همسایه"
+    neighbor_name.position.y = 2.2
+    neighbor_name.font_size = 36
+    neighbor_name.pixel_size = 0.012
+    story_neighbor.add_child(neighbor_name)
+    add_child(story_neighbor)
+
+    corn_pickup_visual = Node3D.new()
+    corn_pickup_visual.name = "StoryCorn"
+    corn_pickup_visual.position = Vector3(-26.0, 0.0, -8.0)
+    var corn_mesh := SphereMesh.new()
+    corn_mesh.radius = 0.22
+    corn_mesh.height = 0.58
+    var corn := MeshInstance3D.new()
+    corn.mesh = corn_mesh
+    corn.position.y = 0.35
+    var corn_mat := StandardMaterial3D.new()
+    corn_mat.albedo_color = Color(1.0, 0.72, 0.12)
+    corn.material_override = corn_mat
+    corn_pickup_visual.add_child(corn)
+    var corn_label := Label3D.new()
+    corn_label.text = "ذرت"
+    corn_label.position.y = 0.9
+    corn_label.font_size = 38
+    corn_label.pixel_size = 0.012
+    corn_pickup_visual.add_child(corn_label)
+    add_child(corn_pickup_visual)
+
+func begin_chicken_chase() -> void:
+    if chicken_story_stage != 0:
+        show_message("همسایه: ماجرای مرغ شروع شده؛ برو دنبالش سمت تعمیرگاه!")
+        return
+    chicken_story_stage = 1
+    show_message("همسایه: وایسا مرغ! باز داری کجا می‌ری؟! مرغ فرار کرد؛ دنبالش تا تعمیرگاه برو!")
+    save_game()
+
+func pick_up_story_corn() -> void:
+    if chicken_story_stage != 2:
+        show_message("فعلاً لازم نیست ذرت برداری.")
+        return
+    chicken_story_stage = 3
+    if corn_pickup_visual:
+        corn_pickup_visual.visible = false
+    show_message("ذرت رو برداشتی. ببرش جلوی درِ تعمیرگاه تا مرغ دنبالش بیاد.")
+    save_game()
+
+func place_story_corn() -> void:
+    if chicken_story_stage != 3:
+        show_message("اول باید ذرت رو از کنار تعمیرگاه برداری.")
+        return
+    chicken_story_stage = 4
+    show_message("ذرت رو جلوی در گذاشتی! حالا با مرغِ رئیس صحبت کن تا دنبال ذرت از تعمیرگاه بیرون بیاد.")
+    save_game()
+
+func talk_to_story_chicken() -> void:
+    if chicken_story_stage == 1 or chicken_story_stage == 0:
+        show_message("مرغ: قوقولی‌قوقو! جلسه هیئت‌مدیره دارم؛ مزاحم نشو!")
+    elif chicken_story_stage == 2 or chicken_story_stage == 3:
+        show_message("مرغ: من مدیرعامل اینجام! بدون ذرت درجه‌یک از دفترم تکون نمی‌خورم!")
+    elif chicken_story_stage == 4:
+        chicken_story_stage = 6
+        show_message("مرغ: ذرت؟! جلسه تموم شد! من رفتم دنبال ناهار؛ تعمیرگاه آزاد شد!")
+        save_game()
+    else:
+        show_message("مرغ: من دیگه مدیرعامل نیستم؛ فقط مشاور افتخاری دونه‌ها هستم!")
+
+func _update_chicken_story(delta: float) -> void:
+    if chicken_story_stage == 1 and story_chicken and story_neighbor:
+        var garage_target := Vector3(-19.0, 0.0, -10.0)
+        story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
+        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-16.5, 0.0, -11.5), delta * 2.8)
+        if story_chicken.position.distance_to(garage_target) < 0.12:
+            chicken_story_stage = 2
+            show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
+            save_game()
+    elif chicken_story_stage == 6 and story_chicken:
+        story_chicken.position = story_chicken.position.move_toward(Vector3(-30.0, 0.0, -12.0), delta * 3.0)
+        if story_chicken.position.x < -29.5:
+            chicken_story_stage = 5
+            story_step = 0
+            show_message("حاجی آچار: بالاخره مرغ رفت! حالا بیا سراغ ماشینت؛ اول آچار رو پیدا کنیم.")
+            save_game()
 
 func repair_car() -> void:
     var cars := get_tree().get_nodes_in_group("drivable_car")
