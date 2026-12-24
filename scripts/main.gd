@@ -518,6 +518,7 @@ func _make_buildings() -> void:
     _box(self, Vector3(1.6, 1.2, 0.12), Vector3(52.8, 3.2, 28.58), Color(0.35, 0.68, 0.82))
     _box(self, Vector3(2, 2.4, 0.15), Vector3(17, 1.2, -3.4), Color(0.18, 0.38, 0.22))
     _make_garage_details()
+    _make_garage_interior()
 
 func _add_furniture_collision(size: Vector3, pos: Vector3) -> void:
     var body := StaticBody3D.new()
@@ -784,6 +785,83 @@ func _make_garage_details() -> void:
         tire_mat.roughness = 0.96
         tire.material_override = tire_mat
         add_child(tire)
+
+func _make_garage_interior() -> void:
+    # Detailed, walkable repair workshop: keep the central vehicle bay clear.
+    var floor_mark := StandardMaterial3D.new()
+    floor_mark.albedo_color = Color(0.88, 0.62, 0.12)
+    floor_mark.roughness = 0.8
+    for x in [-24.5, -13.5]:
+        _detail_box(self, Vector3(0.12, 0.025, 8.6), Vector3(x, 0.325, -13.0), Color(0.92, 0.66, 0.12))
+    for z in [-17.2, -8.8]:
+        _detail_box(self, Vector3(11.0, 0.025, 0.12), Vector3(-19.0, 0.325, z), Color(0.92, 0.66, 0.12))
+
+    # Long workbench and pegboard on the rear wall.
+    _detail_box(self, Vector3(6.2, 0.18, 0.9), Vector3(-19.0, 1.05, -17.7), Color(0.34, 0.20, 0.11))
+    for x in [-21.7, -19.0, -16.3]:
+        _detail_box(self, Vector3(0.14, 1.0, 0.14), Vector3(x, 0.52, -17.7), Color(0.18, 0.17, 0.16))
+    _detail_box(self, Vector3(6.0, 1.5, 0.12), Vector3(-19.0, 2.45, -18.72), Color(0.34, 0.38, 0.39))
+    for x in range(-21, -16):
+        _detail_box(self, Vector3(0.045, 1.25, 0.05), Vector3(float(x), 2.45, -18.62), Color(0.18, 0.20, 0.21))
+    # Clearly visible tool silhouettes and storage bins.
+    for i in range(5):
+        var tool_color := Color(0.78, 0.72, 0.55) if i % 2 == 0 else Color(0.68, 0.18, 0.10)
+        _detail_box(self, Vector3(0.12, 0.72, 0.10), Vector3(-21.0 + float(i) * 0.85, 2.48, -18.52), tool_color)
+        _detail_box(self, Vector3(0.34, 0.10, 0.10), Vector3(-21.11 + float(i) * 0.85, 2.75, -18.52), tool_color)
+    for x in [-21.2, -19.0, -16.8]:
+        _detail_box(self, Vector3(0.85, 0.55, 0.65), Vector3(x, 0.68, -17.0), Color(0.18, 0.30, 0.48))
+        _detail_box(self, Vector3(0.88, 0.08, 0.68), Vector3(x, 1.0, -17.0), Color(0.72, 0.18, 0.10))
+
+    # Side shelving, spare parts and labeled cabinets.
+    for y in [0.85, 1.75, 2.65]:
+        _detail_box(self, Vector3(0.18, 0.10, 5.2), Vector3(-26.0, y, -13.0), Color(0.40, 0.25, 0.13))
+    for z in [-15.0, -13.4, -11.8]:
+        _detail_box(self, Vector3(0.85, 0.62, 0.75), Vector3(-25.65, 1.25, z), Color(0.20, 0.34, 0.52))
+        _detail_box(self, Vector3(0.62, 0.38, 0.58), Vector3(-25.65, 2.15, z), Color(0.68, 0.22, 0.12))
+    _detail_box(self, Vector3(0.9, 2.0, 0.8), Vector3(-12.2, 1.35, -16.7), Color(0.18, 0.22, 0.25))
+    _detail_box(self, Vector3(0.96, 0.12, 0.86), Vector3(-12.2, 2.42, -16.7), Color(0.82, 0.58, 0.12))
+    for z in [-14.8, -13.3]:
+        var tire := MeshInstance3D.new()
+        var tire_mesh := TorusMesh.new()
+        tire_mesh.inner_radius = 0.27
+        tire_mesh.outer_radius = 0.42
+        tire_mesh.rings = 8
+        tire_mesh.ring_segments = 16
+        tire.mesh = tire_mesh
+        tire.position = Vector3(-12.2, 0.48, z)
+        tire.rotation_degrees.x = 90
+        var tire_mat := StandardMaterial3D.new()
+        tire_mat.albedo_color = Color(0.045, 0.05, 0.055)
+        tire.material_override = tire_mat
+        add_child(tire)
+
+    # Oil drums, jack and a compact engine display near the wall, not in the driving lane.
+    for x in [-23.8, -22.7]:
+        var drum := MeshInstance3D.new()
+        var drum_mesh := CylinderMesh.new()
+        drum_mesh.top_radius = 0.32
+        drum_mesh.bottom_radius = 0.32
+        drum_mesh.height = 0.9
+        drum.mesh = drum_mesh
+        drum.position = Vector3(x, 0.45, -8.8)
+        var drum_mat := StandardMaterial3D.new()
+        drum_mat.albedo_color = Color(0.62, 0.12, 0.08) if x < -23.0 else Color(0.16, 0.32, 0.52)
+        drum.material_override = drum_mat
+        add_child(drum)
+    _detail_box(self, Vector3(1.0, 0.16, 0.65), Vector3(-15.0, 0.18, -9.0), Color(0.18, 0.18, 0.17))
+    _detail_box(self, Vector3(0.16, 0.8, 0.16), Vector3(-15.0, 0.58, -9.0), Color(0.72, 0.18, 0.10))
+    _detail_box(self, Vector3(0.9, 0.48, 0.55), Vector3(-15.0, 1.18, -9.0), Color(0.36, 0.38, 0.40), 0.55, 0.25)
+
+    # Ceiling strip lights make the interior readable.
+    for x in [-23.0, -19.0, -15.0]:
+        var lamp := _detail_box(self, Vector3(2.0, 0.10, 0.35), Vector3(x, 4.55, -13.0), Color(1.0, 0.88, 0.58))
+        var lamp_mat := StandardMaterial3D.new()
+        lamp_mat.albedo_color = Color(1.0, 0.88, 0.58)
+        lamp_mat.emission_enabled = true
+        lamp_mat.emission = Color(1.0, 0.72, 0.34)
+        lamp_mat.emission_energy_multiplier = 0.55
+        lamp.material_override = lamp_mat
+
 
 func _make_interactables() -> void:
     _add_interactable("shop", Vector3(17, 0, -2))
@@ -2075,7 +2153,7 @@ func repair_car() -> void:
 func _make_town_people() -> void:
     # Three lightweight, detailed 3D villagers with distinct clothes and faces.
     _make_person("ShopCustomer", Vector3(20.0, 0.0, -1.0), Color(0.22, 0.38, 0.72), Color(0.16, 0.18, 0.22), Color(0.76, 0.55, 0.40), Color(0.12, 0.075, 0.045))
-    _make_person("VillageResident", Vector3(8.0, 0.0, 15.0), Color(0.58, 0.25, 0.16), Color(0.25, 0.22, 0.18), Color(0.86, 0.66, 0.50), Color(0.28, 0.16, 0.08))
+    _make_person("VillageResident", Vector3(3.0, 0.0, 17.0), Color(0.58, 0.25, 0.16), Color(0.25, 0.22, 0.18), Color(0.86, 0.66, 0.50), Color(0.28, 0.16, 0.08))
     _make_person("CityResident", Vector3(43.0, 0.0, 17.0), Color(0.20, 0.48, 0.34), Color(0.12, 0.16, 0.20), Color(0.66, 0.46, 0.34), Color(0.06, 0.045, 0.035))
     _make_person("FarmWorker", Vector3(13.0, 0.0, 19.0), Color(0.72, 0.30, 0.12), Color(0.18, 0.22, 0.24), Color(0.72, 0.50, 0.34), Color(0.16, 0.10, 0.06))
     _make_person("TownShopper", Vector3(35.0, 0.0, 8.0), Color(0.48, 0.22, 0.52), Color(0.22, 0.24, 0.32), Color(0.88, 0.68, 0.52), Color(0.20, 0.12, 0.08))
