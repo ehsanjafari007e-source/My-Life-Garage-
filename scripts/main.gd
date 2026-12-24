@@ -434,27 +434,22 @@ func _make_environment() -> void:
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
-    # Cinematic overcast lighting inspired by grounded first-person life simulators.
-    sky_material.sky_top_color = Color(0.075, 0.13, 0.20)
-    sky_material.sky_horizon_color = Color(0.42, 0.46, 0.47)
-    sky_material.ground_bottom_color = Color(0.075, 0.085, 0.075)
-    sky_material.ground_horizon_color = Color(0.28, 0.30, 0.27)
-    sky_material.sun_angle_max = 12.0
+    # Clear daytime sky; keep the scene bright and readable.
+    sky_material.sky_top_color = Color(0.16, 0.34, 0.58)
+    sky_material.sky_horizon_color = Color(0.68, 0.76, 0.82)
+    sky_material.ground_bottom_color = Color(0.18, 0.22, 0.18)
+    sky_material.ground_horizon_color = Color(0.48, 0.52, 0.42)
+    sky_material.sun_angle_max = 18.0
     sky.sky_material = sky_material
     env.sky = sky
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-    env.ambient_light_color = Color(0.62, 0.68, 0.72)
-    env.ambient_light_energy = 0.72
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+    env.ambient_light_color = Color(0.72, 0.78, 0.86)
+    env.ambient_light_energy = 0.92
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    env.tonemap_exposure = 1.0
-    env.fog_enabled = true
-    env.fog_light_color = Color(0.40, 0.45, 0.47)
-    env.fog_density = 0.0018
-    env.fog_sky_affect = 0.65
+    env.fog_enabled = false
     env.adjustment_enabled = true
     env.adjustment_contrast = 1.12
     env.adjustment_saturation = 0.82
-    # Subtle ambient occlusion gives corners, props and characters more depth.
     env.ssao_enabled = true
     env.ssao_radius = 1.2
     env.ssao_intensity = 1.15
@@ -470,13 +465,6 @@ func _make_environment() -> void:
     sun.directional_shadow_max_distance = 75.0
     add_child(sun)
     sun_light = sun
-    # Cool fill light keeps shaded garage interiors readable on mobile screens.
-    var fill := OmniLight3D.new()
-    fill.position = Vector3(-18.0, 4.8, -14.0)
-    fill.light_color = Color(0.68, 0.78, 0.88)
-    fill.light_energy = 0.55
-    fill.omni_range = 18.0
-    add_child(fill)
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()
