@@ -1238,13 +1238,18 @@ func _make_car(pos: Vector3) -> void:
 
 func _make_ui() -> void:
     var layer := CanvasLayer.new()
+    layer.layer = 50
+    layer.process_mode = Node.PROCESS_MODE_ALWAYS
     add_child(layer)
     pause_button = Button.new()
     pause_button.text = "Ⅱ  توقف"
     pause_button.process_mode = Node.PROCESS_MODE_ALWAYS
+    pause_button.mouse_filter = Control.MOUSE_FILTER_STOP
+    pause_button.focus_mode = Control.FOCUS_NONE
+    pause_button.z_index = 1000
     pause_button.position = Vector2(18, 54)
-    pause_button.size = Vector2(112, 42)
-    pause_button.add_theme_font_size_override("font_size", 17)
+    pause_button.size = Vector2(126, 48)
+    pause_button.add_theme_font_size_override("font_size", 18)
     _style_menu_button(pause_button, true)
     pause_button.pressed.connect(_toggle_pause_menu)
     layer.add_child(pause_button)
@@ -1348,9 +1353,12 @@ func _make_ui() -> void:
     _refresh_hud()
 
 func _toggle_pause_menu() -> void:
+    if not game_started:
+        return
     if pause_layer != null:
         _close_pause_menu()
         return
+    # Keep the pause UI responsive even while the scene tree is paused.
     get_tree().paused = true
     pause_layer = CanvasLayer.new()
     pause_layer.layer = 60
@@ -1654,13 +1662,14 @@ func _update_interaction_hint() -> void:
     interaction_label.text = prompt
     interaction_label.visible = true
 
-func show_message(message: String) -> void:
+func show_message(_message: String) -> void:
+    # All story and gameplay dialogue/message popups are disabled.
+    message_time = 0.0
     if help_label:
-        help_label.text = message
-        var dialogue_panel = get_meta("dialogue_panel", null)
-        if dialogue_panel:
-            dialogue_panel.visible = true
-        message_time = clampf(float(message.length()) * 0.085, 5.0, 14.0)
+        help_label.text = ""
+    var dialogue_panel = get_meta("dialogue_panel", null)
+    if dialogue_panel:
+        dialogue_panel.visible = false
 
 func earn_money(amount: int) -> void:
     money += amount
