@@ -1,49 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
 <defs>
- <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#1978b9"/><stop offset=".62" stop-color="#a9d7df"/><stop offset="1" stop-color="#f5d69a"/></linearGradient>
- <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#668c46"/><stop offset="1" stop-color="#253e2c"/></linearGradient>
- <linearGradient id="garage" x2="0" y2="1"><stop stop-color="#697780"/><stop offset="1" stop-color="#26323a"/></linearGradient>
- <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6c58"/><stop offset=".45" stop-color="#d8201c"/><stop offset="1" stop-color="#710b12"/></linearGradient>
- <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a8d9e8"/><stop offset="1" stop-color="#203c51"/></linearGradient>
- <linearGradient id="road" x2="0" y2="1"><stop stop-color="#596168"/><stop offset="1" stop-color="#20252b"/></linearGradient>
- <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4c91ba"/><stop offset=".58" stop-color="#d8c49b"/><stop offset="1" stop-color="#e7a65d"/></linearGradient>
+ <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#8d795c"/><stop offset="1" stop-color="#332d29"/></linearGradient>
+ <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#9b6250"/><stop offset="1" stop-color="#3d3533"/></linearGradient>
+ <linearGradient id="roof" x2="0" y2="1"><stop stop-color="#454b50"/><stop offset="1" stop-color="#1b252b"/></linearGradient>
+ <linearGradient id="car" x2="0" y2="1"><stop stop-color="#ffd36a"/><stop offset=".5" stop-color="#e58a16"/><stop offset="1" stop-color="#9b4810"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#a8d7e8"/><stop offset="1" stop-color="#203b4d"/></linearGradient>
+ <linearGradient id="panel" x2="0" y2="1"><stop stop-color="#29343a" stop-opacity=".92"/><stop offset="1" stop-color="#10171c" stop-opacity=".96"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="13"/></filter>
 </defs>
 <rect width="1280" height="720" fill="url(#sky)"/>
-<circle cx="1030" cy="135" r="72" fill="#ffe7a0" opacity=".9"/>
-<path d="M0 390 Q170 270 330 370 T650 355 T980 365 T1280 320 V720 H0Z" fill="#6e9b65"/>
-<path d="M0 455 Q200 350 390 440 T780 420 T1280 405 V720 H0Z" fill="#3f7047"/>
+<circle cx="1050" cy="112" r="68" fill="#ffe5ad" opacity=".8"/>
+<path d="M0 360 Q170 250 360 360 T720 330 T1280 350 V720 H0Z" fill="#526f49"/>
+<path d="M0 455 Q250 370 460 450 T900 425 T1280 440 V720 H0Z" fill="#344f39"/>
+<g fill="#203d2d"><circle cx="700" cy="300" r="95"/><circle cx="780" cy="285" r="80"/><circle cx="1170" cy="335" r="100"/><circle cx="1090" cy="315" r="76"/></g>
+<g fill="#59432e"><rect x="735" y="310" width="22" height="160"/><rect x="1148" y="350" width="24" height="145"/></g>
 <rect y="500" width="1280" height="220" fill="url(#ground)"/>
 <!-- workshop -->
-<path d="M660 290 L910 170 L1165 290 V555 H660Z" fill="url(#garage)" stroke="#17232b" stroke-width="9"/>
-<path d="M625 300 L910 150 L1195 300" fill="none" stroke="#b74a32" stroke-width="28" stroke-linejoin="round"/>
-<rect x="745" y="335" width="310" height="220" rx="5" fill="#111a20" stroke="#9aa7a8" stroke-width="10"/>
-<rect x="765" y="355" width="270" height="200" fill="#27343b"/>
-<path d="M780 520 L780 390 L1020 390 L1020 520" fill="none" stroke="#64747a" stroke-width="8"/>
-<rect x="815" y="265" width="190" height="48" rx="8" fill="#e8e6d7"/>
-<text x="910" y="298" text-anchor="middle" font-family="Arial,sans-serif" font-size="26" font-weight="bold" fill="#26333a">GARAGE</text>
-<!-- trees -->
-<g fill="#214d35"><circle cx="110" cy="390" r="85"/><circle cx="180" cy="370" r="66"/><circle cx="1190" cy="400" r="88"/><circle cx="1080" cy="390" r="65"/></g>
-<g fill="#6c4a2d"><rect x="145" y="400" width="22" height="125"/><rect x="1155" y="420" width="25" height="120"/></g>
+<path d="M650 280 L940 135 L1220 280 V560 H650Z" fill="url(#wall)" stroke="#252b2e" stroke-width="10"/>
+<path d="M615 292 L940 120 L1250 292" fill="none" stroke="url(#roof)" stroke-width="35" stroke-linejoin="round"/>
+<path d="M755 335 H1115 V560 H755Z" fill="#151c20" stroke="#a9a092" stroke-width="9"/>
+<path d="M780 360 H1090 V560 H780Z" fill="#29343a"/>
+<path d="M800 390 H1070 M800 450 H1070 M800 510 H1070" stroke="#53616a" stroke-width="5"/>
+<rect x="825" y="225" width="235" height="60" rx="8" fill="#e8e0c8" stroke="#43372d" stroke-width="5"/>
+<text x="942" y="265" text-anchor="middle" font-family="sans-serif" font-size="35" font-weight="bold" fill="#26343d">حاجی آچار</text>
+<!-- workshop tools and tires -->
+<g fill="#11191e" stroke="#727b7d" stroke-width="8"><circle cx="1160" cy="500" r="43"/><circle cx="1160" cy="500" r="24"/><circle cx="1215" cy="500" r="43"/><circle cx="1215" cy="500" r="24"/></g>
+<rect x="840" y="420" width="95" height="100" fill="#6b4d35"/><path d="M850 440 H925 M850 465 H925 M850 490 H925" stroke="#d4b27a" stroke-width="8"/>
 <!-- driveway -->
-<path d="M500 720 L710 555 H1110 L1280 720Z" fill="url(#road)"/>
-<path d="M760 720 L870 570" stroke="#e7d7a2" stroke-width="8" stroke-dasharray="28 24" opacity=".8"/>
-<!-- shadow and car -->
-<ellipse cx="540" cy="615" rx="330" ry="42" fill="#101820" opacity=".6" filter="url(#shadow)"/>
-<path d="M230 540 Q260 500 345 482 L440 410 Q480 378 570 378 H700 Q765 385 815 450 L865 490 Q905 510 915 555 L900 590 H225Z" fill="url(#red)" stroke="#5b1015" stroke-width="8"/>
-<path d="M390 475 L475 405 Q500 390 570 390 H680 Q735 395 780 468Z" fill="url(#glass)" stroke="#171f28" stroke-width="10"/>
-<path d="M585 394 L585 470 M690 397 L750 470" stroke="#25343c" stroke-width="10"/>
-<path d="M250 540 Q370 510 480 510 H840" fill="none" stroke="#ff9c83" stroke-width="7" opacity=".75"/>
-<path d="M260 550 H890 L865 590 H250Z" fill="#7a1118"/>
-<rect x="285" y="515" width="55" height="25" rx="10" fill="#f9e6b0"/>
-<rect x="825" y="515" width="48" height="25" rx="10" fill="#f9e6b0"/>
-<rect x="520" y="535" width="110" height="32" rx="5" fill="#f3f1e5"/>
-<text x="575" y="558" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="bold" fill="#1e2c33">MLG</text>
-<g fill="#111820" stroke="#aeb7ba" stroke-width="10"><circle cx="370" cy="585" r="62"/><circle cx="770" cy="585" r="62"/></g>
-<g fill="#c6cdd0" stroke="#5a6469" stroke-width="5"><circle cx="370" cy="585" r="28"/><circle cx="770" cy="585" r="28"/></g>
-<g stroke="#626d72" stroke-width="5"><path d="M370 558 V612 M343 585 H397 M770 558 V612 M743 585 H797"/></g>
-<!-- title plate -->
-<rect x="48" y="45" width="480" height="125" rx="22" fill="#101c27" opacity=".78" stroke="#e7b64f" stroke-width="4"/>
-<text x="78" y="103" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#fff4d2">MY LIFE</text>
-<text x="78" y="151" font-family="Arial,sans-serif" font-size="48" font-weight="900" fill="#ffbf37">GARAGE</text>
-<text x="53" y="210" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#ffffff" opacity=".95">DRIVE • REPAIR • LIVE YOUR STORY</text>
+<path d="M250 720 L560 545 H1120 L1280 720Z" fill="#454b4d"/>
+<path d="M510 720 L670 570" stroke="#d8c9a3" stroke-width="7" stroke-dasharray="26 22"/>
+<!-- car shadow -->
+<ellipse cx="850" cy="620" rx="330" ry="48" fill="#101214" opacity=".7" filter="url(#shadow)"/>
+<!-- classic yellow car -->
+<path d="M540 540 Q565 500 650 485 L740 405 Q770 380 850 380 H970 Q1040 385 1090 455 L1150 490 Q1180 510 1190 555 L1175 600 H520Z" fill="url(#car)" stroke="#57320f" stroke-width="9"/>
+<path d="M710 475 L780 405 Q800 392 850 392 H965 Q1018 397 1060 475Z" fill="url(#glass)" stroke="#202a30" stroke-width="10"/>
+<path d="M875 395 L875 475 M985 398 L1040 475" stroke="#26353d" stroke-width="10"/>
+<path d="M555 535 Q750 500 1135 535" fill="none" stroke="#ffe0a0" stroke-width="8" opacity=".8"/>
+<path d="M545 550 H1175 L1150 595 H535Z" fill="#73390f"/>
+<rect x="565" y="510" width="55" height="25" rx="8" fill="#fff0bd"/><rect x="1120" y="510" width="50" height="25" rx="8" fill="#fff0bd"/>
+<rect x="830" y="548" width="110" height="32" rx="4" fill="#f3f0e5"/><text x="885" y="571" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#27333a">MLG 95</text>
+<g fill="#101519" stroke="#aeb6b8" stroke-width="11"><circle cx="675" cy="590" r="63"/><circle cx="1065" cy="590" r="63"/></g>
+<g fill="#b9c3c6" stroke="#536067" stroke-width="6"><circle cx="675" cy="590" r="27"/><circle cx="1065" cy="590" r="27"/></g>
+<g stroke="#647078" stroke-width="5"><path d="M675 562 V618 M647 590 H703 M1065 562 V618 M1037 590 H1093"/></g>
+<!-- mechanic character -->
+<ellipse cx="450" cy="638" rx="75" ry="20" fill="#171c1d" opacity=".55"/>
+<path d="M402 440 Q405 405 450 402 Q495 408 500 445 L515 565 L485 585 L470 500 L462 590 H410 L420 500 L395 570 L370 558Z" fill="#344c60" stroke="#1b2830" stroke-width="7"/>
+<path d="M405 435 Q450 390 495 435 L480 500 L425 500Z" fill="#6d5140" stroke="#2c2825" stroke-width="7"/>
+<path d="M410 445 L450 485 L488 445" fill="none" stroke="#d2b18a" stroke-width="8"/>
+<path d="M410 565 L400 650 H435 L452 575 M465 575 L480 650 H515 L492 565" fill="#26343e" stroke="#151d22" stroke-width="7"/>
+<circle cx="452" cy="350" r="40" fill="#c58f68" stroke="#543d30" stroke-width="6"/>
+<path d="M414 343 Q420 302 455 306 Q490 308 491 345 Q460 326 414 343" fill="#252322"/>
+<path d="M430 357 Q450 370 473 356" fill="none" stroke="#3b2722" stroke-width="6"/>
+<path d="M410 430 L380 475 L395 500 M492 430 L525 465 L505 490" fill="none" stroke="#c58f68" stroke-width="18" stroke-linecap="round"/>
+<!-- open space overlay left, logo -->
+<rect x="30" y="28" width="355" height="102" rx="18" fill="url(#panel)" stroke="#e8ad42" stroke-width="4"/>
+<text x="55" y="78" font-family="sans-serif" font-size="42" font-weight="900" fill="#fff4d8">MY LIFE</text>
+<text x="55" y="116" font-family="sans-serif" font-size="43" font-weight="900" fill="#ffc247">GARAGE</text>
+<path d="M48 137 H350" stroke="#d9412c" stroke-width="7"/>
 </svg>
