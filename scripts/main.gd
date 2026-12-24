@@ -434,29 +434,49 @@ func _make_environment() -> void:
     env.background_mode = Environment.BG_SKY
     var sky := Sky.new()
     var sky_material := ProceduralSkyMaterial.new()
-    sky_material.sky_top_color = Color(0.16, 0.34, 0.58)
-    sky_material.sky_horizon_color = Color(0.68, 0.76, 0.82)
-    sky_material.ground_bottom_color = Color(0.18, 0.22, 0.18)
-    sky_material.ground_horizon_color = Color(0.48, 0.52, 0.42)
-    sky_material.sun_angle_max = 18.0
+    # Cinematic overcast lighting inspired by grounded first-person life simulators.
+    sky_material.sky_top_color = Color(0.075, 0.13, 0.20)
+    sky_material.sky_horizon_color = Color(0.42, 0.46, 0.47)
+    sky_material.ground_bottom_color = Color(0.075, 0.085, 0.075)
+    sky_material.ground_horizon_color = Color(0.28, 0.30, 0.27)
+    sky_material.sun_angle_max = 12.0
     sky.sky_material = sky_material
     env.sky = sky
-    env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.72, 0.78, 0.86)
-    env.ambient_light_energy = 0.92
+    env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+    env.ambient_light_color = Color(0.62, 0.68, 0.72)
+    env.ambient_light_energy = 0.72
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-    env.fog_enabled = false
-    env.fog_light_color = Color(0.62, 0.69, 0.74)
-    env.fog_density = 0.0012
+    env.tonemap_exposure = 1.0
+    env.fog_enabled = true
+    env.fog_light_color = Color(0.40, 0.45, 0.47)
+    env.fog_density = 0.0018
+    env.fog_sky_affect = 0.65
+    env.adjustment_enabled = true
+    env.adjustment_contrast = 1.12
+    env.adjustment_saturation = 0.82
+    # Subtle ambient occlusion gives corners, props and characters more depth.
+    env.ssao_enabled = true
+    env.ssao_radius = 1.2
+    env.ssao_intensity = 1.15
     world_env.environment = env
     add_child(world_env)
     var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-48, -30, 0)
-    sun.light_energy = 1.15
-    sun.shadow_enabled = false
-    sun.shadow_bias = 0.06
+    sun.rotation_degrees = Vector3(-38, -28, 0)
+    sun.light_color = Color(1.0, 0.91, 0.78)
+    sun.light_energy = 1.35
+    sun.shadow_enabled = true
+    sun.shadow_bias = 0.035
+    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+    sun.directional_shadow_max_distance = 75.0
     add_child(sun)
     sun_light = sun
+    # Cool fill light keeps shaded garage interiors readable on mobile screens.
+    var fill := OmniLight3D.new()
+    fill.position = Vector3(-18.0, 4.8, -14.0)
+    fill.light_color = Color(0.68, 0.78, 0.88)
+    fill.light_energy = 0.55
+    fill.omni_range = 18.0
+    add_child(fill)
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()
@@ -491,12 +511,32 @@ func _update_daylight() -> void:
         sun_light.rotation_degrees.x = -20.0 - daylight * 55.0
 
 func _make_ground() -> void:
-    _box(self, Vector3(220, 0.5, 220), Vector3(0, -0.3, 0), Color(0.25, 0.42, 0.20))
+    _box(self, Vector3(220, 0.5, 220), Vector3(0, -0.3, 0), Color(0.24, 0.31, 0.22))
+    # Sparse darker soil patches break up the flat green plane without heavy textures.
+    for i in range(34):
+        var x := float((i * 29) % 190) - 95.0
+        var z := float((i * 41) % 190) - 95.0
+        if abs(x) < 10.0 and abs(z) < 48.0:
+            continue
+        var patch := MeshInstance3D.new()
+        var patch_mesh := BoxMesh.new()
+        patch_mesh.size = Vector3(1.4 + float(i % 4) * 0.45, 0.012, 1.0 + float(i % 3) * 0.35)
+        patch.mesh = patch_mesh
+        patch.position = Vector3(x, -0.035, z)
+        var patch_mat := StandardMaterial3D.new()
+        patch_mat.albedo_color = Color(0.20, 0.27, 0.19, 0.72)
+        patch_mat.roughness = 1.0
+        patch.material_override = patch_mat
+        add_child(patch)
 
 func _make_road() -> void:
     # Gravel shoulders and thin road-edge markings add depth without heavy textures.
     _box(self, Vector3(15.5, 0.08, 200), Vector3(0, -0.02, 0), Color(0.34, 0.32, 0.25))
-    _box(self, Vector3(12, 0.12, 200), Vector3(0, 0.02, 0), Color(0.12, 0.13, 0.14))
+    _box(self, Vector3(12, 0.12, 200), Vector3(0, 0.02, 0), Color(0.075, 0.085, 0.095))
+    # Narrow asphalt repair seams and occasional worn patches.
+    for z in range(-88, 96, 24):
+        _box(self, Vector3(0.035, 0.006, 5.5), Vector3(-2.8, 0.085, z), Color(0.19, 0.19, 0.18))
+        _box(self, Vector3(0.06, 0.006, 3.0), Vector3(3.1, 0.085, z + 7), Color(0.16, 0.17, 0.17))
     for edge_x in [-5.65, 5.65]:
         _box(self, Vector3(0.10, 0.035, 180), Vector3(edge_x, 0.105, 0), Color(0.78, 0.76, 0.65))
     for z in range(-96, 102, 8):
