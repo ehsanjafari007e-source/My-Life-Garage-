@@ -189,7 +189,6 @@ func _style_menu_button(button: Button, accent: bool = false) -> void:
     button.add_theme_color_override("font_hover_color", Color(1.0, 0.82, 0.42))
 
 func _make_main_menu() -> void:
-    # Landscape-first compact menu: all controls stay inside a 960x540 mobile viewport.
     menu_layer = CanvasLayer.new()
     menu_layer.layer = 20
     add_child(menu_layer)
@@ -197,7 +196,6 @@ func _make_main_menu() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
     menu_layer.add_child(root)
-
     var cover := TextureRect.new()
     cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     cover.texture = load("res://assets/game_cover.svg")
@@ -205,152 +203,119 @@ func _make_main_menu() -> void:
     cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
     cover.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(cover)
-
     var shade := ColorRect.new()
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.color = Color(0.015, 0.025, 0.035, 0.58)
+    shade.color = Color(0.015, 0.025, 0.035, 0.22)
     shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(shade)
 
     var panel := Panel.new()
-    panel.position = Vector2(28, 28)
-    panel.size = Vector2(300, 484)
+    panel.position = Vector2(28, 145)
+    panel.size = Vector2(318, 355)
     var panel_style := StyleBoxFlat.new()
-    panel_style.bg_color = Color(0.035, 0.055, 0.065, 0.98)
-    panel_style.border_color = Color(0.92, 0.62, 0.16, 1.0)
+    panel_style.bg_color = Color(0.025, 0.04, 0.05, 0.94)
+    panel_style.border_color = Color(0.94, 0.65, 0.20, 1.0)
     panel_style.set_border_width_all(2)
-    panel_style.set_corner_radius_all(22)
-    panel_style.shadow_color = Color(0, 0, 0, 0.38)
-    panel_style.shadow_size = 12
+    panel_style.set_corner_radius_all(20)
+    panel_style.shadow_color = Color(0, 0, 0, 0.48)
+    panel_style.shadow_size = 14
     panel.add_theme_stylebox_override("panel", panel_style)
     root.add_child(panel)
 
     var title := Label.new()
-    title.text = "MY LIFE\nGARAGE"
-    title.position = Vector2(18, 20)
-    title.size = Vector2(264, 94)
+    title.text = "MY LIFE GARAGE"
+    title.position = Vector2(20, 14)
+    title.size = Vector2(278, 48)
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 31)
-    title.add_theme_color_override("font_color", Color(1.0, 0.73, 0.25))
+    title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    title.add_theme_font_size_override("font_size", 25)
+    title.add_theme_color_override("font_color", Color(1.0, 0.76, 0.27))
     panel.add_child(title)
 
     var subtitle := Label.new()
-    subtitle.text = "یه زندگی معمولی؟ عمراً! 😂"
-    subtitle.position = Vector2(12, 116)
-    subtitle.size = Vector2(276, 34)
+    subtitle.text = "زندگی، ماشین و کلی دردسر!"
+    subtitle.position = Vector2(18, 60)
+    subtitle.size = Vector2(282, 28)
     subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    subtitle.add_theme_font_size_override("font_size", 16)
+    subtitle.add_theme_font_size_override("font_size", 15)
     subtitle.add_theme_color_override("font_color", Color(0.88, 0.91, 0.89))
     panel.add_child(subtitle)
 
     var buttons := VBoxContainer.new()
-    buttons.position = Vector2(25, 166)
-    buttons.size = Vector2(250, 264)
-    buttons.add_theme_constant_override("separation", 10)
+    buttons.position = Vector2(28, 101)
+    buttons.size = Vector2(262, 232)
+    buttons.add_theme_constant_override("separation", 9)
     panel.add_child(buttons)
 
     var start_button := Button.new()
-    start_button.text = "▶  شروع بازی"
-    start_button.custom_minimum_size = Vector2(250, 58)
-    start_button.add_theme_font_size_override("font_size", 22)
+    start_button.text = "▶   شروع بازی"
+    start_button.custom_minimum_size = Vector2(262, 54)
+    start_button.add_theme_font_size_override("font_size", 21)
     buttons.add_child(start_button)
     _style_menu_button(start_button, true)
     start_button.pressed.connect(_start_game)
 
     var continue_button := Button.new()
     continue_button.text = "ادامه بازی"
-    continue_button.custom_minimum_size = Vector2(250, 52)
-    continue_button.add_theme_font_size_override("font_size", 20)
+    continue_button.custom_minimum_size = Vector2(262, 48)
+    continue_button.add_theme_font_size_override("font_size", 19)
     buttons.add_child(continue_button)
     _style_menu_button(continue_button)
     continue_button.pressed.connect(_continue_game)
 
     var settings_button := Button.new()
     settings_button.text = "تنظیمات"
-    settings_button.custom_minimum_size = Vector2(250, 52)
-    settings_button.add_theme_font_size_override("font_size", 20)
+    settings_button.custom_minimum_size = Vector2(262, 48)
+    settings_button.add_theme_font_size_override("font_size", 19)
     buttons.add_child(settings_button)
     _style_menu_button(settings_button)
     settings_button.pressed.connect(_show_menu_settings)
 
     var exit_button := Button.new()
-    exit_button.text = "خروج"
-    exit_button.custom_minimum_size = Vector2(250, 52)
-    exit_button.add_theme_font_size_override("font_size", 20)
+    exit_button.text = "خروج از بازی"
+    exit_button.custom_minimum_size = Vector2(262, 48)
+    exit_button.add_theme_font_size_override("font_size", 19)
     buttons.add_child(exit_button)
     _style_menu_button(exit_button)
     exit_button.pressed.connect(_exit_game)
 
-    var panel_footer := Label.new()
-    panel_footer.text = "زندگی کن، خرابکاری کن، درستش کن!"
-    panel_footer.position = Vector2(12, 448)
-    panel_footer.size = Vector2(276, 24)
-    panel_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    panel_footer.add_theme_font_size_override("font_size", 13)
-    panel_footer.add_theme_color_override("font_color", Color(0.65, 0.73, 0.70))
-    panel.add_child(panel_footer)
+    var footer := Label.new()
+    footer.text = "تعمیرگاه حاجی آچار منتظرته!"
+    footer.position = Vector2(15, 330)
+    footer.size = Vector2(288, 20)
+    footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    footer.add_theme_font_size_override("font_size", 13)
+    footer.add_theme_color_override("font_color", Color(0.77, 0.80, 0.75))
+    panel.add_child(footer)
 
-    var showcase := Panel.new()
-    showcase.position = Vector2(350, 48)
-    showcase.size = Vector2(580, 444)
-    var show_style := StyleBoxFlat.new()
-    show_style.bg_color = Color(0.035, 0.055, 0.065, 0.88)
-    show_style.border_color = Color(0.72, 0.58, 0.34, 0.9)
-    show_style.set_border_width_all(1)
-    show_style.set_corner_radius_all(22)
-    show_style.shadow_color = Color(0, 0, 0, 0.32)
-    show_style.shadow_size = 14
-    showcase.add_theme_stylebox_override("panel", show_style)
-    root.add_child(showcase)
+    var welcome_panel := Panel.new()
+    welcome_panel.position = Vector2(390, 410)
+    welcome_panel.size = Vector2(540, 92)
+    var welcome_style := StyleBoxFlat.new()
+    welcome_style.bg_color = Color(0.025, 0.04, 0.05, 0.82)
+    welcome_style.border_color = Color(0.83, 0.61, 0.28, 0.9)
+    welcome_style.set_border_width_all(1)
+    welcome_style.set_corner_radius_all(15)
+    welcome_panel.add_theme_stylebox_override("panel", welcome_style)
+    root.add_child(welcome_panel)
 
     var welcome := Label.new()
-    welcome.text = "به دهکدهٔ دردسرها خوش اومدی!"
-    welcome.position = Vector2(25, 34)
-    welcome.size = Vector2(530, 55)
+    welcome.text = "به دهکده خوش اومدی!"
+    welcome.position = Vector2(16, 8)
+    welcome.size = Vector2(508, 34)
     welcome.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    welcome.add_theme_font_size_override("font_size", 29)
+    welcome.add_theme_font_size_override("font_size", 23)
     welcome.add_theme_color_override("font_color", Color(1.0, 0.78, 0.34))
-    showcase.add_child(welcome)
-
-    var accent_line := ColorRect.new()
-    accent_line.position = Vector2(155, 96)
-    accent_line.size = Vector2(270, 3)
-    accent_line.color = Color(0.94, 0.62, 0.16, 0.95)
-    showcase.add_child(accent_line)
+    welcome_panel.add_child(welcome)
 
     var description := Label.new()
-    description.text = "تو تازه به دهکده رسیدی؛ ماشینت قهره و آچارت گم شده!\nحاجی آچار، همسایه فضول و یک مرغِ طلبکار\nقراره کاری کنن که هیچ روزی عادی تموم نشه!"
-    description.position = Vector2(30, 112)
-    description.size = Vector2(520, 82)
+    description.text = "با ماشینت رانندگی کن، کار انجام بده و قصهٔ زندگی‌ات رو بساز."
+    description.position = Vector2(14, 45)
+    description.size = Vector2(512, 28)
     description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    description.add_theme_font_size_override("font_size", 21)
-    description.add_theme_color_override("font_color", Color(0.91, 0.93, 0.91))
-    showcase.add_child(description)
-
-    var features := VBoxContainer.new()
-    features.position = Vector2(76, 226)
-    features.size = Vector2(428, 142)
-    features.add_theme_constant_override("separation", 12)
-    showcase.add_child(features)
-    for feature_text in ["🎬  داستان چندمرحله‌ای با شخصیت‌های بامزه", "🔧  ماجرای آچار گمشده و تعمیرگاه حاجی آچار", "🐔  دردسرهای روستا، کار و رانندگی"]:
-        var feature := Label.new()
-        feature.text = feature_text
-        feature.custom_minimum_size = Vector2(428, 38)
-        feature.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        feature.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-        feature.add_theme_font_size_override("font_size", 18)
-        feature.add_theme_color_override("font_color", Color(0.88, 0.90, 0.85))
-        features.add_child(feature)
-
-    var note := Label.new()
-    note.text = "فصل اول: آچار گمشده و مرغِ خلافکار!"
-
-    note.position = Vector2(30, 398)
-    note.size = Vector2(520, 25)
-    note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    note.add_theme_font_size_override("font_size", 14)
-    note.add_theme_color_override("font_color", Color(0.66, 0.75, 0.70))
-    showcase.add_child(note)
+    description.add_theme_font_size_override("font_size", 15)
+    description.add_theme_color_override("font_color", Color(0.94, 0.94, 0.89))
+    welcome_panel.add_child(description)
 
 func _start_game() -> void:
     story_elapsed = 0.0
