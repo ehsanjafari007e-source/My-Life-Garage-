@@ -95,9 +95,6 @@ func _process(delta: float) -> void:
     if hud_refresh_timer >= 0.35:
         hud_refresh_timer = 0.0
         _refresh_hud()
-    if story_elapsed >= 1800.0 and story_step >= 15:
-        _finish_story()
-        return
     if car_under_repair != null:
         if repair_timer > 0.0:
             repair_timer = maxf(0.0, repair_timer - delta)
@@ -266,7 +263,7 @@ func _make_main_menu() -> void:
     continue_button.add_theme_font_size_override("font_size", 20)
     buttons.add_child(continue_button)
     _style_menu_button(continue_button)
-    continue_button.pressed.connect(_start_game)
+    continue_button.pressed.connect(_continue_game)
 
     var settings_button := Button.new()
     settings_button.text = "تنظیمات"
@@ -359,7 +356,9 @@ func _start_game() -> void:
     story_elapsed = 0.0
     story_step = 0
     story_finished = false
+    active_job = ""
     game_started = true
+    save_game()
     if player:
         player.set_physics_process(true)
         player.set_process_unhandled_input(true)
@@ -369,6 +368,20 @@ func _start_game() -> void:
         menu_layer.queue_free()
         menu_layer = null
     show_message("فصل اول شروع شد: آچار گمشده، ماشین بدقلق و مرغی که فکر می‌کند مدیرعامل است! اول برو حاجی آچار را پیدا کن.")
+
+func _continue_game() -> void:
+    _load_game()
+    story_finished = false
+    game_started = true
+    if player:
+        player.set_physics_process(true)
+        player.set_process_unhandled_input(true)
+    for parked_car in get_tree().get_nodes_in_group("drivable_car"):
+        parked_car.set_physics_process(true)
+    if menu_layer:
+        menu_layer.queue_free()
+        menu_layer = null
+    show_message("ادامه داستان: از همان مرحله و مأموریت ذخیره‌شده ادامه می‌دهیم.")
 
 func _show_menu_settings() -> void:
     if menu_layer == null:
@@ -1441,8 +1454,9 @@ func _update_interaction_hint() -> void:
         return
     var nearest_kind := ""
     var best := INF
+    var actor_position: Vector3 = player.active_car.global_position if player.active_car != null else player.global_position
     for point in get_tree().get_nodes_in_group("world_interactables"):
-        var distance := Vector2(player.global_position.x, player.global_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
+        var distance := Vector2(actor_position.x, actor_position.z).distance_to(Vector2(point.global_position.x, point.global_position.z))
         var kind := str(point.get_meta("kind", ""))
         var limit := 2.4 if kind == "house_door" else (7.0 if kind == "mechanic" else 3.6)
         if distance < limit and distance < best:
@@ -1703,6 +1717,8 @@ func save_game() -> void:
     data.set_value("player", "hunger", hunger)
     data.set_value("player", "thirst", thirst)
     data.set_value("jobs", "active_job", active_job)
+    data.set_value("story", "step", story_step)
+    data.set_value("story", "elapsed", story_elapsed)
     data.set_value("jobs", "last_day", job_last_day)
     data.set_value("car", "owned", car_owned)
     var cars := get_tree().get_nodes_in_group("drivable_car")
@@ -1741,6 +1757,8 @@ func load_game() -> void:
     hunger = int(data.get_value("player", "hunger", hunger))
     thirst = int(data.get_value("player", "thirst", thirst))
     active_job = str(data.get_value("jobs", "active_job", active_job))
+    story_step = int(data.get_value("story", "step", story_step))
+    story_elapsed = float(data.get_value("story", "elapsed", story_elapsed))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
     _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
@@ -1796,7 +1814,7 @@ func _make_traffic() -> void:
         Vector3(-3.0, 0.0, 35.0)
     ]
     for i in range(traffic_positions.size()):
-        var vehicle := Node3D.new()
+        var vehicle := AnimatableBody3D.new()
         vehicle.name = "TrafficCar%d" % i
         vehicle.set_script(TRAFFIC_SCRIPT)
         vehicle.position = traffic_positions[i]
