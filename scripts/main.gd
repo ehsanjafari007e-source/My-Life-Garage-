@@ -1241,6 +1241,7 @@ func _make_ui() -> void:
     add_child(layer)
     pause_button = Button.new()
     pause_button.text = "Ⅱ  توقف"
+    pause_button.process_mode = Node.PROCESS_MODE_ALWAYS
     pause_button.position = Vector2(18, 54)
     pause_button.size = Vector2(112, 42)
     pause_button.add_theme_font_size_override("font_size", 17)
@@ -1306,7 +1307,7 @@ func _make_ui() -> void:
     dialogue_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
     dialogue_panel.offset_left = 22
     dialogue_panel.offset_right = -22
-    dialogue_panel.offset_top = -132
+    dialogue_panel.offset_top = -166
     dialogue_panel.offset_bottom = -18
     var dialogue_style := StyleBoxFlat.new()
     dialogue_style.bg_color = Color(0.025, 0.035, 0.045, 0.91)
@@ -1325,9 +1326,10 @@ func _make_ui() -> void:
     help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     help_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    help_label.add_theme_font_size_override("font_size", 15)
+    help_label.add_theme_font_size_override("font_size", 16)
     help_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.86))
-    help_label.custom_minimum_size = Vector2(0, 92)
+    help_label.custom_minimum_size = Vector2(0, 132)
+    help_label.text_direction = Control.TEXT_DIRECTION_RTL
     dialogue_panel.add_child(help_label)
     dialogue_panel.set_meta("dialogue_label", true)
     set_meta("dialogue_panel", dialogue_panel)
@@ -1658,7 +1660,7 @@ func show_message(message: String) -> void:
         var dialogue_panel = get_meta("dialogue_panel", null)
         if dialogue_panel:
             dialogue_panel.visible = true
-        message_time = 8.0
+        message_time = clampf(float(message.length()) * 0.085, 5.0, 14.0)
 
 func earn_money(amount: int) -> void:
     money += amount
@@ -2215,7 +2217,7 @@ func begin_chicken_chase() -> void:
         show_message("همسایه: ماجرای مرغ شروع شده؛ برو دنبالش سمت تعمیرگاه!")
         return
     chicken_story_stage = 1
-    show_message("همسایه: وایسا مرغ! باز داری کجا می‌ری؟! مرغ فرار کرد؛ دنبالش تا تعمیرگاه برو!")
+    show_message("همسایه: وای! مرغ فرار کرد! داره می‌ره سمت تعمیرگاه؛ جلوشو بگیر!")
     save_game()
 
 func pick_up_story_corn() -> void:
@@ -2238,9 +2240,9 @@ func place_story_corn() -> void:
 
 func talk_to_story_chicken() -> void:
     if chicken_story_stage == 1 or chicken_story_stage == 0:
-        show_message("مرغ: قوقولی‌قوقو! جلسه هیئت‌مدیره دارم؛ مزاحم نشو!")
+        show_message("مرغ: الان جلسهٔ مدیرعاملی دارم؛ لطفاً مزاحم نشو!")
     elif chicken_story_stage == 2 or chicken_story_stage == 3:
-        show_message("مرغ: من مدیرعامل اینجام! بدون ذرت درجه‌یک از دفترم تکون نمی‌خورم!\nحاجی آچار: فقط لطفاً حقوقت رو با تخم‌مرغ نده؛ انبارمون جا نداره!")
+        show_message("مرغ: بدون ذرت از دفترم بیرون نمیام!\nحاجی آچار: فقط حقوقت رو تخم‌مرغی حساب نکن؛ یخچالمون پره!")
     elif chicken_story_stage == 4:
         chicken_story_stage = 6
         show_message("مرغ: ذرت؟! جلسه تموم شد! من رفتم دنبال ناهار؛ تعمیرگاه آزاد شد!")
@@ -2279,14 +2281,14 @@ func _update_chicken_story(delta: float) -> void:
             story_neighbor.look_at(Vector3(-30.0, story_neighbor.position.y, -8.0), Vector3.UP)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
-            show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده!\nهمسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
+            show_message("مرغ: از حالا من رئیس تعمیرگاهم! همه باید با اجازهٔ من وارد بشن!\nهمسایه: من دیگه دنبالش نمیام؛ خودت باهاش کنار بیا!")
             save_game()
     elif chicken_story_stage == 6 and story_chicken:
         story_chicken.position = story_chicken.position.move_toward(Vector3(-30.0, 0.0, -12.0), delta * 3.0)
         if story_chicken.position.x < -29.5:
             chicken_story_stage = 5
             story_step = 0
-            show_message("حاجی آچار: بالاخره مرغ رفت! حالا بیا سراغ ماشینت؛ اول آچار رو پیدا کنیم.\nمرغ از دور: آچار رو پس می‌دم، ولی حق مدیریت من محفوظ بمونه!")
+            show_message("حاجی آچار: بالاخره تعمیرگاه آزاد شد! حالا بریم سراغ ماشینت.\nمرغ: استعفام موقتیه؛ مدیریت دونه‌ها با منه!")
             save_game()
 
 func repair_car() -> void:
