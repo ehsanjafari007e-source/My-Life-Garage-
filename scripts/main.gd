@@ -2098,7 +2098,7 @@ func _restore_chicken_story_state() -> void:
         story_neighbor.position = Vector3(10.0, 0.0, 15.0)
     elif chicken_story_stage >= 2:
         story_chicken.position = Vector3(-19.0, 0.0, -10.0)
-        story_neighbor.position = Vector3(-16.5, 0.0, -11.5)
+        story_neighbor.position = Vector3(-28.0, 0.0, -11.5)
     if chicken_story_stage == 5:
         story_chicken.position = Vector3(-30.0, 0.0, -12.0)
     if corn_pickup_visual:
@@ -2108,7 +2108,7 @@ func _update_chicken_story(delta: float) -> void:
     if chicken_story_stage == 1 and story_chicken and story_neighbor:
         var garage_target := Vector3(-19.0, 0.0, -10.0)
         story_chicken.position = story_chicken.position.move_toward(garage_target, delta * 3.2)
-        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-16.5, 0.0, -11.5), delta * 2.8)
+        story_neighbor.position = story_neighbor.position.move_toward(Vector3(-28.0, 0.0, -11.5), delta * 2.8)
         if story_chicken.position.distance_to(garage_target) < 0.12:
             chicken_story_stage = 2
             show_message("مرغ: از امروز این تعمیرگاه مال منه! حاجی آچار، استعفا بده! همسایه: من دیگه دنبالش نمیام؛ خودت با مدیرعامل حرف بزن!")
