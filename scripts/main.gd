@@ -1762,6 +1762,7 @@ func load_game() -> void:
     story_elapsed = float(data.get_value("story", "elapsed", story_elapsed))
     story_finished = bool(data.get_value("story", "finished", story_finished))
     chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
+    _restore_chicken_story_state()
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
     _restore_car_state(data)
     world_clock = float(data.get_value("world", "clock", world_clock))
@@ -1780,6 +1781,7 @@ func _load_game() -> void:
     story_step = int(data.get_value("story", "step", story_step))
     story_finished = bool(data.get_value("story", "finished", story_finished))
     chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
+    _restore_chicken_story_state()
     active_job = str(data.get_value("jobs", "active_job", active_job))
     chicken_story_stage = int(data.get_value("story", "chicken_stage", chicken_story_stage))
     job_last_day = data.get_value("jobs", "last_day", job_last_day)
@@ -2006,6 +2008,23 @@ func talk_to_story_chicken() -> void:
         save_game()
     else:
         show_message("مرغ: من دیگه مدیرعامل نیستم؛ فقط مشاور افتخاری دونه‌ها هستم!")
+
+
+func _restore_chicken_story_state() -> void:
+    if story_chicken == null:
+        return
+    story_chicken.visible = chicken_story_stage < 5
+    story_neighbor.visible = chicken_story_stage < 5
+    if chicken_story_stage == 0 or chicken_story_stage == 1:
+        story_chicken.position = Vector3(8.0, 0.0, 15.0)
+        story_neighbor.position = Vector3(10.0, 0.0, 15.0)
+    elif chicken_story_stage >= 2:
+        story_chicken.position = Vector3(-19.0, 0.0, -10.0)
+        story_neighbor.position = Vector3(-16.5, 0.0, -11.5)
+    if chicken_story_stage == 5:
+        story_chicken.position = Vector3(-30.0, 0.0, -12.0)
+    if corn_pickup_visual:
+        corn_pickup_visual.visible = chicken_story_stage < 3
 
 func _update_chicken_story(delta: float) -> void:
     if chicken_story_stage == 1 and story_chicken and story_neighbor:
