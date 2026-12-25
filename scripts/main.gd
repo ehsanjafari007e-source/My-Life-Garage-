@@ -1699,7 +1699,7 @@ func _display_next_character_dialogue() -> void:
     var line: String = dialogue_queue.pop_front()
     help_label.text = line
     help_label.text_direction = Control.TEXT_DIRECTION_RTL
-    help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT.CENTER
+    help_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     help_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     help_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     message_time = clampf(2.8 + float(line.length()) * 0.045, 3.5, 6.5)
