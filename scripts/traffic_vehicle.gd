@@ -38,6 +38,8 @@ func _part(size: Vector3, pos: Vector3, color: Color) -> void:
     mesh_instance.mesh = mesh
     mesh_instance.position = pos
     var material := StandardMaterial3D.new()
+
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     material.albedo_color = color
     material.roughness = 0.55
     mesh_instance.material_override = material
@@ -93,6 +95,8 @@ func _build_vehicle() -> void:
             wheel.position = Vector3(x, 0.43, z)
             wheel.rotation_degrees.z = 90
             var wheel_mat := StandardMaterial3D.new()
+
+            wheel_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
             wheel_mat.albedo_color = Color(0.035, 0.04, 0.045)
             wheel_mat.roughness = 0.95
             wheel.material_override = wheel_mat
@@ -136,6 +140,8 @@ func _build_vehicle() -> void:
             hub.position = Vector3(x * 1.015, 0.43, z)
             hub.rotation_degrees.z = 90
             var hub_mat := StandardMaterial3D.new()
+
+            hub_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
             hub_mat.albedo_color = chrome
             hub_mat.metallic = 0.55
             hub_mat.roughness = 0.35
