@@ -33,6 +33,8 @@ func _ready() -> void:
 
 func _material(color: Color, metallic := 0.0) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = color
     mat.metallic = metallic
     mat.roughness = 0.42
@@ -61,6 +63,8 @@ func _make_body() -> void:
     cabin.mesh = cabin_mesh
     cabin.position = Vector3(0, 1.52, 0.12)
     var cabin_glass := StandardMaterial3D.new()
+
+    cabin_glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     cabin_glass.albedo_color = Color(0.16, 0.23, 0.27, 0.22)
     cabin_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     cabin_glass.roughness = 0.2
@@ -181,6 +185,8 @@ func _make_bumpers() -> void:
 func _make_exterior_details() -> void:
     var chrome := _material(Color(0.55, 0.58, 0.6), 0.72)
     var glass := StandardMaterial3D.new()
+
+    glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     glass.albedo_color = Color(0.12, 0.22, 0.27, 0.72)
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     glass.roughness = 0.18
@@ -335,6 +341,8 @@ func _make_interior() -> void:
 
 func _make_finish_details() -> void:
     var glass := StandardMaterial3D.new()
+
+    glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     glass.albedo_color = Color(0.10, 0.20, 0.25, 0.78)
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     glass.roughness = 0.16
@@ -512,6 +520,8 @@ func _make_driver_door() -> void:
     window.mesh = window_mesh
     window.position = Vector3(-0.02, 0.52, 0.48)
     var glass := StandardMaterial3D.new()
+
+    glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     glass.albedo_color = Color(0.12, 0.22, 0.27, 0.55)
     glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     glass.cull_mode = BaseMaterial3D.CULL_DISABLED
