@@ -18,6 +18,7 @@ anti_aliasing/quality/msaa_3d=0
 anti_aliasing/quality/screen_space_aa=0
 rendering/limits/opengl/max_lights_per_object=1
 rendering/limits/opengl/max_renderable_lights=1
+rendering/quality/shading/force_vertex_shading=true
 textures/default_filters/use_nearest_mipmap_filter=false
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.42, 0.62, 0.78, 1)
