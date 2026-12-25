@@ -463,6 +463,8 @@ func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBo
     shape_mesh.size = size
     mesh.mesh = shape_mesh
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = color
     mat.roughness = 0.92
     mesh.material_override = mat
@@ -501,6 +503,8 @@ func _make_ground() -> void:
         patch.mesh = patch_mesh
         patch.position = Vector3(x, -0.035, z)
         var patch_mat := StandardMaterial3D.new()
+
+        patch_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         patch_mat.albedo_color = Color(0.20, 0.27, 0.19, 0.72)
         patch_mat.roughness = 1.0
         patch.material_override = patch_mat
@@ -555,6 +559,8 @@ func _detail_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color, roug
     item.mesh = mesh
     item.position = pos
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = color
     mat.roughness = roughness
     mat.metallic = metallic
@@ -602,6 +608,8 @@ func _make_house_exterior(pos: Vector3, size: Vector3, wall_color: Color, city_s
         _detail_box(self, Vector3(0.34, 0.42, 0.18), Vector3(pos.x + px, 2.55, front_z + 0.22), wood, 0.5, 0.1)
         var lamp_glass := _detail_box(self, Vector3(0.20, 0.25, 0.10), Vector3(pos.x + px, 2.55, front_z + 0.34), Color(1.0, 0.72, 0.32), 0.25)
         var glow := StandardMaterial3D.new()
+
+        glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         glow.albedo_color = Color(1.0, 0.72, 0.32)
         glow.emission_enabled = true
         glow.emission = Color(1.0, 0.48, 0.12)
@@ -638,6 +646,8 @@ func _make_house_door() -> void:
     panel_mesh.size = Vector3(1.35, 2.55, 0.12)
     panel.mesh = panel_mesh
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = Color(0.20, 0.105, 0.055)
     mat.roughness = 0.82
     panel.material_override = mat
@@ -654,6 +664,8 @@ func _make_house_door() -> void:
     handle.mesh = handle_mesh
     handle.position = Vector3(0.48, 0.0, 0.09)
     var handle_mat := StandardMaterial3D.new()
+
+    handle_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     handle_mat.albedo_color = Color(0.82, 0.65, 0.25)
     handle_mat.metallic = 0.7
     handle.material_override = handle_mat
@@ -706,6 +718,8 @@ func _make_home_interior() -> void:
     _detail_box(self, Vector3(0.55, 0.08, 0.35), Vector3(-14.7, 1.15, 5.0), Color(0.62, 0.18, 0.12))
     var bulb := _detail_sphere(self, 0.12, 0.24, Vector3(-16.0, 5.25, 7.0), Color(1.0, 0.88, 0.62))
     var bulb_material := StandardMaterial3D.new()
+
+    bulb_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     bulb_material.albedo_color = Color(1.0, 0.88, 0.62)
     bulb_material.emission_enabled = true
     bulb_material.emission = Color(1.0, 0.72, 0.35)
@@ -792,6 +806,8 @@ func _make_garage_details() -> void:
         tire.position = Vector3(-29.0, 0.52 + float(n) * 0.28, -9.25)
         tire.rotation_degrees.x = 90
         var tire_mat := StandardMaterial3D.new()
+
+        tire_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         tire_mat.albedo_color = Color(0.045, 0.05, 0.052)
         tire_mat.roughness = 0.96
         tire.material_override = tire_mat
@@ -859,6 +875,8 @@ func _make_garage_polish() -> void:
 
 func _make_simple_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
+
+    material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     material.albedo_color = color
     material.roughness = 0.78
     return material
@@ -866,6 +884,8 @@ func _make_simple_material(color: Color) -> StandardMaterial3D:
 func _make_garage_interior() -> void:
     # Detailed, walkable repair workshop: keep the central vehicle bay clear.
     var floor_mark := StandardMaterial3D.new()
+
+    floor_mark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     floor_mark.albedo_color = Color(0.88, 0.62, 0.12)
     floor_mark.roughness = 0.8
     for x in [-24.5, -13.5]:
@@ -908,6 +928,8 @@ func _make_garage_interior() -> void:
         tire.position = Vector3(-12.2, 0.48, z)
         tire.rotation_degrees.x = 90
         var tire_mat := StandardMaterial3D.new()
+
+        tire_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         tire_mat.albedo_color = Color(0.045, 0.05, 0.055)
         tire.material_override = tire_mat
         add_child(tire)
@@ -922,6 +944,8 @@ func _make_garage_interior() -> void:
         drum.mesh = drum_mesh
         drum.position = Vector3(x, 0.45, -8.8)
         var drum_mat := StandardMaterial3D.new()
+
+        drum_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         drum_mat.albedo_color = Color(0.62, 0.12, 0.08) if x < -23.0 else Color(0.16, 0.32, 0.52)
         drum.material_override = drum_mat
         add_child(drum)
@@ -933,6 +957,8 @@ func _make_garage_interior() -> void:
     for x in [-23.0, -19.0, -15.0]:
         var lamp := _detail_box(self, Vector3(2.0, 0.10, 0.35), Vector3(x, 4.55, -13.0), Color(1.0, 0.88, 0.58))
         var lamp_mat := StandardMaterial3D.new()
+
+        lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         lamp_mat.albedo_color = Color(1.0, 0.88, 0.58)
         lamp_mat.emission_enabled = true
         lamp_mat.emission = Color(1.0, 0.72, 0.34)
@@ -1091,6 +1117,8 @@ func _make_trees() -> void:
         crown.mesh = sphere
         crown.position = Vector3(x, 4.3, z)
         var mat := StandardMaterial3D.new()
+
+        mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         mat.albedo_color = Color(0.12, 0.32, 0.12)
         crown.material_override = mat
         add_child(crown)
@@ -1111,6 +1139,8 @@ func _make_street_details() -> void:
         lamp.mesh = bulb
         lamp.position = Vector3(8.2, 3.25, z)
         var lamp_mat := StandardMaterial3D.new()
+
+        lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         lamp_mat.albedo_color = Color(1.0, 0.82, 0.48)
         lamp_mat.emission_enabled = true
         lamp_mat.emission = Color(1.0, 0.65, 0.25)
@@ -1161,6 +1191,8 @@ func _make_village_details() -> void:
         tire.position = Vector3(-33.5, tire_y, -10.5)
         tire.rotation_degrees.z = 90
         var tire_mat := StandardMaterial3D.new()
+
+        tire_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         tire_mat.albedo_color = Color(0.08, 0.08, 0.09)
         tire.material_override = tire_mat
         add_child(tire)
@@ -1173,6 +1205,8 @@ func _make_village_details() -> void:
         drum.mesh = drum_mesh
         drum.position = Vector3(drum_x, 0.5, -10.5)
         var drum_mat := StandardMaterial3D.new()
+
+        drum_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         drum_mat.albedo_color = Color(0.18, 0.32, 0.48) if drum_x < -31.0 else Color(0.48, 0.22, 0.12)
         drum.material_override = drum_mat
         add_child(drum)
@@ -1188,6 +1222,8 @@ func _detail_sphere(parent: Node3D, radius: float, height: float, pos: Vector3, 
     item.mesh = mesh
     item.position = pos
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = color
     mat.roughness = 0.96
     item.material_override = mat
@@ -2072,6 +2108,8 @@ func _make_chicken_story() -> void:
     story_chicken.name = "StoryChicken"
     story_chicken.position = Vector3(-9.0, 0.0, 15.0)
     var feather := StandardMaterial3D.new()
+
+    feather.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     feather.albedo_color = Color(0.94, 0.88, 0.66)
     var body := MeshInstance3D.new()
     var body_mesh := SphereMesh.new()
@@ -2095,6 +2133,8 @@ func _make_chicken_story() -> void:
     beak.mesh = beak_mesh
     beak.position = Vector3(0, 1.03, -0.58)
     var beak_mat := StandardMaterial3D.new()
+
+    beak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     beak_mat.albedo_color = Color(0.95, 0.48, 0.08)
     beak.material_override = beak_mat
     story_chicken.add_child(beak)
@@ -2105,6 +2145,8 @@ func _make_chicken_story() -> void:
     comb.mesh = comb_mesh
     comb.position = Vector3(0, 1.38, -0.28)
     var comb_mat := StandardMaterial3D.new()
+
+    comb_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     comb_mat.albedo_color = Color(0.78, 0.12, 0.10)
     comb.material_override = comb_mat
     story_chicken.add_child(comb)
@@ -2115,6 +2157,8 @@ func _make_chicken_story() -> void:
         eye.mesh = eye_mesh
         eye.position = Vector3(side * 0.16, 1.12, -0.53)
         var eye_mat := StandardMaterial3D.new()
+
+        eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
         eye_mat.albedo_color = Color(0.04, 0.035, 0.025)
         eye.material_override = eye_mat
         story_chicken.add_child(eye)
@@ -2132,6 +2176,8 @@ func _make_chicken_story() -> void:
     story_neighbor.name = "ChickenOwnerNeighbor"
     story_neighbor.position = Vector3(-12.0, 0.0, 15.0)
     var shirt := StandardMaterial3D.new()
+
+    shirt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     shirt.albedo_color = Color(0.55, 0.22, 0.13)
     var torso := MeshInstance3D.new()
     var torso_mesh := CapsuleMesh.new()
@@ -2142,6 +2188,8 @@ func _make_chicken_story() -> void:
     torso.material_override = shirt
     story_neighbor.add_child(torso)
     var neighbor_pants := StandardMaterial3D.new()
+
+    neighbor_pants.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     neighbor_pants.albedo_color = Color(0.16, 0.18, 0.20)
     for side in [-1.0, 1.0]:
         var leg := MeshInstance3D.new()
@@ -2162,6 +2210,8 @@ func _make_chicken_story() -> void:
         arm.material_override = shirt
         story_neighbor.add_child(arm)
     var skin := StandardMaterial3D.new()
+
+    skin.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     skin.albedo_color = Color(0.79, 0.57, 0.42)
     var face := MeshInstance3D.new()
     var face_mesh := SphereMesh.new()
@@ -2230,6 +2280,8 @@ func _make_chicken_story() -> void:
     corn.mesh = corn_mesh
     corn.position.y = 0.35
     var corn_mat := StandardMaterial3D.new()
+
+    corn_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     corn_mat.albedo_color = Color(1.0, 0.72, 0.12)
     corn.material_override = corn_mat
     corn_pickup_visual.add_child(corn)
@@ -2362,15 +2414,23 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
     person.name = person_name
     person.position = person_position
     var shirt_mat := StandardMaterial3D.new()
+
+    shirt_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     shirt_mat.albedo_color = shirt_color
     shirt_mat.roughness = 0.88
     var pants_mat := StandardMaterial3D.new()
+
+    pants_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     pants_mat.albedo_color = pants_color
     pants_mat.roughness = 0.92
     var skin_mat := StandardMaterial3D.new()
+
+    skin_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     skin_mat.albedo_color = skin_color
     skin_mat.roughness = 0.9
     var hair_mat := StandardMaterial3D.new()
+
+    hair_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     hair_mat.albedo_color = hair_color
     hair_mat.roughness = 0.95
 
@@ -2414,6 +2474,9 @@ func _make_person(person_name: String, person_position: Vector3, shirt_color: Co
     person.add_child(hair)
 
     var eye_mat := StandardMaterial3D.new()
+
+
+    eye_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     eye_mat.albedo_color = Color(0.035, 0.025, 0.02)
     for side in [-1.0, 1.0]:
         var arm := MeshInstance3D.new()
@@ -2553,6 +2616,8 @@ func _make_mechanic() -> void:
     body.mesh = body_mesh
     body.position.y = 0.85
     var body_mat := StandardMaterial3D.new()
+
+    body_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     body_mat.albedo_color = Color(0.16, 0.24, 0.62)
     body.material_override = body_mat
     npc.add_child(body)
@@ -2565,8 +2630,12 @@ func _make_mechanic() -> void:
     shirt.material_override = body_mat
     npc.add_child(shirt)
     var pants_mat := StandardMaterial3D.new()
+
+    pants_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     pants_mat.albedo_color = Color(0.12, 0.15, 0.20)
     var hand_mat := StandardMaterial3D.new()
+
+    hand_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     hand_mat.albedo_color = Color(0.78, 0.58, 0.42)
     for side in [-1.0, 1.0]:
         var arm := MeshInstance3D.new()
@@ -2608,6 +2677,8 @@ func _make_mechanic() -> void:
     head.mesh = head_mesh
     head.position = Vector3(0, 1.58, 0)
     var head_mat := StandardMaterial3D.new()
+
+    head_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     head_mat.albedo_color = Color(0.78, 0.58, 0.42)
     head.material_override = head_mat
     npc.add_child(head)
@@ -2633,6 +2704,8 @@ func _make_mechanic() -> void:
     bench.mesh = bench_mesh
     bench.position = Vector3(1.7, 0.9, 0.0)
     var wood_mat := StandardMaterial3D.new()
+
+    wood_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     wood_mat.albedo_color = Color(0.34, 0.20, 0.11)
     bench.material_override = wood_mat
     npc.add_child(bench)
@@ -2653,6 +2726,8 @@ func _make_mechanic() -> void:
     toolbox.mesh = toolbox_mesh
     toolbox.position = Vector3(1.5, 1.16, 0.0)
     var tool_mat := StandardMaterial3D.new()
+
+    tool_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     tool_mat.albedo_color = Color(0.72, 0.12, 0.08)
     toolbox.material_override = tool_mat
     npc.add_child(toolbox)
@@ -2664,6 +2739,8 @@ func _make_mechanic() -> void:
     lamp.mesh = lamp_mesh
     lamp.position = Vector3(1.7, 2.45, 0.0)
     var lamp_mat := StandardMaterial3D.new()
+
+    lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     lamp_mat.albedo_color = Color(0.92, 0.82, 0.54)
     lamp_mat.emission_enabled = true
     lamp_mat.emission = Color(0.85, 0.72, 0.42)
