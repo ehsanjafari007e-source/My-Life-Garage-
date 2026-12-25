@@ -40,6 +40,8 @@ func _mesh_sphere(size: Vector3, pos: Vector3, color: Color) -> void:
     part.scale = size
     part.position = pos
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = color
     mat.roughness = 0.9
     part.material_override = mat
@@ -52,6 +54,8 @@ func _mesh_box(size: Vector3, pos: Vector3, color: Color) -> void:
     part.mesh = mesh
     part.position = pos
     var mat := StandardMaterial3D.new()
+
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     mat.albedo_color = color
     mat.roughness = 0.9
     part.material_override = mat
