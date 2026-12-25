@@ -437,42 +437,23 @@ func _setup_input() -> void:
         InputMap.action_add_event(action, event)
 
 func _make_environment() -> void:
+    # Use a flat daytime background and ambient-only illumination.
+    # This avoids the large procedural-sky and per-light GLES3 shader variants
+    # that exceed the fragment-uniform limit on some older Android GPUs.
     var world_env := WorldEnvironment.new()
     var env := Environment.new()
-    env.background_mode = Environment.BG_SKY
-    var sky := Sky.new()
-    var sky_material := ProceduralSkyMaterial.new()
-    # Clear daytime sky; keep the scene bright and readable.
-    sky_material.sky_top_color = Color(0.16, 0.34, 0.58)
-    sky_material.sky_horizon_color = Color(0.68, 0.76, 0.82)
-    sky_material.ground_bottom_color = Color(0.18, 0.22, 0.18)
-    sky_material.ground_horizon_color = Color(0.48, 0.52, 0.42)
-    sky_material.sun_angle_max = 18.0
-    sky.sky_material = sky_material
-    env.sky = sky
+    env.background_mode = Environment.BG_COLOR
+    env.background_color = Color(0.42, 0.62, 0.78, 1.0)
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.72, 0.78, 0.86)
-    env.ambient_light_energy = 0.92
-    env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.ambient_light_color = Color(0.78, 0.82, 0.88)
+    env.ambient_light_energy = 1.0
+    env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
     env.fog_enabled = false
-    env.adjustment_enabled = true
-    env.adjustment_contrast = 1.12
-    env.adjustment_saturation = 0.82
+    env.adjustment_enabled = false
     env.ssao_enabled = false
-    env.ssao_radius = 1.2
-    env.ssao_intensity = 1.15
     world_env.environment = env
     add_child(world_env)
-    var sun := DirectionalLight3D.new()
-    sun.rotation_degrees = Vector3(-38, -28, 0)
-    sun.light_color = Color(1.0, 0.91, 0.78)
-    sun.light_energy = 1.35
-    sun.shadow_enabled = false
-    sun.shadow_bias = 0.035
-    sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-    sun.directional_shadow_max_distance = 75.0
-    add_child(sun)
-    sun_light = sun
+    sun_light = null
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> StaticBody3D:
     var body := StaticBody3D.new()
@@ -723,13 +704,6 @@ func _make_home_interior() -> void:
     _detail_box(self, Vector3(0.72, 0.52, 0.10), Vector3(-12.3, 3.05, 8.7), Color(0.18, 0.34, 0.42))
     _detail_box(self, Vector3(0.12, 0.12, 0.12), Vector3(-12.3, 3.05, 8.62), Color(0.82, 0.68, 0.35))
     _detail_box(self, Vector3(0.55, 0.08, 0.35), Vector3(-14.7, 1.15, 5.0), Color(0.62, 0.18, 0.12))
-    var ceiling_lamp := OmniLight3D.new()
-    ceiling_lamp.position = Vector3(-16.0, 5.25, 7.0)
-    ceiling_lamp.light_color = Color(1.0, 0.82, 0.58)
-    ceiling_lamp.light_energy = 0.45
-    ceiling_lamp.omni_range = 5.5
-    ceiling_lamp.shadow_enabled = false
-    add_child(ceiling_lamp)
     var bulb := _detail_sphere(self, 0.12, 0.24, Vector3(-16.0, 5.25, 7.0), Color(1.0, 0.88, 0.62))
     var bulb_material := StandardMaterial3D.new()
     bulb_material.albedo_color = Color(1.0, 0.88, 0.62)
@@ -2697,12 +2671,6 @@ func _make_mechanic() -> void:
     lamp.material_override = lamp_mat
     npc.add_child(lamp)
 
-    var work_light := OmniLight3D.new()
-    work_light.position = Vector3(1.7, 2.25, 0.0)
-    work_light.light_color = Color(1.0, 0.82, 0.58)
-    work_light.light_energy = 0.7
-    work_light.omni_range = 5.0
-    npc.add_child(work_light)
     add_child(npc)
 
 func refuel_car() -> void:
